@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BGG Video Maker</title>
+<meta name="claude:search" content="Alat pembuat video otomatis gaya Bandung Good Guide. Pengguna mengunggah voice over, footage, dan foto lama, memilih gaya dan platform (Instagram, TikTok, YouTube), lalu merender video utuh di browser dan mengunduhnya. Tampilan oranye dengan pratinjau video vertikal dan storyboard adegan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;900&family=Caveat:wght@600;700&family=Abril+Fatface&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--or:#F26B21;--burnt:#C44A14;--bg:light-dark(#FFF8F1,#17120E);--card:light-dark(#FFFFFF,#231B15);--ink:light-dark(#1C1A18,#F6EEE6);--mut:light-dark(#6B6058,#B9AA9C);--line:light-dark(#EADCCD,#3A2E25)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+header{background:var(--or);color:#fff;padding:22px 0 26px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.2px}
+.logo{background:#fff;color:var(--or);border-radius:8px;padding:2px 8px;font-weight:900}
+h1{font-size:clamp(28px,4.4vw,46px);line-height:1.05;margin:12px 0 8px;font-weight:900;max-width:820px}
+header p{margin:0;max-width:640px;opacity:.95}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:24px;padding-top:24px;padding-bottom:60px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+h2{font-size:20px;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+h2 b{background:var(--or);color:#fff;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-size:16px;flex:none}
+label{display:block;font-weight:700;font-size:15px;margin:12px 0 6px}
+.muted{color:var(--mut);font-size:14px;font-weight:500}
+input[type=text],input[type=password],textarea,select{width:100%;font:16px Figtree,system-ui,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{resize:vertical}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:14px;cursor:pointer;display:flex;gap:12px;align-items:center;font-weight:700;margin:10px 0 0;background:var(--bg)}
+.drop:hover,.drop.on{border-color:var(--or)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.drop .ic{flex:none;width:42px;height:42px;border-radius:10px;background:var(--or);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:900}
+.drop span{display:block}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.thumbs figure{margin:0;position:relative;width:78px}
+.thumbs img{width:78px;height:78px;object-fit:cover;border-radius:8px;display:block;background:#0002}
+.thumbs figcaption{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thumbs button{position:absolute;top:2px;right:2px;width:24px;height:24px;min-height:0;padding:0;border-radius:50%;background:#000a;color:#fff;border:0;font-size:14px;line-height:1}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.opt{border:2px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;background:var(--bg)}
+.opt input{position:absolute;opacity:0}
+.opt:has(input:checked){border-color:var(--or);background:light-dark(#FFF0E5,#3A2214)}
+.opt:has(input:focus-visible){outline:3px solid var(--or);outline-offset:2px}
+.opt strong{display:block;font-size:16px}
+.opt small{display:block;color:var(--mut);font-size:13px;line-height:1.35;margin-top:4px}
+button{font:700 16px Figtree,system-ui,sans-serif;min-height:44px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+button.primary{background:var(--or);border-color:var(--or);color:#fff}
+button.big{width:100%;font-size:18px;min-height:56px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.side{position:sticky;top:12px;align-self:start}
+.stage{background:#111;border-radius:16px;overflow:hidden;display:grid;place-items:center;aspect-ratio:9/16;max-height:72vh;margin:0 auto}
+.stage.land{aspect-ratio:16/9}
+.stage canvas{width:100%;height:100%;object-fit:contain;display:block}
+.prog{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:12px}
+.prog i{display:block;height:100%;width:0;background:var(--or);transition:width .2s}
+#status{font-size:14px;color:var(--mut);margin-top:6px;min-height:21px}
+#out video{width:100%;border-radius:12px;margin-top:10px;background:#000;max-height:60vh}
+.scene{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.scene:first-child{border-top:0}
+.scene img,.scene .sw{width:64px;height:64px;border-radius:8px;object-fit:cover;background:var(--or)}
+.scene .sw{display:grid;place-items:center;color:#fff;font-weight:900;font-size:13px;text-align:center}
+.scene .hd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.scene .tm{font-weight:900;color:var(--or)}
+.scene .tx{font-size:14px;color:var(--mut);margin:2px 0 6px}
+.scene .ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:6px}
+.scene select,.scene input{padding:6px 8px;font-size:14px;min-height:40px}
+.scene button{min-height:40px;padding:0}
+@media(max-width:600px){.scene .ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:700}
+.note{background:light-dark(#FFF0E5,#3A2214);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
+.err{color:#C62828;font-weight:700}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand"><span class="logo">BGG</span> Video Maker</div>
+    <h1>Upload voice over dan footage, pilih gaya, jadi video utuh.</h1>
+    <p>Semua diproses di Chrome laptop kamu. File tidak dikirim ke server mana pun, kecuali kalau kamu memakai transkrip otomatis Gemini.</p>
+  </div>
+</header>
+
+<main class="wrap grid">
+  <section>
+    <div class="card">
+      <h2><b>1</b> Bahan</h2>
+      <label class="drop" id="dVo"><span class="ic">♪</span><span>Voice over<span class="muted" id="voInfo">MP3, WAV, M4A, atau video berisi suara. Wajib.</span></span><input type="file" id="fVo" accept="audio/*,video/*"></label>
+
+      <label for="title">Judul / topik</label>
+      <input type="text" id="title" placeholder="Contoh: Braga Walk">
+
+      <label for="script">Naskah VO <span class="muted">(untuk subtitle. Kosongkan kalau tidak perlu subtitle, atau isi otomatis dengan Gemini di bawah)</span></label>
+      <textarea id="script" rows="6" placeholder="Tempel naskah voice over di sini, satu kalimat per baris lebih bagus."></textarea>
+      <details id="gem">
+        <summary>Isi naskah otomatis dari VO dengan Gemini</summary>
+        <p class="muted">Butuh Gemini API key gratis dari aistudio.google.com (menu Get API key). Key disimpan di browser ini saja. VO dikirim ke Google untuk ditranskrip.</p>
+        <input type="password" id="gkey" placeholder="Tempel Gemini API key" autocomplete="off">
+        <div class="row"><button id="btnTr">Transkrip VO</button><span class="muted" id="trInfo"></span></div>
+      </details>
+
+      <label class="drop" id="dClip"><span class="ic">▶</span><span>Footage / dokumentasi video<span class="muted">Boleh banyak. Dipakai untuk adegan masa kini.</span></span><input type="file" id="fClip" accept="video/*" multiple></label>
+      <div class="thumbs" id="tClip"></div>
+
+      <label class="drop" id="dPhoto"><span class="ic">▣</span><span>Foto lama / arsip<span class="muted">Dipakai saat VO bicara "dulu", tahun, sejarah.</span></span><input type="file" id="fPhoto" accept="image/*" multiple></label>
+      <div class="thumbs" id="tPhoto"></div>
+
+      <label class="drop" id="dPeople"><span class="ic">☺</span><span>Foto guide / tokoh (opsional)<span class="muted">Untuk gaya Satu Foto dan penutup. Latar putih paling bagus.</span></span><input type="file" id="fPeople" accept="image/*" multiple></label>
+      <div class="thumbs" id="tPeople"></div>
+
+      <label class="drop" id="dBgm"><span class="ic">♫</span><span>Musik sendiri (opsional)<span class="muted" id="bgmInfo">Kalau kosong, musik pop 120-an BPM dibuat otomatis dan tidak mengulang.</span></span><input type="file" id="fBgm" accept="audio/*"></label>
+    </div>
+
+    <div class="card">
+      <h2><b>2</b> Gaya</h2>
+      <div class="opts" id="styles"></div>
+    </div>
+
+    <div class="card">
+      <h2><b>3</b> Platform</h2>
+      <div class="opts" id="plats"></div>
+    </div>
+
+    <button class="primary big" id="btnPlan" disabled>Susun video</button>
+    <p class="muted" id="planInfo">Upload voice over dulu.</p>
+
+    <div class="card" id="boardCard" hidden>
+      <h2><b>4</b> Storyboard</h2>
+      <p class="muted">Ubah jenis adegan, media, atau teks besar kalau perlu. Tombol ▶ memutar preview dari adegan itu.</p>
+      <div class="row"><button id="btnShuffle">Acak ulang susunan</button></div>
+      <div id="board"></div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="stage" id="stage"><canvas id="cv" width="1080" height="1920"></canvas></div>
+    <div class="row">
+      <button id="btnPlay" disabled>▶ Preview</button>
+      <button class="primary" id="btnRender" disabled>Render video</button>
+    </div>
+    <div class="prog"><i id="bar"></i></div>
+    <div id="status">Render berjalan seukuran durasi video. Biarkan tab ini tetap terbuka di depan selama render.</div>
+    <div id="out" hidden>
+      <video id="outVid" controls playsinline></video>
+      <div class="row"><button class="primary" id="btnDl">Download video</button></div>
+      <p class="muted" id="dlInfo"></p>
+    </div>
+  </aside>
+</main>
+
+<script>
+{
+'use strict';
+const $ = id => document.getElementById(id);
+const OR = '#F26B21', OR2 = '#FF9646', BURNT = '#C44A14', PEACH = '#FFD6AA', INK = '#1C1A18', CREAM = '#F3EBDD', KRAFT = '#C4A076', WHITE = '#FCFAF5', MAROON = '#6E1F2B', BLUE = '#1E42A8', YEL = '#FFCA28';
+
+const PLATFORMS = {
+  ig: { name: 'Instagram Reels', sub: '9:16, area aman Reels', W: 1080, H: 1920, S: { x0: 70, x1: 950, y0: 440, y1: 1480 }, cta: 'LINK DI BIO' },
+  tt: { name: 'TikTok', sub: '9:16, area aman TikTok', W: 1080, H: 1920, S: { x0: 70, x1: 930, y0: 230, y1: 1420 }, cta: 'LINK DI BIO' },
+  ys: { name: 'YouTube Shorts', sub: '9:16, area aman Shorts', W: 1080, H: 1920, S: { x0: 70, x1: 930, y0: 300, y1: 1470 }, cta: 'LINK DI DESKRIPSI' },
+  yt: { name: 'YouTube', sub: '16:9 landscape 1080p', W: 1920, H: 1080, S: { x0: 120, x1: 1800, y0: 90, y1: 990 }, cta: 'LINK DI DESKRIPSI' },
+};
+const STYLES = {
+  zine: { name: 'Zine BGG', sub: 'Footage asli dominan, selipan kertas sobek oranye, polaroid foto lama. Gaya default BGG.', bpm: 128, min: 1.6, max: 3.4 },
+  arsip: { name: 'Arsip Collage', sub: 'Foto lama sepia, tepi kertas sobek, judul huruf tempel, grain film.', bpm: 122, min: 2.0, max: 3.8 },
+  fakta: { name: 'Fakta Kilat', sub: 'Visual ganti tiap 1-2 detik, teks kinetik besar, angka jadi pusat.', bpm: 132, min: 1.0, max: 2.2 },
+  satu: { name: 'Satu Foto', sub: 'Satu foto guide/tokoh diceritakan lewat stiker, pop-up, dan banyak latar.', bpm: 126, min: 1.6, max: 3.2 },
+};
+const KINDS = { footage: 'Footage', arsip: 'Foto lama', foto: 'Foto penuh', kata: 'Teks besar', angka: 'Angka', potret: 'Potret/stiker', cta: 'Penutup' };
+
+const S = { vo: null, voBuf: null, an: null, clips: [], photos: [], people: [], bgmBuf: null, timed: null, style: 'zine', plat: 'ig', plan: null, mix: null, seed: 1, busy: false, blob: null };
+let uid = 1;
+
+/* ---------- small utils ---------- */
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, f) => a + (b - a) * f;
+const eOut = x => 1 - (1 - clamp(x)) ** 3;
+const eBack = x => { x = clamp(x); const c = 1.70158; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+const eInOut = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - ((-2 * x + 2) ** 3) / 2; };
+function rng(seed) { let a = seed >>> 0 || 1; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const fmt = s => { s = Math.max(0, s); return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const status = (m, err) => { const e = $('status'); e.textContent = m; e.className = err ? 'err' : ''; };
+const store = { get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+/* ---------- option cards ---------- */
+function opts(el, obj, name, cur, onPick) {
+  el.innerHTML = Object.entries(obj).map(([k, o]) => `<label class="opt"><input type="radio" name="${name}" value="${k}" ${k === cur ? 'checked' : ''}><strong>${esc(o.name)}</strong><small>${esc(o.sub)}</small></label>`).join('');
+  el.addEventListener('change', e => onPick(e.target.value));
+}
+opts($('styles'), STYLES, 'style', S.style, v => { S.style = v; if (S.plan) replan(); });
+opts($('plats'), PLATFORMS, 'plat', S.plat, v => { S.plat = v; setCanvas(); if (S.plan) replan(); });
+
+/* ---------- canvas ---------- */
+const cv = $('cv'); const ctx = cv.getContext('2d');
+let W = 1080, H = 1920, P = PLATFORMS.ig, SAFE = P.S;
+function setCanvas() { P = PLATFORMS[S.plat]; W = P.W; H = P.H; SAFE = P.S; cv.width = W; cv.height = H; $('stage').classList.toggle('land', W > H); idle(); }
+function idle() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = OR; ctx.fillRect(0, 0, W, H);
+  ctx.drawImage(paper(W, H, OR, 3), 0, 0);
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = font(W > H ? 90 : 96, 'fig'); ctx.fillText('BGG', W / 2, H / 2 - 60);
+  ctx.font = font(W > H ? 60 : 64, 'cav'); ctx.fillText('preview video muncul di sini', W / 2, H / 2 + 50);
+}
+function font(px, fam = 'fig', w = 900) {
+  if (fam === 'fig') return `${w} ${px}px Figtree, Avenir, "Arial Black", sans-serif`;
+  if (fam === 'cav') return `700 ${px}px Caveat, "Comic Sans MS", cursive`;
+  if (fam === 'abr') return `${px}px "Abril Fatface", Georgia, serif`;
+  return `${px}px "Special Elite", "Courier New", monospace`;
+}
+
+/* ---------- textures ---------- */
+const cache = new Map();
+function paper(w, h, color, seed = 1) {
+  w = Math.max(2, Math.ceil(w)); h = Math.max(2, Math.ceil(h));
+  const key = `p${w}x${h}${color}${seed}`; if (cache.has(key)) return cache.get(key);
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); const R = rng(seed * 7 + w);
+  g.fillStyle = color; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 6; i++) { const x = R() * w, y = R() * h, r = (R() * .5 + .3) * Math.max(w, h) * .5; const gr = g.createRadialGradient(x, y, 0, x, y, r); const a = R() < .5 ? '255,255,255' : '0,0,0'; gr.addColorStop(0, `rgba(${a},.07)`); gr.addColorStop(1, `rgba(${a},0)`); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
+  const n = Math.min(14000, w * h / 140);
+  for (let i = 0; i < n; i++) { g.fillStyle = R() < .5 ? `rgba(255,255,255,${R() * .12})` : `rgba(0,0,0,${R() * .1})`; g.fillRect(R() * w, R() * h, 1 + R() * 2, 1 + R() * 2); }
+  cache.set(key, c); return c;
+}
+let grainPat = null;
+function grain(alpha) {
+  if (!grainPat) { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); const d = g.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); grainPat = ctx.createPattern(c, 'repeat'); }
+  ctx.save(); ctx.globalAlpha = alpha; ctx.globalCompositeOperation = 'overlay'; ctx.translate(Math.random() * 256, Math.random() * 256); ctx.fillStyle = grainPat; ctx.fillRect(-256, -256, W + 512, H + 512); ctx.restore();
+}
+function torn(g, x, y, w, h, seed, r = 12, sides = 'tblr') {
+  const R = rng(seed); g.beginPath(); g.moveTo(x, y);
+  const edge = (x0, y0, x1, y1, jag) => { const L = Math.hypot(x1 - x0, y1 - y0) || 1, n = Math.max(2, L / 13 | 0), nx = -(y1 - y0) / L, ny = (x1 - x0) / L; for (let i = 1; i <= n; i++) { const f = i / n, j = jag && i < n ? (R() - .5) * r * 2 : 0; g.lineTo(x0 + (x1 - x0) * f + nx * j, y0 + (y1 - y0) * f + ny * j); } };
+  edge(x, y, x + w, y, sides.includes('t')); edge(x + w, y, x + w, y + h, sides.includes('r')); edge(x + w, y + h, x, y + h, sides.includes('b')); edge(x, y + h, x, y, sides.includes('l')); g.closePath();
+}
+function panel(x, y, w, h, color, seed, sides = 'tblr', rim = true) {
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.32)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
+  if (rim) { torn(ctx, x - 9, y - 9, w + 18, h + 18, seed + 11, 9, sides); ctx.fillStyle = WHITE; ctx.fill(); ctx.shadowColor = 'transparent'; }
+  torn(ctx, x, y, w, h, seed, 12, sides); if (!rim) ctx.fill(); ctx.clip(); ctx.shadowColor = 'transparent'; ctx.drawImage(paper(w, h, color, seed), x, y); ctx.restore();
+}
+function tape(x, y, w, ang, col = 'rgba(255,226,170,.78)') { ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.fillStyle = col; torn(ctx, -w / 2, -w * .16, w, w * .32, 99, 4, 'lr'); ctx.fill(); ctx.restore(); }
+
+/* ---------- image helpers ---------- */
+const dim = s => s.videoWidth ? [s.videoWidth, s.videoHeight] : [s.width, s.height];
+function cover(src, x, y, w, h, z = 1, px = 0, py = 0) {
+  const [sw, sh] = dim(src); if (!sw) return; const s = Math.max(w / sw, h / sh) * z; const dw = sw * s, dh = sh * s;
+  ctx.drawImage(src, x + (w - dw) / 2 - px * (dw - w) / 2, y + (h - dh) / 2 - py * (dh - h) / 2, dw, dh);
+}
+const blurC = document.createElement('canvas'); blurC.width = 48; blurC.height = 86; const blurG = blurC.getContext('2d');
+function blurBg(src, dark = .25) {
+  blurC.width = W > H ? 86 : 48; blurC.height = W > H ? 48 : 86; const [sw, sh] = dim(src); if (!sw) return;
+  const s = Math.max(blurC.width / sw, blurC.height / sh); blurG.drawImage(src, (blurC.width - sw * s) / 2, (blurC.height - sh * s) / 2, sw * s, sh * s);
+  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(blurC, -20, -20, W + 40, H + 40); ctx.fillStyle = `rgba(0,0,0,${dark})`; ctx.fillRect(0, 0, W, H); ctx.restore();
+}
+function fill(src, z, px) { const [iw, ih] = dim(src); const r = (iw / ih) / (W / H); if (r > 1.6 || r < 1 / 1.6) { blurBg(src, .35); const s = Math.min(W / iw, H / ih) * (r > 1 ? 1.25 : .95) * z; const dw = iw * s, dh = ih * s; ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 40; ctx.drawImage(src, (W - dw) / 2 - px * Math.max(0, dw - W) / 2, (H - dh) / 2, dw, dh); ctx.restore(); } else cover(src, 0, 0, W, H, z, px, 0); }
+function sticker(src, cx, cy, w, h, ang, opt = {}) {
+  const b = opt.border ?? Math.max(10, w * .035); const bot = opt.polaroid ? h * .2 : b;
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 12;
+  ctx.fillStyle = opt.frame || WHITE; ctx.fillRect(-w / 2 - b, -h / 2 - b, w + 2 * b, h + b + bot); ctx.shadowColor = 'transparent';
+  ctx.save(); ctx.beginPath(); ctx.rect(-w / 2, -h / 2, w, h); ctx.clip(); ctx.translate(-w / 2, -h / 2); cover(src, 0, 0, w, h, opt.z || 1, opt.px || 0, opt.py || 0); ctx.restore();
+  if (opt.label) { ctx.fillStyle = INK; ctx.font = font(Math.round(bot * .62), 'cav'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(opt.label, 0, h / 2 + bot / 2 + b * .2, w); }
+  if (opt.tape !== false) tape(0, -h / 2 - b, w * .38, -ang * .6 + .05);
+  ctx.restore();
+}
+
+/* ---------- text helpers ---------- */
+function wrapLines(text, maxW) { const words = text.split(/\s+/).filter(Boolean); const lines = []; let cur = ''; for (const w of words) { const t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; } if (cur) lines.push(cur); return lines; }
+function fit(text, fam, maxW, maxPx, minPx, maxLines) { let px = maxPx; for (; px > minPx; px -= 4) { ctx.font = font(px, fam); const L = wrapLines(text, maxW); if (L.length <= maxLines && L.every(l => ctx.measureText(l).width <= maxW)) return { px, lines: L }; } ctx.font = font(minPx, fam); return { px: minPx, lines: wrapLines(text, maxW) }; }
+function outlined(text, x, y, fill = '#fff', stroke = 'rgba(0,0,0,.55)', lw = 10) { ctx.lineJoin = 'round'; ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.strokeText(text, x, y); ctx.fillStyle = fill; ctx.fillText(text, x, y); }
+function ransom(text, cx, cy, maxW, size, prog, seed) {
+  const R = rng(seed); const words = text.toUpperCase().split(/\s+/).filter(Boolean); const cols = [CREAM, WHITE, KRAFT, MAROON, INK, YEL, OR];
+  const glyphs = []; let line = [], lw = 0; const lines = [];
+  for (const w of words) { const ww = [...w].map(ch => ({ ch, s: size * (0.85 + R() * .3), f: R() < .5 ? 'abr' : 'typ', bg: cols[R() * cols.length | 0], rot: (R() - .5) * .24 })); const wW = ww.reduce((a, g) => a + g.s * .78, 0) + size * .35; if (lw + wW > maxW && line.length) { lines.push([line, lw]); line = []; lw = 0; } line.push(ww); lw += wW; }
+  if (line.length) lines.push([line, lw]);
+  const lh = size * 1.25; let y = cy - (lines.length - 1) * lh / 2; let idx = 0; const total = lines.reduce((a, l) => a + l[0].reduce((b, w) => b + w.length, 0), 0);
+  for (const [ws, wW] of lines) { let x = cx - wW / 2 + size * .2; for (const w of ws) { for (const g of w) { idx++; if (idx / total > prog + .001) return; ctx.save(); ctx.translate(x + g.s * .36, y); ctx.rotate(g.rot); const dark = g.bg === MAROON || g.bg === INK; ctx.fillStyle = g.bg; ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 8; ctx.fillRect(-g.s * .38, -g.s * .52, g.s * .76, g.s * 1.02); ctx.shadowColor = 'transparent'; ctx.fillStyle = dark ? CREAM : (g.bg === OR ? '#fff' : INK); ctx.font = font(g.s * .82, g.f); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(g.ch, 0, g.s * .04); ctx.restore(); x += g.s * .78; } x += size * .35; } y += lh; }
+}
+
+/* ---------- loading media ---------- */
+function setupDrop(dropId, inputId, handler) {
+  const d = $(dropId), i = $(inputId);
+  i.addEventListener('change', () => { if (i.files.length) handler([...i.files]); i.value = ''; });
+  d.addEventListener('dragover', e => { e.preventDefault(); d.classList.add('on'); });
+  d.addEventListener('dragleave', () => d.classList.remove('on'));
+  d.addEventListener('drop', e => { e.preventDefault(); d.classList.remove('on'); if (e.dataTransfer.files.length) handler([...e.dataTransfer.files]); });
+}
+let actx = null; const AC = () => actx || (actx = new (window.AudioContext || window.webkitAudioContext)());
+async function decode(file) { return await AC().decodeAudioData(await file.arrayBuffer()); }
+
+async function loadVo(files) {
+  const f = files[0]; status('Membaca voice over...');
+  try { S.voBuf = await decode(f); S.vo = f; S.an = analyze(S.voBuf); S.timed = null; $('voInfo').textContent = `${f.name} · ${fmt(S.voBuf.duration)} · suara terdeteksi ${fmt(S.an.s0)}–${fmt(S.an.s1)}`; $('btnPlan').disabled = false; $('planInfo').textContent = 'Siap disusun. Tambah footage dan foto supaya visualnya hidup.'; status('Voice over terbaca.'); }
+  catch (e) { status('Voice over tidak bisa dibaca. Coba MP3 atau WAV.', true); }
+}
+function loadVideo(file) {
+  return new Promise(res => {
+    const url = URL.createObjectURL(file); const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
+    let done = false; const fail = () => { if (!done) { done = true; res(null); } };
+    v.onerror = fail; setTimeout(fail, 20000);
+    v.onloadedmetadata = () => { v.currentTime = Math.min(1, v.duration / 3); };
+    v.onseeked = () => { if (done) return; done = true; const th = document.createElement('canvas'); const sc = 360 / Math.max(v.videoWidth, v.videoHeight); th.width = Math.round(v.videoWidth * sc); th.height = Math.round(v.videoHeight * sc); th.getContext('2d').drawImage(v, 0, 0, th.width, th.height); res({ id: uid++, name: file.name, url, dur: v.duration, w: v.videoWidth, h: v.videoHeight, thumb: th, thumbUrl: th.toDataURL('image/jpeg', .7) }); v.removeAttribute('src'); v.load(); };
+  });
+}
+async function loadImage(file) {
+  try {
+    const bmp = await createImageBitmap(file); const sc = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); bmp.close && bmp.close();
+    const s = document.createElement('canvas'); s.width = c.width; s.height = c.height; const g = s.getContext('2d'); g.filter = 'sepia(.7) contrast(1.08) brightness(1.03)'; g.drawImage(c, 0, 0);
+    const t = document.createElement('canvas'); const ts = 200 / Math.max(c.width, c.height); t.width = Math.round(c.width * ts); t.height = Math.round(c.height * ts); t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
+    return { id: uid++, name: file.name, img: c, sepia: s, thumbUrl: t.toDataURL('image/jpeg', .75) };
+  } catch (e) { return null; }
+}
+function thumbs(el, list, onRemove) {
+  el.innerHTML = list.map((m, i) => `<figure><img src="${m.thumbUrl}" alt=""><figcaption>${esc(m.name)}</figcaption><button aria-label="Hapus ${esc(m.name)}" data-i="${i}">×</button></figure>`).join('');
+  el.onclick = e => { const b = e.target.closest('button'); if (b) { list.splice(+b.dataset.i, 1); thumbs(el, list, onRemove); onRemove(); } };
+}
+const changed = () => { if (S.plan) replan(); };
+setupDrop('dVo', 'fVo', loadVo);
+setupDrop('dClip', 'fClip', async files => { status('Membaca footage...'); for (const f of files) { const c = await loadVideo(f); if (c) S.clips.push(c); else status(`${f.name} tidak bisa diputar di Chrome.`, true); } thumbs($('tClip'), S.clips, changed); status(`${S.clips.length} footage siap.`); changed(); });
+setupDrop('dPhoto', 'fPhoto', async files => { for (const f of files) { const p = await loadImage(f); if (p) S.photos.push(p); } thumbs($('tPhoto'), S.photos, changed); changed(); });
+setupDrop('dPeople', 'fPeople', async files => { for (const f of files) { const p = await loadImage(f); if (p) S.people.push(p); } thumbs($('tPeople'), S.people, changed); changed(); });
+setupDrop('dBgm', 'fBgm', async files => { try { S.bgmBuf = await decode(files[0]); $('bgmInfo').textContent = files[0].name + ' · ' + fmt(S.bgmBuf.duration); changed(); } catch (e) { status('Musik tidak bisa dibaca.', true); } });
+$('script').addEventListener('input', () => { S.timed = null; });
+$('gkey').value = store.get('bgg_gkey');
+
+/* ---------- VO analysis ---------- */
+function analyze(buf) {
+  const fps = 50, sr = buf.sampleRate, hop = Math.round(sr / fps), F = Math.floor(buf.length / hop);
+  const d0 = buf.getChannelData(0), d1 = buf.numberOfChannels > 1 ? buf.getChannelData(1) : null; const db = new Float32Array(F); let peak = 0;
+  for (let f = 0; f < F; f++) { let s = 0; for (let i = f * hop, e = i + hop; i < e; i++) { const v = d1 ? (d0[i] + d1[i]) * .5 : d0[i]; s += v * v; const a = Math.abs(v); if (a > peak) peak = a; } db[f] = 10 * Math.log10(s / hop + 1e-10); }
+  const so = Array.from(db).sort((a, b) => a - b); const lo = so[Math.floor(F * .08)], hi = so[Math.floor(F * .97)]; const thr = lo + (hi - lo) * .38;
+  let v = Array.from(db, x => x > thr);
+  const runs = (val, maxLen, set) => { let i = 0; while (i < F) { if (v[i] === val) { let j = i; while (j < F && v[j] === val) j++; if (j - i <= maxLen && i > 0 && j < F) for (let k = i; k < j; k++) v[k] = set; i = j; } else i++; } };
+  runs(false, 5, true); runs(true, 3, false);
+  let a = v.indexOf(true), b = v.lastIndexOf(true); if (a < 0) { a = 0; b = F - 1; }
+  const pauses = []; let i = a; while (i < b) { if (!v[i]) { let j = i; while (j < b && !v[j]) j++; if (j - i >= 8) pauses.push({ s: i / fps, e: j / fps }); i = j; } else i++; }
+  return { fps, v, F, pauses, s0: a / fps, s1: (b + 1) / fps, dur: buf.duration, peak: peak || 1 };
+}
+function chunkScript(txt) {
+  const out = [];
+  for (const para of txt.split(/\n+/)) {
+    for (const sent of para.split(/(?<=[.!?…])\s+/)) {
+      const s = sent.trim(); if (!s) continue; const parts = s.split(' ').length > 10 ? s.split(/(?<=[,;:])\s+/) : [s];
+      for (const p of parts) { const w = p.split(/\s+/).filter(Boolean); if (!w.length) continue; const n = Math.ceil(w.length / 9); const per = Math.ceil(w.length / n); for (let k = 0; k < w.length; k += per) out.push(w.slice(k, k + per).join(' ')); }
+    }
+  }
+  return out;
+}
+function alignScript(chunks, A) {
+  const cum = new Float32Array(A.F + 1); for (let f = 0; f < A.F; f++) cum[f + 1] = cum[f] + (A.v[f] ? 1 : 0); const tot = cum[A.F] || 1;
+  const tAt = fr => { const target = fr * tot; let lo = 0, hi = A.F; while (lo < hi) { const m = (lo + hi) >> 1; if (cum[m] < target) lo = m + 1; else hi = m; } return lo / A.fps; };
+  const wts = chunks.map(c => c.replace(/[^\p{L}\p{N}]/gu, '').length + 4); const sw = wts.reduce((a, b) => a + b, 0);
+  const bnd = [A.s0]; let acc = 0; const used = new Set();
+  for (let k = 0; k < chunks.length - 1; k++) { acc += wts[k]; let t = tAt(acc / sw); let best = null, bd = .9; A.pauses.forEach((p, i) => { if (used.has(i)) return; const d = Math.abs((p.s + p.e) / 2 - t); if (d < bd) { bd = d; best = i; } }); if (best !== null) { used.add(best); t = A.pauses[best].e - .04; } bnd.push(Math.max(t, bnd[bnd.length - 1] + .3)); }
+  bnd.push(A.s1);
+  return chunks.map((text, k) => { let e = bnd[k + 1]; const p = A.pauses.find(p => Math.abs(p.e - .04 - bnd[k + 1]) < .01); if (p) e = p.s + .12; return { s: bnd[k], e: Math.max(e, bnd[k] + .4), text }; });
+}
+function phrasesNoScript(A, minD, maxD) {
+  const caps = []; let s = A.s0;
+  for (const p of A.pauses) { if (p.s - s >= minD) { caps.push({ s, e: p.s + .1, text: '' }); s = p.e - .04; } }
+  caps.push({ s, e: A.s1, text: '' });
+  const out = []; for (const c of caps) { const n = Math.max(1, Math.ceil((c.e - c.s) / maxD)); for (let k = 0; k < n; k++) out.push({ s: c.s + (c.e - c.s) * k / n, e: c.s + (c.e - c.s) * (k + 1) / n, text: '' }); }
+  return out;
+}
+
+/* ---------- Gemini transcription (optional) ---------- */
+$('btnTr').onclick = async () => {
+  if (!S.vo) return status('Upload voice over dulu.', true);
+  const key = $('gkey').value.trim(); if (!key) return status('Tempel Gemini API key dulu.', true); store.set('bgg_gkey', key);
+  if (S.vo.size > 18e6) return status('File VO terlalu besar untuk transkrip (maks 18 MB). Pakai MP3.', true);
+  $('btnTr').disabled = true; $('trInfo').textContent = 'Mentranskrip...';
+  try {
+    const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(S.vo); });
+    const prompt = 'Transkrip voice over berbahasa Indonesia ini kata per kata, persis seperti diucapkan. Pecah menjadi frasa pendek 3-9 kata yang mengikuti jeda bicara. Balas HANYA JSON array: [{"start":detik,"end":detik,"text":"..."}]. Waktu dalam detik desimal dari awal audio.';
+    const body = JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: S.vo.type || 'audio/mpeg', data: b64 } }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0 } });
+    let data = null, lastErr = '';
+    for (const m of ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.0-flash']) {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+      if (r.ok) { data = await r.json(); break; } lastErr = r.status + ' ' + (await r.text()).slice(0, 160);
+    }
+    if (!data) throw new Error(lastErr);
+    let txt = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '[]'; txt = txt.replace(/^```(json)?|```$/g, '').trim();
+    const segs = JSON.parse(txt).map(x => ({ s: +x.start, e: +x.end, text: String(x.text || '').trim() })).filter(x => x.text && isFinite(x.s) && isFinite(x.e)).sort((a, b) => a.s - b.s);
+    if (!segs.length) throw new Error('kosong');
+    $('script').value = segs.map(x => x.text).join('\n'); S.timed = segs;
+    $('trInfo').textContent = `${segs.length} frasa. Cek ejaan di kotak naskah.`; status('Transkrip selesai.'); changed();
+  } catch (e) { $('trInfo').textContent = ''; status('Transkrip gagal: ' + String(e.message || e).slice(0, 200), true); }
+  $('btnTr').disabled = false;
+};
+
+/* ---------- planning ---------- */
+const STOP = new Set('yang dan di ke dari ini itu untuk dengan ada adalah kita kami kamu aku saya jadi juga tapi atau buat kalau karena sama lagi udah sudah bisa akan pada dalam nya sih kan dong deh ya nah gitu gini banget lebih paling masih mau tuh aja kok pun para oleh sebagai bahwa sangat semua satu tidak gak nggak enggak hanya cuma terus lalu kemudian setelah sebelum waktu saat ketika the of and'.split(' '));
+const RE_CTA = /(link di bio|link bio|daftar|pay as you wish|ikut(an)? (tur|tour|walk)|gabung|join|follow|komen|klik|dm (kami|kita)|sampai ketemu|see you)/i;
+const RE_PAST = /(dulu|dahulu|zaman|jaman|tempo doeloe|kolonial|belanda|hindia|tahun \d|abad|\b1[5-9]\d\d\b|sejarah|pernah|awalnya|berdiri|dibangun|didirikan|asal ?usul|era\b)/i;
+const RE_NOW = /(sekarang|kini|hari ini|weekend|minggu ini|zaman now|nongkrong|kekinian)/i;
+const RE_NUM = /\b(1[5-9]\d\d|20\d\d)\b|\b\d+([.,]\d+)?\s*(ribu|juta|miliar|persen|%|meter|km|tahun|orang|lantai)?/i;
+function keyword(text) {
+  if (!text) return ''; const n = text.match(RE_NUM); if (n && /\d/.test(n[0])) return n[0].trim();
+  const ws = text.replace(/[^\p{L}\p{N}\s'-]/gu, ' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w.toLowerCase()));
+  if (!ws.length) return ''; const caps = ws.filter((w, i) => i > 0 && /^\p{Lu}/u.test(w)); const pool = caps.length ? caps : ws;
+  return pool.reduce((a, b) => b.length > a.length ? b : a);
+}
+function buildCaptions() {
+  const st = STYLES[S.style]; const txt = $('script').value.trim();
+  if (S.timed) return S.timed.map(x => ({ ...x }));
+  if (txt) return alignScript(chunkScript(txt), S.an);
+  return phrasesNoScript(S.an, st.min, st.max);
+}
+function makePlan() {
+  const st = STYLES[S.style], A = S.an, R = rng(S.seed * 977 + 13);
+  const caps = buildCaptions(); const voEnd = Math.min(A.s1 + .25, A.dur); const tail = 2.8; const dur = voEnd + tail;
+  // cut points from caption starts
+  let cuts = [0]; caps.forEach((c, i) => { if (i > 0 && c.s - cuts[cuts.length - 1] >= st.min * .7) cuts.push(c.s); });
+  cuts.push(voEnd);
+  let segs = []; for (let i = 0; i < cuts.length - 1; i++) { const a = cuts[i], b = cuts[i + 1], n = Math.max(1, Math.ceil((b - a) / st.max)); for (let k = 0; k < n; k++) segs.push([a + (b - a) * k / n, a + (b - a) * (k + 1) / n]); }
+  for (let i = 0; i < segs.length - 1; i++) if (segs[i][1] - segs[i][0] < st.min * .55) { segs[i + 1][0] = segs[i][0]; segs.splice(i, 1); i--; }
+  const textAt = (a, b) => caps.filter(c => c.e > a + .05 && c.s < b - .05).map(c => c.text).join(' ').trim();
+  const scenes = segs.map(([s, e], i) => ({ id: uid++, s, e, d: e - s, text: textAt(s, e) }));
+  // CTA: last scene with CTA words in final 35%
+  let ctaIdx = -1; for (let i = scenes.length - 1; i > 0; i--) { if (scenes[i].s < voEnd * .65) break; if (RE_CTA.test(scenes[i].text)) ctaIdx = i; }
+  if (ctaIdx > 0) { const s0 = scenes[ctaIdx].s; scenes.splice(ctaIdx); scenes.push({ id: uid++, s: s0, e: dur, d: dur - s0, text: '', kind: 'cta' }); }
+  else scenes.push({ id: uid++, s: voEnd, e: dur, d: tail, text: '', kind: 'cta' });
+  const hasClip = S.clips.length > 0, hasPhoto = S.photos.length > 0, hasPeople = S.people.length > 0;
+  let sinceIns = 0;
+  scenes.forEach((sc, i) => {
+    sc.kw = keyword(sc.text); sc.seed = (R() * 1e6) | 0; sc.rot = (R() - .5) * .14; sc.v = i % 4;
+    if (sc.kind === 'cta') return;
+    const past = RE_PAST.test(sc.text) && !RE_NOW.test(sc.text), num = RE_NUM.test(sc.text) && /\d/.test(sc.text), short = sc.text.split(/\s+/).length <= 9;
+    let k = hasClip ? 'footage' : hasPhoto ? 'foto' : 'kata';
+    if (S.style === 'zine') { if (past && hasPhoto) k = 'arsip'; else if (i > 0 && sinceIns >= 3 && sc.kw && short) k = 'kata'; }
+    else if (S.style === 'arsip') { if (hasPhoto && (past || i % 2 === 1 || !hasClip)) k = 'arsip'; else if (i > 0 && sinceIns >= 4 && sc.kw) k = 'kata'; }
+    else if (S.style === 'fakta') { if (num) k = 'angka'; else if (past && hasPhoto) k = 'arsip'; else if (i > 0 && (i % 2 === 1 || !hasClip) && sc.text) k = 'kata'; }
+    else if (S.style === 'satu') { if (i > 0 && (hasPeople || hasPhoto) && i % 3 !== 0) k = 'potret'; else if (past && hasPhoto) k = 'arsip'; }
+    const prev = scenes[i - 1]; if (prev && prev.text === sc.text && prev.kind === k && k !== 'footage' && hasClip) k = 'footage';
+    if (RE_NOW.test(sc.text) && hasClip && k === 'arsip') k = 'footage';
+    if (i === 0 && hasClip) k = 'footage';
+    sc.kind = k; sinceIns = (k === 'footage' || k === 'foto') ? sinceIns + 1 : 0;
+  });
+  // transitions
+  const TR = { zine: ['wipe', 'punch', 'whip', 'punch'], satu: ['punch', 'wipe', 'whip'], fakta: ['flash', 'whip', 'cut', 'punch'], arsip: ['tear', 'punch', 'tear', 'whip'] }[S.style];
+  scenes.forEach((sc, i) => { sc.tr = i === 0 ? 'none' : TR[i % TR.length]; });
+  const plan = { dur, voEnd, caps, scenes };
+  assignMedia(plan);
+  return plan;
+}
+function assignMedia(plan) {
+  const cur = new Map(S.clips.map(c => [c.id, Math.min(.5, c.dur * .1)])); let ci = 0, pi = 0;
+  const firstClip = plan.scenes.find(s => s.kind === 'footage');
+  for (const sc of plan.scenes) {
+    sc.clip = null; sc.photo = null; sc.photo2 = null; sc.off = 0;
+    const needClip = sc.kind === 'footage' || (sc.kind === 'kata' && S.style !== 'fakta') || (sc.kind === 'potret' && sc.v === 1);
+    if (sc.kind === 'cta') { if (firstClip && firstClip.clip) { sc.clip = firstClip.clip; sc.off = firstClip.off; } }
+    else if (needClip && S.clips.length) {
+      let best = null; for (let k = 0; k < S.clips.length; k++) { const c = S.clips[(ci + k) % S.clips.length]; if (c.dur - cur.get(c.id) >= sc.d) { best = c; ci = (ci + k + 1) % S.clips.length; break; } }
+      if (!best) { best = S.clips[ci % S.clips.length]; ci++; cur.set(best.id, Math.min(.5, best.dur * .1)); }
+      sc.clip = best; sc.off = Math.max(0, Math.min(cur.get(best.id), best.dur - sc.d - .05)); cur.set(best.id, cur.get(best.id) + sc.d + .3);
+    }
+    if (['arsip', 'foto', 'angka'].includes(sc.kind) && S.photos.length) { sc.photo = S.photos[pi % S.photos.length]; pi++; if (sc.kind === 'arsip' && S.photos.length > 2 && sc.d > 2.4) { sc.photo2 = S.photos[pi % S.photos.length]; pi++; } }
+    if (sc.kind === 'potret') sc.photo = S.people[0] || S.photos[0] || null;
+  }
+}
+
+/* ---------- scene renderers ---------- */
+const pulse = T => 1 + .035 * (.5 - .5 * Math.cos(2 * Math.PI * T / 3));
+const vertical = () => H > W;
+function srcOf(sc) { if (sc.clip) { const v = pool.ready(sc); return v || sc.clip.thumb; } return null; }
+function bgPaper(color, seed) { ctx.drawImage(paper(W, H, color, seed), 0, 0); }
+const R_ = {
+  footage(sc, t, T) {
+    const src = srcOf(sc); if (src) cover(src, 0, 0, W, H, pulse(T) * (1 + .03 * t / sc.d)); else bgPaper(PEACH, sc.seed);
+    if (S.style === 'arsip') { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgba(214,170,110,.35)'; ctx.fillRect(0, 0, W, H); ctx.restore(); frameEdges(CREAM, sc.seed); }
+    if (S.style === 'fakta' && sc.kw && !(sc.s === 0 && $('title').value.trim())) { const a = eBack((t - .1) / .3); if (a > 0) { ctx.save(); ctx.translate(W / 2, SAFE.y0 + 90); ctx.rotate(-.03); ctx.scale(a, a); ctx.font = font(vertical() ? 88 : 80); const w = ctx.measureText(sc.kw.toUpperCase()).width + 60; ctx.fillStyle = YEL; ctx.fillRect(-w / 2, -60, w, 120); ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(sc.kw.toUpperCase(), 0, 6); ctx.restore(); } }
+    if ((S.style === 'zine' || S.style === 'satu') && sc.kw && sc.v % 2 === 1 && sc.text) { const a = eBack((t - .25) / .35); if (a > 0) { ctx.save(); ctx.translate(SAFE.x0 + 30, SAFE.y0 + 40); ctx.rotate(-.05); ctx.scale(a, a); ctx.font = font(76, 'cav'); const w = ctx.measureText(sc.kw).width + 56; panel(0, -54, w, 108, WHITE, sc.seed, 'lr', false); ctx.fillStyle = INK; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(sc.kw, 28, 4); ctx.restore(); } }
+  },
+  foto(sc, t, T) { const p = sc.photo; if (!p) return R_.kata(sc, t, T); const img = S.style === 'arsip' ? p.sepia : p.img; blurBg(img, .3); fill(img, pulse(T) * (1.04 + .05 * t / sc.d), lerp(-.8, .8, t / sc.d)); },
+  arsip(sc, t, T) {
+    const p = sc.photo; if (!p) return R_.kata(sc, t, T);
+    if (S.style === 'arsip') {
+      ctx.fillStyle = CREAM; ctx.fillRect(0, 0, W, H); fill(p.sepia, 1.08 + .08 * t / sc.d, lerp(-.6, .6, t / sc.d)); frameEdges(CREAM, sc.seed);
+      if (sc.kw) { const y = vertical() ? SAFE.y0 + 110 : SAFE.y0 + 90; ransom(sc.kw, W / 2, y, SAFE.x1 - SAFE.x0 - 40, vertical() ? 92 : 84, clamp((t - .15) / .7), sc.seed); }
+      return;
+    }
+    if (S.style === 'fakta') { ctx.fillStyle = [INK, BLUE, OR, MAROON][sc.v]; ctx.fillRect(0, 0, W, H); ctx.drawImage(paper(W, H, ctx.fillStyle, sc.seed), 0, 0); }
+    else { bgPaper(OR, sc.seed); dots(); }
+    const [iw, ih] = dim(p.sepia); const top = SAFE.y0 + (S.style === 'fakta' ? 150 : 30), avail = capTop() - top; const cx = W / 2;
+    let w = vertical() ? W * .74 : W * .4; let h = w * Math.min(1.25, Math.max(.7, ih / iw)); if (h * 1.25 > avail) { h = avail / 1.25; w = Math.min(w, Math.max(h * iw / ih, h * .8)); } const cy = top + (avail - h * 1.25) / 2 + h / 2 + 10;
+    const a = eBack(t / .4); const year = (sc.text.match(/\b(1[5-9]\d\d|20\d\d)\b/) || [])[0];
+    if (sc.photo2) { const a2 = eBack((t - .5) / .4); if (a2 > 0) { ctx.save(); ctx.translate(cx + w * .32, cy + h * .38); ctx.scale(a2 * .55, a2 * .55); sticker(sc.photo2.sepia, 0, 0, w, h, -sc.rot - .08, { polaroid: true }); ctx.restore(); } }
+    ctx.save(); ctx.translate(cx + Math.sin(T * .8) * 6, cy + Math.cos(T * .7) * 6); ctx.scale(lerp(.55, 1, a), lerp(.55, 1, a)); sticker(p.sepia, 0, 0, w, h, sc.rot, { polaroid: true, label: year || (S.style === 'fakta' ? '' : 'dulu') }); ctx.restore();
+    if (S.style === 'fakta' && sc.kw) bigWord(sc.kw.toUpperCase(), t, SAFE.y0 + 70);
+  },
+  kata(sc, t, T) {
+    const words = (sc.text || sc.kw || '').split(/\s+/).filter(Boolean);
+    if (S.style === 'fakta') {
+      const col = [OR, INK, BLUE, YEL][sc.v]; bgPaper(col, sc.seed); const fg = col === YEL ? INK : '#fff';
+      const n = Math.max(1, Math.min(words.length, Math.floor(clamp((t + .05) / (sc.d * .85)) * words.length) + 1)); const shown = words.slice(0, n).join(' ');
+      const { px, lines } = fit(words.join(' ').toUpperCase(), 'fig', SAFE.x1 - SAFE.x0 - 40, vertical() ? 150 : 130, 56, 6); ctx.font = font(px);
+      const lh = px * 1.02; let y = (SAFE.y0 + SAFE.y1) / 2 - (lines.length - 1) * lh / 2; let shownCount = 0; const kwU = (sc.kw || '').toUpperCase();
+      ctx.textBaseline = 'middle';
+      for (const L of lines) { const ws = L.split(' '); let x = W / 2 - ctx.measureText(L).width / 2; for (const w of ws) { shownCount++; if (shownCount > n) return; const ww = ctx.measureText(w + ' ').width; const isNew = shownCount === n; const k = isNew ? eBack(((t + .05) - (n - 1) / words.length * sc.d * .85) / .16) : 1; ctx.save(); ctx.translate(x + ww / 2, y); ctx.scale(k, k); ctx.textAlign = 'center'; ctx.fillStyle = w.replace(/[^\p{L}\p{N}]/gu, '') === kwU.replace(/[^\p{L}\p{N}]/gu, '') ? (col === OR ? YEL : OR) : fg; ctx.fillText(w, 0, 0); ctx.restore(); x += ww; } y += lh; }
+      return;
+    }
+    if (S.style === 'arsip') { bgPaper(CREAM, sc.seed); ransom(sc.kw || words.slice(0, 3).join(' '), W / 2, (SAFE.y0 + SAFE.y1) / 2 - 60, SAFE.x1 - SAFE.x0 - 40, vertical() ? 110 : 96, clamp(t / .8), sc.seed); return; }
+    const src = srcOf(sc); if (src) blurBg(src, .2); else bgPaper(PEACH, sc.seed);
+    const k = eOut(t / .35); const pw = W * .62;
+    panel(lerp(-pw, -20, k), -40, pw, H + 80, OR, sc.seed, 'r');
+    panel(lerp(W, W - pw + 20, k), -40, pw, H + 80, BURNT, sc.seed + 1, 'l');
+    const kw = (sc.kw || words.slice(0, 2).join(' ')).toUpperCase(); const a = eBack((t - .25) / .3);
+    if (a > 0) { ctx.save(); ctx.translate(W / 2, (SAFE.y0 + SAFE.y1) / 2 - 40); ctx.rotate(-.03); ctx.scale(a, a); const f = fit(kw, 'fig', SAFE.x1 - SAFE.x0 - 40, vertical() ? 170 : 150, 60, 2); ctx.font = font(f.px); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; f.lines.forEach((l, i) => outlined(l, 0, (i - (f.lines.length - 1) / 2) * f.px, '#fff', 'rgba(0,0,0,.25)', 8)); ctx.restore(); }
+  },
+  angka(sc, t, T) {
+    const col = [INK, OR, BLUE, MAROON][sc.v]; bgPaper(col, sc.seed);
+    if (sc.photo) { cover(sc.photo.sepia, 0, 0, W, H, 1.05 + .05 * t / sc.d); ctx.fillStyle = 'rgba(20,18,16,.62)'; ctx.fillRect(0, 0, W, H); }
+    const m = (sc.text.match(RE_NUM) || [sc.kw])[0] || ''; const numStr = (m.match(/\d+([.,]\d+)?/) || [''])[0]; const unit = m.replace(numStr, '').trim(); const isYear = /^(1[5-9]\d\d|20\d\d)$/.test(numStr);
+    let shown = numStr; const k = clamp(t / .8);
+    if (numStr && !isYear) { const val = parseFloat(numStr.replace(',', '.')); const dec = (numStr.split(/[.,]/)[1] || '').length; shown = (val * eOut(k)).toFixed(dec).replace('.', numStr.includes(',') ? ',' : '.'); }
+    else if (isYear) shown = numStr.slice(0, Math.max(1, Math.ceil(k * 4)));
+    const cy = (SAFE.y0 + SAFE.y1) / 2 - (vertical() ? 140 : 90); const tw = vertical() ? W * .8 : W * .5, th = vertical() ? 330 : 280;
+    ctx.save(); ctx.translate(W / 2, cy); ctx.rotate(-.04); const a = eBack(t / .3); ctx.scale(a, a); panel(-tw / 2, -th / 2, tw, th, WHITE, sc.seed, 'lr', false);
+    ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const f = fit(shown || sc.kw, 'fig', tw - 60, 240, 80, 1); ctx.font = font(f.px); ctx.fillText(shown || sc.kw, 0, 10);
+    ctx.restore();
+    if (unit || isYear) { ctx.fillStyle = '#fff'; ctx.font = font(vertical() ? 84 : 72, 'cav'); ctx.textAlign = 'center'; ctx.fillText(isYear ? 'tahun' : unit, W / 2, cy + th / 2 + 70); }
+  },
+  potret(sc, t, T) {
+    const p = sc.photo; if (!p) return R_.kata(sc, t, T); const img = p.img; const [iw, ih] = dim(img); const q = Math.floor(T * 12) / 12;
+    const mid = (SAFE.y0 + capTop()) / 2;
+    if (sc.v === 1 && sc.clip) { const src = srcOf(sc); cover(src, 0, 0, W, H, pulse(T)); const a = eBack((t - .15) / .35); if (a > 0) { const w = vertical() ? W * .42 : W * .22, h = w * Math.min(1.4, ih / iw); ctx.save(); ctx.translate(SAFE.x0 + w * .62, SAFE.y1 - h * .7 - 160 + Math.sin(q * 9) * 8); ctx.scale(a, a); sticker(img, 0, 0, w, h, -.08 + Math.sin(q * 7) * .03, { tape: false }); ctx.restore(); } return; }
+    if (sc.v === 2) { bgPaper(PEACH, sc.seed); dots(INK); const n = 3; for (let k = 0; k < n; k++) { const a = eBack((t - k * .22) / .3); if (a <= 0) continue; const w = vertical() ? W * .38 : W * .2, h = w * 1.12; const x = vertical() ? [W * .3, W * .7, W * .5][k] : [W * .3, W * .7, W * .5][k]; const y = vertical() ? [mid - 250, mid - 90, mid + 170][k] : [mid - 130, mid - 110, mid + 90][k]; ctx.save(); ctx.translate(x, y + Math.sin(q * 6 + k) * 6); ctx.scale(a, a); sticker(img, 0, 0, w, h, [-.1, .08, -.03][k], { z: [1, 1.6, 2.2][k], py: [0, -.6, -.75][k], tape: k !== 1 }); ctx.restore(); } return; }
+    if (sc.v === 3) { bgPaper(OR, sc.seed); const ph = capTop() - SAFE.y0 - 20, pw = ph / 1.9; const a = eOut(t / .35); ctx.save(); ctx.translate(W / 2, lerp(H + ph / 2, SAFE.y0 + 10 + ph / 2, a)); ctx.rotate(.04); ctx.fillStyle = INK; roundRect(-pw / 2 - 18, -ph / 2 - 18, pw + 36, ph + 36, 60); ctx.fill(); ctx.save(); roundRect(-pw / 2, -ph / 2, pw, ph, 44); ctx.clip(); ctx.fillStyle = '#fff'; ctx.fillRect(-pw / 2, -ph / 2, pw, ph); cover(img, -pw / 2, -ph / 2 + 120, pw, pw * 1.2); ctx.fillStyle = INK; ctx.font = font(36, 'fig', 700); ctx.textAlign = 'left'; ctx.fillText('bandunggoodguide', -pw / 2 + 30, -ph / 2 + 80); ctx.restore(); ctx.restore();
+      for (let k = 0; k < 2; k++) { const b = eBack((t - .45 - k * .35) / .3); if (b <= 0) continue; const nw = vertical() ? W * .78 : W * .4; ctx.save(); ctx.translate(W / 2, (vertical() ? SAFE.y0 + 70 : SAFE.y0 + 60) + k * 140); ctx.scale(b, b); ctx.fillStyle = 'rgba(255,255,255,.96)'; ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 20; roundRect(-nw / 2, -55, nw, 110, 28); ctx.fill(); ctx.shadowColor = 'transparent'; ctx.fillStyle = OR; roundRect(-nw / 2 + 20, -35, 70, 70, 16); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = font(30); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('BGG', -nw / 2 + 55, 2); ctx.fillStyle = INK; ctx.textAlign = 'left'; ctx.font = font(32, 'fig', 700); ctx.fillText(k ? '+12 peserta baru' : (sc.kw || 'Catatan Good Guide'), -nw / 2 + 110, 2, nw - 130); ctx.restore(); } return; }
+    bgPaper([OR, BLUE, MAROON][Math.floor(sc.seed % 3)], sc.seed); dots();
+    const sq = t < .35 ? 1 + Math.sin(t / .35 * Math.PI) * .12 : 1; const a = eBack(t / .35); let w = vertical() ? W * .7 : W * .34, h = w * ih / iw; const hm = capTop() - SAFE.y0 - 150; if (h > hm) { h = hm; w = Math.max(h * iw / ih, h * .6); }
+    ctx.save(); ctx.translate(W / 2, SAFE.y0 + 30 + h / 2 + Math.sin(q * 8) * 10); ctx.scale(a / sq, a * sq); sticker(img, 0, 0, w, h, Math.sin(q * 5) * .04 + sc.rot * .5, { tape: true }); ctx.restore();
+    if (sc.kw) { const b = eBack((t - .35) / .3); if (b > 0) { ctx.save(); ctx.translate(W / 2, SAFE.y0 + 30 + h + 75); ctx.rotate(-.04); ctx.scale(b, b); ctx.font = font(vertical() ? 90 : 76, 'cav'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; outlined(sc.kw, 0, 0, '#fff', INK, 8); ctx.restore(); } }
+  },
+  cta(sc, t, T) {
+    const src = srcOf(sc); if (src) cover(src, 0, 0, W, H, pulse(T)); else bgPaper(OR, 5);
+    ctx.fillStyle = `rgba(0,0,0,${.35 * eOut(t / .4)})`; ctx.fillRect(0, 0, W, H);
+    const ppl = S.people.slice(0, 4);
+    ppl.forEach((p, k) => { const a = eOut((t - .5 - k * .18) / .4); if (a <= 0) return; const left = k % 2 === 0; const w = vertical() ? W * .36 : W * .17; const [iw, ih] = dim(p.img); const h = w * Math.min(1.5, ih / iw); const x = left ? lerp(-w, w * .42 + (k > 1 ? w * .35 : 0), a) : lerp(W + w, W - w * .42 - (k > 1 ? w * .35 : 0), a); const y = H - h * .42 - (k > 1 ? 40 : 0); ctx.save(); ctx.translate(x, y); sticker(p.img, 0, 0, w, h, left ? .14 : -.14, { tape: false }); ctx.restore(); });
+    const mid = (SAFE.y0 + SAFE.y1) / 2 - (vertical() ? 80 : 40); const pw = SAFE.x1 - SAFE.x0 + 40, ph = vertical() ? 520 : 440; const k = eBack((t - .1) / .45);
+    ctx.save(); ctx.translate(W / 2, lerp(H + ph, mid, k)); ctx.rotate(-.025); panel(-pw / 2, -ph / 2, pw, ph, OR, 77, 'tb');
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.font = font(34, 'fig', 900); ctx.fillText('CATATAN GOOD GUIDE', 0, -ph / 2 + 70);
+    const f = fit(P.cta, 'fig', pw - 80, vertical() ? 140 : 120, 60, 2); ctx.font = font(f.px); f.lines.forEach((l, i) => outlined(l, 0, -30 + (i - (f.lines.length - 1) / 2) * f.px, '#fff', BURNT, 10));
+    ctx.font = font(vertical() ? 64 : 56, 'cav'); ctx.fillStyle = INK; ctx.fillText(S.plat === 'yt' ? 'subscribe & ikut walking tour-nya' : '@bandunggoodguide', 0, ph / 2 - 95);
+    ctx.restore();
+    const b = clamp((t - .7) / .5); if (b > 0) { ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.beginPath(); const x0 = W / 2 + pw * .32, y0 = mid - ph / 2 - 20; for (let i = 0; i <= 20 * b; i++) { const f = i / 20; ctx.lineTo(x0 + f * 70 + Math.sin(f * 6) * 14, y0 - f * 150); } ctx.stroke(); ctx.restore(); }
+  },
+};
+function capTop() { return SAFE.y1 - (vertical() ? 250 : 190); }
+function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+function dots(col = '#fff') { ctx.save(); ctx.globalAlpha = .12; ctx.fillStyle = col; const g = vertical() ? 54 : 60; for (let y = g / 2; y < H; y += g) for (let x = g / 2; x < W; x += g) { ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.fill(); } ctx.restore(); }
+function frameEdges(col, seed) { const m = vertical() ? 70 : 56; ctx.save(); ctx.fillStyle = col; torn(ctx, -20, -20, W + 40, m + 20, seed + 3, 14, 'b'); ctx.fill(); torn(ctx, -20, H - m, W + 40, m + 20, seed + 4, 14, 't'); ctx.fill(); ctx.restore(); }
+function bigWord(txt, t, y) { const a = eBack((t - .3) / .3); if (a <= 0) return; ctx.save(); ctx.translate(W / 2, Math.max(SAFE.y0 + 70, y)); ctx.scale(a, a); const f = fit(txt, 'fig', SAFE.x1 - SAFE.x0 - 40, vertical() ? 120 : 100, 50, 1); ctx.font = font(f.px); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; outlined(f.lines[0], 0, 0, '#fff', INK, 10); ctx.restore(); }
+
+/* ---------- captions + title ---------- */
+function drawCaption(T, sc) {
+  if (!S.plan || sc.kind === 'cta' || (S.style === 'fakta' && sc.kind === 'kata')) return;
+  const c = S.plan.caps.find(c => c.text && T >= c.s - .05 && T < c.e + .3); if (!c) return;
+  const words = c.text.split(/\s+/).filter(Boolean); const tot = words.reduce((a, w) => a + w.length + 1, 0); let acc = 0; const at = words.map(w => { const r = c.s + acc / tot * (c.e - c.s) * .85; acc += w.length + 1; return r; });
+  const small = S.style === 'fakta'; const fam = S.style === 'arsip' ? 'typ' : 'fig';
+  const maxW = SAFE.x1 - SAFE.x0 - 40; const f = fit(c.text, fam, maxW, small ? (vertical() ? 50 : 46) : (vertical() ? 66 : 58), 38, 3); ctx.font = font(f.px, fam);
+  const lh = f.px * 1.22; const base = SAFE.y1 - (S.style === 'satu' ? 40 : 10) - (f.lines.length - 1) * lh; const kw = keyword(c.text).toLowerCase();
+  let wi = 0; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  f.lines.forEach((L, li) => {
+    const y = base + li * lh; const ws = L.split(' '); const sp = f.px * .34; const lw = ws.reduce((a, w) => a + ctx.measureText(w).width, 0) + sp * (ws.length - 1); let x = W / 2 - lw / 2;
+    if (S.style === 'arsip') { ctx.fillStyle = 'rgba(243,235,221,.92)'; ctx.fillRect(x - 16, y - lh / 2, lw + 32, lh); }
+    for (const w of ws) { const t0 = at[wi++] ?? c.s; const ww = ctx.measureText(w).width; if (T >= t0) { const k = S.style === 'arsip' ? 1 : 1 + .18 * (1 - clamp((T - t0) / .12)); const hot = kw && w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '') === kw.replace(/[^\p{L}\p{N}]/gu, ''); ctx.save(); ctx.translate(x + ww / 2, y); ctx.scale(k, k); ctx.textAlign = 'center';
+      if (S.style === 'arsip') { ctx.fillStyle = hot ? MAROON : INK; ctx.fillText(w, 0, 0); }
+      else { if (hot) { ctx.fillStyle = OR; ctx.fillRect(-ww / 2 - 8, -f.px * .58, ww + 16, f.px * 1.12); } outlined(w, 0, 0, '#fff', hot ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,.6)', hot ? 0 : Math.max(6, f.px * .16)); }
+      ctx.restore(); } x += ww + sp; }
+  });
+}
+function drawTitle(T) {
+  const title = $('title').value.trim(); if (!title || T > 3) return; const t = T; const out = clamp((T - 2.6) / .3);
+  ctx.save(); ctx.globalAlpha = 1 - out; const y = SAFE.y0 + (vertical() ? 60 : 50);
+  if (S.style === 'arsip') { ransom(title, W / 2, y + 40, SAFE.x1 - SAFE.x0 - 20, vertical() ? 96 : 88, clamp(t / 1.1), 41); ctx.restore(); return; }
+  const a = eBack(t / .3); ctx.translate(SAFE.x0 + 10, y); ctx.rotate(-.03); ctx.scale(a, a); ctx.font = font(30); const tw = ctx.measureText('CATATAN GOOD GUIDE').width + 36;
+  ctx.fillStyle = OR; ctx.fillRect(0, -26, tw, 52); ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('CATATAN GOOD GUIDE', 18, 2);
+  const n = Math.floor(clamp((t - .2) / 1.0) * title.length); const f = fit(title, S.style === 'fakta' ? 'fig' : 'cav', SAFE.x1 - SAFE.x0 - 40, vertical() ? 120 : 110, 60, 2); ctx.font = font(f.px, S.style === 'fakta' ? 'fig' : 'cav');
+  let shown = n; f.lines.forEach((L, i) => { const s = L.slice(0, Math.max(0, shown)); shown -= L.length + 1; outlined(s, 0, 40 + f.px * .6 + i * f.px * 1.02, '#fff', 'rgba(0,0,0,.55)', 10); });
+  ctx.restore();
+}
+
+/* ---------- transitions ---------- */
+function transition(T) {
+  const sc = S.plan.scenes; for (let i = 1; i < sc.length; i++) {
+    const c = sc[i].s, d = T - c, tr = sc[i].tr; if (Math.abs(d) > .25) continue;
+    if (tr === 'wipe' && Math.abs(d) < .2) { const f = (d + .2) / .4; const pw = W * 1.4; panel(lerp(-pw, W, eInOut(f)), -40, pw, H + 80, i % 2 ? OR : OR2, 300 + i, 'lr'); }
+    if (tr === 'tear' && Math.abs(d) < .15) { const f = (d + .15) / .3; const ph = H * 1.4; ctx.save(); ctx.fillStyle = CREAM; torn(ctx, -20, lerp(H, -ph, eInOut(f)), W + 40, ph, 400 + i, 22, 'tb'); ctx.fill(); ctx.restore(); }
+    if (tr === 'whip' && d >= 0 && d < .14) { const k = 1 - d / .14; ctx.save(); for (let s = 1; s <= 4; s++) { ctx.globalAlpha = .18 * k; ctx.drawImage(cv, (i % 2 ? 1 : -1) * s * W * .035 * k, 0); } ctx.restore(); }
+    if (tr === 'flash' && d >= 0 && d < .07) { ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(0, 0, W, H); }
+  }
+}
+
+/* ---------- frame ---------- */
+function sceneIdx(T) { const sc = S.plan.scenes; let i = 0; while (i < sc.length - 1 && T >= sc[i + 1].s) i++; return i; }
+function drawFrame(T) {
+  const plan = S.plan; T = clamp(T, 0, plan.dur - .001); const i = sceneIdx(T), sc = plan.scenes[i], t = T - sc.s;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = '#111'; ctx.fillRect(0, 0, W, H);
+  ctx.save(); if (sc.tr === 'punch' && t < .22) { const k = 1 + (.22 - t) * .7; ctx.translate(W / 2, H / 2); ctx.scale(k, k); ctx.translate(-W / 2, -H / 2); }
+  (R_[sc.kind] || R_.footage)(sc, t, T); ctx.restore();
+  if (S.style === 'arsip') grain(.22); else if (S.style !== 'fakta') grain(.07);
+  drawCaption(T, sc); if (i === 0) drawTitle(T); transition(T);
+}
+
+/* ---------- video pool ---------- */
+const pool = {
+  m: new Map(),
+  el(sc) { let v = this.m.get(sc.id); if (!v) { v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = sc.clip.url; v.currentTime = sc.off; this.m.set(sc.id, v); } return v; },
+  ready(sc) { const v = this.m.get(sc.id); return v && v.readyState >= 2 ? v : null; },
+  sync(T, playing) {
+    const keep = new Set();
+    for (const sc of S.plan.scenes) {
+      if (!sc.clip) continue; if (T > sc.s - 2 && T < sc.e + .3) {
+        keep.add(sc.id); const v = this.el(sc); const local = T - sc.s; const target = sc.off + Math.max(0, local);
+        if (local >= 0 && playing) { if (v.paused && !v.ended) v.play().catch(() => {}); if (!v.seeking && Math.abs(v.currentTime - target) > .4 && target < sc.clip.dur) v.currentTime = target; }
+        else { if (!v.paused) v.pause(); if (!v.seeking && Math.abs(v.currentTime - target) > .05) v.currentTime = target; }
+      }
+    }
+    for (const [id, v] of this.m) if (!keep.has(id)) { v.pause(); v.removeAttribute('src'); v.load(); this.m.delete(id); }
+  },
+  clear() { for (const v of this.m.values()) { v.pause(); v.removeAttribute('src'); v.load(); } this.m.clear(); },
+  async settle(T) { this.sync(T, false); const vs = [...this.m.values()]; await Promise.race([Promise.all(vs.map(v => v.readyState >= 2 && !v.seeking ? 0 : new Promise(r => { const f = () => { if (v.readyState >= 2 && !v.seeking) r(); }; v.addEventListener('seeked', f); v.addEventListener('loadeddata', f); v.addEventListener('canplay', f); }))), new Promise(r => setTimeout(r, 4000))]); },
+};
+
+/* ---------- audio: synth + mix ---------- */
+let noiseBuf = null;
+function noise(oc) { if (!noiseBuf || noiseBuf.sampleRate !== oc.sampleRate) { noiseBuf = oc.createBuffer(1, oc.sampleRate, oc.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } return noiseBuf; }
+const mtof = m => 440 * 2 ** ((m - 69) / 12);
+function env(oc, g, t, peak, a, d) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); }
+function osc(oc, out, type, f, t, peak, a, d, filt) { const o = oc.createOscillator(); o.type = type; o.frequency.value = f; const g = oc.createGain(); env(oc, g, t, peak, a, d); if (filt) { const lp = oc.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = filt; o.connect(lp).connect(g); } else o.connect(g); g.connect(out); o.start(t); o.stop(t + a + d + .05); return o; }
+function nz(oc, out, t, peak, d, type, f, q = .8) { const s = oc.createBufferSource(); s.buffer = noise(oc); const fl = oc.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = oc.createGain(); env(oc, g, t, peak, .002, d); s.connect(fl).connect(g).connect(out); s.start(t, Math.random() * .5); s.stop(t + d + .05); }
+function kick(oc, out, t) { const o = oc.createOscillator(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + .12); const g = oc.createGain(); env(oc, g, t, .9, .002, .3); o.connect(g).connect(out); o.start(t); o.stop(t + .35); }
+function synthBGM(oc, out, dur, bpm, seed) {
+  const R = rng(seed); const b = 60 / bpm, bar = 4 * b; const root = 45 + [0, 2, 3, 5, 7][R() * 5 | 0];
+  const PROG = [[0, 7, 9, 5], [9, 5, 0, 7], [0, 9, 5, 7], [5, 7, 9, 0], [0, 4, 5, 7], [9, 7, 5, 7]]; const minor = d => [9, 2, 4].includes(d);
+  const PENT = [0, 2, 4, 7, 9];
+  const order = ['A', 'B', 'C', 'A2', 'B2', 'X', 'C2', 'B3', 'C3', 'X2', 'C4', 'B4', 'C5'];
+  const nBars = Math.ceil(dur / bar) + 1; const secs = []; secs.push({ type: 'I', bars: 2 }); for (let k = 0; secs.reduce((a, s) => a + s.bars, 0) < nBars; k++) secs.push({ type: order[k % order.length], bars: 4 });
+  const bus = oc.createGain(); bus.gain.value = 1; bus.connect(out);
+  const drums = oc.createGain(); drums.gain.value = .55; drums.connect(bus); const mel = oc.createGain(); mel.gain.value = .5; mel.connect(bus);
+  let barN = 0; let progI = R() * PROG.length | 0;
+  for (const sec of secs) {
+    const ty = sec.type[0]; const prog = PROG[progI++ % PROG.length]; const mr = rng(seed + barN * 31); const stabPat = [[.5, 1.5, 2.5, 3.5], [0, .75, 1.5, 2.5, 3.25], [.5, 1, 2.5, 3], [0, 1.5, 2, 3.5]][mr() * 4 | 0];
+    for (let k = 0; k < sec.bars; k++, barN++) {
+      const t0 = barN * bar; if (t0 > dur) return; const deg = prog[k % 4]; const ch = [0, minor(deg) ? 3 : 4, 7].map(x => root + 12 + deg + x); const last = k === sec.bars - 1; const fade = t0 > dur - bar * 1.5;
+      for (let q = 0; q < 4; q++) { const t = t0 + q * b;
+        if ((ty === 'B' || ty === 'C') && !fade) kick(oc, drums, t); else if (ty === 'A' && q % 2 === 0) kick(oc, drums, t);
+        if ((ty === 'B' || ty === 'C') && q % 2 === 1) nz(oc, drums, t, .5, .16, 'bandpass', 1600, .9);
+        if (ty !== 'I') { nz(oc, drums, t + b / 2, .22, ty === 'C' ? .1 : .04, 'highpass', 7500); if (ty === 'C') nz(oc, drums, t + b / 4, .08, .03, 'highpass', 9000); }
+        else nz(oc, drums, t + b / 2, .1, .04, 'highpass', 8000);
+        if (ty !== 'I' && ty !== 'X') { osc(oc, mel, 'sawtooth', mtof(root - 12 + deg), t + b / 2, .32, .005, b * .42, 380); if (ty === 'C') osc(oc, mel, 'sawtooth', mtof(root - 12 + deg), t, .2, .005, b * .3, 300); }
+      }
+      if (ty === 'I' || ty === 'X' || ty === 'A') { for (const n of ch) { osc(oc, mel, 'triangle', mtof(n), t0, .05, .25, bar * .95); osc(oc, mel, 'sawtooth', mtof(n) * 1.004, t0, .018, .3, bar * .9, 1200); } }
+      if (ty === 'B' || ty === 'C') for (const p of stabPat) for (const n of ch) { osc(oc, mel, 'sawtooth', mtof(n), t0 + p * b, .045, .004, .18, 2400); osc(oc, mel, 'square', mtof(n) * 1.006, t0 + p * b, .018, .004, .14, 1800); }
+      if (ty === 'C' || ty === 'X') { for (let s = 0; s < 8; s++) { if (mr() < .32) continue; const n = root + 24 + deg + PENT[mr() * 5 | 0] + (mr() < .2 ? 12 : 0); osc(oc, mel, 'square', mtof(n), t0 + s * b / 2, .05, .003, .16, 3200); } }
+      if (last && ty !== 'I') { for (let s = 0; s < 8; s++) nz(oc, drums, t0 + 2 * b + s * b / 4, .08 + s * .04, .06, 'bandpass', 2200); const r = oc.createBufferSource(); r.buffer = noise(oc); r.loop = true; const f = oc.createBiquadFilter(); f.type = 'bandpass'; f.frequency.setValueAtTime(400, t0 + 2 * b); f.frequency.exponentialRampToValueAtTime(6000, t0 + bar); const g = oc.createGain(); g.gain.setValueAtTime(0, t0 + 2 * b); g.gain.linearRampToValueAtTime(.12, t0 + bar); g.gain.linearRampToValueAtTime(0, t0 + bar + .02); r.connect(f).connect(g).connect(bus); r.start(t0 + 2 * b); r.stop(t0 + bar + .05); }
+    }
+  }
+}
+function whoosh(oc, out, t, v) { const s = oc.createBufferSource(); s.buffer = noise(oc); const f = oc.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.2; const up = v % 2 === 0; f.frequency.setValueAtTime(up ? 300 : 4000, t - .2); f.frequency.exponentialRampToValueAtTime(up ? 4500 : 350, t + .15); const g = oc.createGain(); g.gain.setValueAtTime(0, t - .2); g.gain.linearRampToValueAtTime(.55, t); g.gain.linearRampToValueAtTime(0, t + .2); const p = oc.createStereoPanner(); p.pan.setValueAtTime(v % 3 === 0 ? -.7 : .7, t - .2); p.pan.linearRampToValueAtTime(v % 3 === 0 ? .7 : -.7, t + .2); s.connect(f).connect(g).connect(p).connect(out); s.start(t - .2); s.stop(t + .25); }
+function pop(oc, out, t, hi = 1) { const o = oc.createOscillator(); o.frequency.setValueAtTime(700 * hi, t); o.frequency.exponentialRampToValueAtTime(240 * hi, t + .08); const g = oc.createGain(); env(oc, g, t, .45, .003, .12); o.connect(g).connect(out); o.start(t); o.stop(t + .16); }
+function click(oc, out, t) { nz(oc, out, t, .35, .025, 'highpass', 2500); osc(oc, out, 'square', 160, t, .08, .001, .02); }
+async function buildMix(plan) {
+  const sr = 44100, oc = new OfflineAudioContext(2, Math.ceil(plan.dur * sr), sr); const comp = oc.createDynamicsCompressor(); comp.threshold.value = -12; comp.ratio.value = 3; comp.connect(oc.destination);
+  const vo = oc.createBufferSource(); vo.buffer = S.voBuf; const vg = oc.createGain(); vg.gain.value = Math.min(4, .92 / S.an.peak); vo.connect(vg).connect(comp); vo.start(0); vo.stop(plan.dur);
+  const bus = oc.createGain(); bus.connect(comp); const base = S.bgmBuf ? .5 : .55; const A = S.an;
+  bus.gain.setValueAtTime(base, 0); for (let f = 0; f < A.F; f += 5) { let on = 0; for (let k = f; k < f + 5 && k < A.F; k++) on += A.v[k] ? 1 : 0; bus.gain.setTargetAtTime(base * (on >= 2 ? .38 : 1), f / A.fps, .09); }
+  bus.gain.setTargetAtTime(base * 1.1, plan.voEnd, .2); bus.gain.setTargetAtTime(0, plan.dur - .6, .2);
+  if (S.bgmBuf) { const s = oc.createBufferSource(); s.buffer = S.bgmBuf; s.connect(bus); s.start(0); } else synthBGM(oc, bus, plan.dur, STYLES[S.style].bpm, S.seed * 101 + 7);
+  const fx = oc.createGain(); fx.gain.value = .5; fx.connect(comp);
+  plan.scenes.forEach((sc, i) => { if (i > 0 && sc.tr !== 'cut') whoosh(oc, fx, sc.s, i); if (['arsip', 'kata', 'angka', 'potret'].includes(sc.kind)) pop(oc, fx, sc.s + .3, 1 + (i % 3) * .15); if (sc.kind === 'cta') { pop(oc, fx, sc.s + .25, 1.3); osc(oc, fx, 'sine', 1320, sc.s + .55, .25, .005, .8); osc(oc, fx, 'sine', 1980, sc.s + .55, .12, .005, .6); } });
+  const title = $('title').value.trim(); if (title) for (let k = 0; k < Math.min(title.length, 30); k++) click(oc, fx, (S.style === 'arsip' ? 0 : .2) + k * (S.style === 'arsip' ? 1.1 : 1.0) / title.length);
+  return await oc.startRendering();
+}
+
+/* ---------- storyboard UI ---------- */
+function renderBoard() {
+  const plan = S.plan; $('boardCard').hidden = false;
+  const media = sc => sc.clip ? sc.clip.thumbUrl : sc.photo ? sc.photo.thumbUrl : '';
+  $('board').innerHTML = plan.scenes.map((sc, i) => {
+    const m = media(sc); const mopts = ['<option value="">Otomatis</option>', ...S.clips.map(c => `<option value="c${c.id}" ${sc.clip === c ? 'selected' : ''}>Video: ${esc(c.name)}</option>`), ...S.photos.map(p => `<option value="p${p.id}" ${sc.photo === p ? 'selected' : ''}>Foto: ${esc(p.name)}</option>`), ...S.people.map(p => `<option value="p${p.id}" ${sc.photo === p ? 'selected' : ''}>Orang: ${esc(p.name)}</option>`)].join('');
+    return `<div class="scene" data-i="${i}">${m ? `<img src="${m}" alt="">` : `<div class="sw">${esc(KINDS[sc.kind])}</div>`}<div><div class="hd"><span class="tm">${fmt(sc.s)}–${fmt(sc.e)}</span><span>${esc(KINDS[sc.kind])}</span></div><div class="tx">${esc(sc.text || (sc.kind === 'cta' ? 'Penutup: ' + P.cta : '(tanpa teks)'))}</div>
+    <div class="ctl"><select data-f="kind" aria-label="Jenis adegan">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}" ${k === sc.kind ? 'selected' : ''}>${v}</option>`).join('')}</select><select data-f="media" aria-label="Media">${mopts}</select><input data-f="kw" value="${esc(sc.kw || '')}" placeholder="Teks besar" aria-label="Teks besar"><button data-f="play" aria-label="Putar dari adegan ini">▶</button></div></div></div>`;
+  }).join('');
+}
+$('board').addEventListener('change', e => {
+  const row = e.target.closest('.scene'); if (!row) return; const sc = S.plan.scenes[+row.dataset.i]; const f = e.target.dataset.f;
+  if (f === 'kind') { sc.kind = e.target.value; const keepC = sc.clip, keepP = sc.photo; assignMedia(S.plan); if (keepC && (sc.kind === 'footage' || sc.kind === 'kata')) sc.clip = keepC; if (keepP && sc.kind !== 'footage') sc.photo = keepP; renderBoard(); }
+  if (f === 'media') { const v = e.target.value; if (v[0] === 'c') { sc.clip = S.clips.find(c => 'c' + c.id === v); sc.off = Math.min(.5, sc.clip.dur * .1); if (!['footage', 'kata', 'cta', 'potret'].includes(sc.kind)) sc.kind = 'footage'; } else if (v[0] === 'p') { sc.photo = [...S.photos, ...S.people].find(p => 'p' + p.id === v); if (sc.kind === 'footage') sc.kind = 'foto'; } renderBoard(); }
+  if (f === 'kw') sc.kw = e.target.value.trim();
+  pool.clear(); still(sc.s + Math.min(.8, sc.d / 2));
+});
+$('board').addEventListener('click', e => { const b = e.target.closest('button[data-f=play]'); if (b) play(S.plan.scenes[+b.closest('.scene').dataset.i].s); });
+
+/* ---------- plan / preview / render ---------- */
+let mixFor = '';
+async function ensureMix() { const key = JSON.stringify([S.style, S.seed, S.plan.dur, S.plan.scenes.map(s => [s.s, s.kind, s.tr]), $('title').value, !!S.bgmBuf]); if (S.mix && mixFor === key) return; status('Menyusun musik dan efek suara...'); S.mix = await buildMix(S.plan); mixFor = key; }
+async function fontsReady() { try { await Promise.all(['900 80px Figtree', '700 80px Figtree', '700 80px Caveat', '80px "Abril Fatface"', '80px "Special Elite"'].map(f => document.fonts.load(f))); } catch (e) {} }
+async function replan() {
+  if (!S.voBuf) return; stop(); await fontsReady(); S.plan = makePlan(); S.mix = null; renderBoard();
+  $('btnPlay').disabled = false; $('btnRender').disabled = false; $('planInfo').textContent = `${S.plan.scenes.length} adegan · ${fmt(S.plan.dur)} · ${STYLES[S.style].name} untuk ${P.name}`;
+  await still(Math.min(1.2, S.plan.dur / 2));
+}
+async function still(T) { if (!S.plan || playing) return; await pool.settle(T); drawFrame(T); }
+$('btnPlan').onclick = () => replan();
+$('btnShuffle').onclick = () => { S.seed++; replan(); };
+
+let playing = null;
+function stop() { if (playing) { playing.cancel(); playing = null; } $('btnPlay').textContent = '▶ Preview'; }
+async function run(fromT, onFrame, dest) {
+  await ensureMix(); await pool.settle(fromT);
+  const ac = AC(); if (ac.state === 'suspended') await ac.resume();
+  const src = ac.createBufferSource(); src.buffer = S.mix; src.connect(dest || ac.destination);
+  const t0 = ac.currentTime + .12; src.start(t0, fromT); let live = true; let raf = 0;
+  return new Promise(res => {
+    const cancel = () => { if (!live) return; live = false; cancelAnimationFrame(raf); clearInterval(iv); try { src.stop(); } catch (e) {} pool.clear(); res(false); };
+    const tick = () => { if (!live) return; const T = fromT + Math.max(0, ac.currentTime - t0); if (T >= S.plan.dur) { live = false; clearInterval(iv); pool.clear(); res(true); return; } pool.sync(T, true); drawFrame(T); onFrame && onFrame(T); raf = requestAnimationFrame(tick); };
+    const iv = setInterval(() => { if (document.hidden && live) { const T = fromT + Math.max(0, ac.currentTime - t0); pool.sync(T, true); drawFrame(T); onFrame && onFrame(T); } }, 33);
+    playing = { cancel }; tick();
+  });
+}
+async function play(from = 0) {
+  if (playing) { stop(); if (from === 0) return; }
+  $('btnPlay').textContent = '■ Stop'; const done = await run(from, T => { $('bar').style.width = (T / S.plan.dur * 100) + '%'; });
+  if (done) { playing = null; $('btnPlay').textContent = '▶ Preview'; }
+}
+$('btnPlay').onclick = () => play(0);
+
+function pickMime() { for (const m of ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.4d0028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']) if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m; return ''; }
+$('btnRender').onclick = async () => {
+  if (S.busy) return; if (!window.MediaRecorder) return status('Browser ini tidak bisa merekam video. Pakai Chrome terbaru di laptop.', true);
+  stop(); S.busy = true; $('btnRender').disabled = true; $('btnPlay').disabled = true; $('out').hidden = true;
+  try {
+    const ac = AC(); if (ac.state === 'suspended') await ac.resume(); const dest = ac.createMediaStreamDestination(); const vs = cv.captureStream(30);
+    const stream = new MediaStream([...vs.getVideoTracks(), ...dest.stream.getAudioTracks()]); const mime = pickMime();
+    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: W * H > 2e6 ? 14e6 : 10e6, audioBitsPerSecond: 192000 }); const chunks = [];
+    rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    const stopped = new Promise(r => rec.onstop = r);
+    await ensureMix(); status('Merender... biarkan tab ini terbuka.');
+    drawFrame(0); rec.start(1000);
+    const ok = await run(0, T => { $('bar').style.width = (T / S.plan.dur * 100) + '%'; status(`Merender ${fmt(T)} / ${fmt(S.plan.dur)}. Biarkan tab ini terbuka.`); }, dest);
+    playing = null; drawFrame(S.plan.dur - .01); await new Promise(r => setTimeout(r, 300)); rec.stop(); await stopped; vs.getTracks().forEach(t => t.stop());
+    if (!ok) { status('Render dibatalkan.'); return; }
+    const ext = mime.includes('mp4') ? 'mp4' : 'webm'; S.blob = new Blob(chunks, { type: mime.split(';')[0] });
+    const slug = ($('title').value.trim() || 'video').replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_|_$/g, '').slice(0, 40);
+    S.fname = `BGG_${slug}_${STYLES[S.style].name.replace(/\s+/g, '')}_${P.name.replace(/\s+/g, '')}.${ext}`;
+    if ($('outVid').src) URL.revokeObjectURL($('outVid').src); $('outVid').src = URL.createObjectURL(S.blob); $('out').hidden = false;
+    $('dlInfo').textContent = `${S.fname} · ${(S.blob.size / 1e6).toFixed(1)} MB` + (ext === 'webm' ? ' · Browser ini hanya bisa WebM. Pakai Chrome terbaru untuk MP4.' : '');
+    $('bar').style.width = '100%'; status('Selesai. Cek videonya lalu download.');
+  } catch (e) { status('Render gagal: ' + (e.message || e), true); }
+  finally { S.busy = false; $('btnRender').disabled = false; $('btnPlay').disabled = false; }
+};
+$('btnDl').onclick = async () => {
+  if (!S.blob) return;
+  try { const dl = window.claude ? await window.claude.use('downloads') : null; if (dl) { await dl.save({ filename: S.fname, data: S.blob }); return; } } catch (e) { if (e && e.code === 'declined') return; }
+  const a = document.createElement('a'); a.href = $('outVid').src; a.download = S.fname; document.body.appendChild(a); a.click(); a.remove();
+  $('dlInfo').textContent = `${S.fname} · kalau tidak terunduh, klik kanan video lalu "Simpan video sebagai".`;
+};
+
+window.__bgg = { S, replan, drawFrame, makePlan, pool, still };
+setCanvas(); fontsReady().then(idle);
+}
+</script>
+</body>
+</html>
