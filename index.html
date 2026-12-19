@@ -15,24 +15,12 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto;padding:0 18px}
 header{background:var(--or);color:#fff;padding:22px 0 26px}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:24px;align-items:center}
-@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.hero .pol{max-width:260px;justify-self:center}}
-.pol{background:#fff;padding:10px 10px 44px;border-radius:4px;box-shadow:0 14px 30px #0004;transform:rotate(2.5deg);position:relative;margin:8px 0}
-.pol img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:2px}
-.pol figcaption{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:700 24px Caveat,cursive;color:#1C1A18}
-.pol::before{content:"";position:absolute;top:-12px;left:50%;width:110px;height:26px;margin-left:-55px;background:#FFE2AAcc;transform:rotate(-4deg)}
-.hi{font:700 30px/1 Caveat,cursive;margin:12px 0 0}
-.hi button{font:600 14px Figtree,sans-serif;min-height:32px;padding:4px 10px;margin-left:8px;background:#ffffff26;border-color:#fff7;color:#fff;vertical-align:middle}
-.welcome{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center}
-.welcome img{width:120px;height:120px;object-fit:cover;border-radius:50%;border:5px solid var(--or)}
-@media(max-width:520px){.welcome{grid-template-columns:minmax(0,1fr)}.welcome img{justify-self:center}}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.chips label{margin:0;font-weight:700;border:2px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer;background:var(--bg)}
-.chips input{position:absolute;opacity:0}
-.chips label:has(input:checked){border-color:var(--or);background:var(--or);color:#fff}
+.hi{font:700 34px/1 Caveat,cursive;margin:14px 0 0}
 .done{display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px;align-items:center;margin-top:12px}
 .done img{width:90px;height:90px;border-radius:50%;object-fit:cover;border:4px solid var(--or)}
 .done strong{font-size:20px;display:block;line-height:1.2}
+.opts .opt strong{display:flex;align-items:center;gap:10px}
+.opt i{flex:none;display:block;border:3px solid var(--or);border-radius:4px;background:light-dark(#FFE8D6,#4a2a16)}
 footer{background:var(--or);color:#fff;text-align:center;padding:22px 16px;font-weight:700}
 footer span{font:700 26px Caveat,cursive;display:block}
 .brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.2px}
@@ -58,7 +46,7 @@ textarea{resize:vertical}
 .thumbs img{width:78px;height:78px;object-fit:cover;border-radius:8px;display:block;background:#0002}
 .thumbs figcaption{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .thumbs button{position:absolute;top:2px;right:2px;width:24px;height:24px;min-height:0;padding:0;border-radius:50%;background:#000a;color:#fff;border:0;font-size:14px;line-height:1}
-.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
 .opt{border:2px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;background:var(--bg)}
 .opt input{position:absolute;opacity:0}
 .opt:has(input:checked){border-color:var(--or);background:light-dark(#FFF0E5,#3A2214)}
@@ -99,60 +87,41 @@ summary{cursor:pointer;font-weight:700}
 </head>
 <body>
 <header>
-  <div class="wrap hero">
-    <div>
-      <div class="brand"><span class="logo">BGG</span> Video Maker</div>
-      <p class="hi"><span id="hiName">Hi, Good Guide!</span><button id="btnName" hidden>Ganti nama</button></p>
-      <h1>Yuk, ubah suara dan dokumentasimu jadi video BGG.</h1>
-      <p>Setiap rekaman suara, video, dan ide yang kamu kirim bikin Bandung makin dikenal. Makasih udah jadi bagian dari BGG.</p>
-    </div>
-    <figure class="pol"><img src="" data-hero alt="Para Good Guide BGG"><figcaption>keluarga BGG</figcaption></figure>
+  <div class="wrap">
+    <div class="brand"><span class="logo">BGG</span> Video Maker</div>
+    <p class="hi"><span id="hiName">Hi, Good Guide!</span></p>
+    <h1>Yuk, bikin video BGG.</h1>
   </div>
 </header>
 
 <main class="wrap grid">
   <section>
-    <div class="card" id="welcome" hidden>
-      <div class="welcome"><img src="" data-hero alt="">
-        <div><h2 style="margin:0">Kenalan dulu, yuk!</h2><p class="muted" style="margin:4px 0 0">Biar kami bisa nyapa kamu dengan benar.</p></div>
-      </div>
-      <label for="nmName">Nama panggilan kamu</label>
-      <input type="text" id="nmName" placeholder="Misal: Acil" autocomplete="given-name">
-      <div class="chips" role="radiogroup" aria-label="Sapaan">
-        <label><input type="radio" name="sapa" value="Kang" checked> Kang</label>
-        <label><input type="radio" name="sapa" value="Teh"> Teh</label>
-        <label><input type="radio" name="sapa" value=""> Nama saja</label>
-      </div>
-      <div class="row"><button class="primary" id="btnHello">Mulai bikin video</button></div>
-    </div>
-
     <div class="card">
       <h2><b>1</b> Bahan dari kamu</h2>
-      <label class="drop" id="dVo"><span class="ic">♪</span><span>Rekaman suara (voice over)<span class="muted" id="voInfo">Rekaman dari HP juga boleh. Ini satu-satunya yang wajib.</span></span><input type="file" id="fVo" accept="audio/*,video/*"></label>
+      <label class="drop" id="dVo"><span class="ic">♪</span><span>Rekaman suara<span class="muted" id="voInfo"></span></span><input type="file" id="fVo" accept="audio/*,video/*"></label>
 
       <label for="title">Judul videonya</label>
       <input type="text" id="title" placeholder="Misal: Braga Walk">
 
-      <label for="script">Kata-kata yang kamu ucapkan <span class="muted">(boleh dikosongkan)</span></label>
-      <p class="muted" style="margin:0 0 6px">Kalau diisi, kata-katamu muncul jadi tulisan di layar. Satu kalimat per baris.</p>
-      <textarea id="script" rows="6" placeholder="Tempel teks rekaman suaramu di sini."></textarea>
+      <label for="script">Teks di layar (opsional)</label>
+      <textarea id="script" rows="4" placeholder="Tempel teks rekaman suaramu, satu kalimat per baris."></textarea>
       <details id="gem">
-        <summary>Malas ngetik? Biar teksnya ditulisin otomatis</summary>
-        <p class="muted">Butuh kode Gemini (gratis). Kalau belum punya, minta ke admin BGG. Cukup diisi sekali di laptop ini.</p>
+        <summary>Tulis teks otomatis</summary>
+        
         <input type="password" id="gkey" placeholder="Tempel kode Gemini" autocomplete="off" aria-label="Kode Gemini">
         <div class="row"><button id="btnTr">Tulisin teksnya</button><span class="muted" id="trInfo"></span></div>
       </details>
 
-      <label class="drop" id="dClip"><span class="ic">▶</span><span>Video dokumentasi<span class="muted">Video waktu tur, jalan-jalan, atau suasana tempat. Makin banyak makin seru.</span></span><input type="file" id="fClip" accept="video/*" multiple></label>
+      <label class="drop" id="dClip"><span class="ic">▶</span><span>Video dokumentasi</span><input type="file" id="fClip" accept="video/*" multiple></label>
       <div class="thumbs" id="tClip"></div>
 
-      <label class="drop" id="dPhoto"><span class="ic">▣</span><span>Foto zaman dulu<span class="muted">Foto lama tempat yang kamu bahas. Muncul saat kamu bilang "dulu" atau menyebut tahun.</span></span><input type="file" id="fPhoto" accept="image/*" multiple></label>
+      <label class="drop" id="dPhoto"><span class="ic">▣</span><span>Foto zaman dulu</span><input type="file" id="fPhoto" accept="image/*" multiple></label>
       <div class="thumbs" id="tPhoto"></div>
 
-      <label class="drop" id="dPeople"><span class="ic">☺</span><span>Foto kamu dan Good Guide lain (opsional)<span class="muted">Biar wajah-wajah BGG ikut tampil di akhir video.</span></span><input type="file" id="fPeople" accept="image/*" multiple></label>
+      <label class="drop" id="dPeople"><span class="ic">☺</span><span>Foto Good Guide</span><input type="file" id="fPeople" accept="image/*" multiple></label>
       <div class="thumbs" id="tPeople"></div>
 
-      <label class="drop" id="dBgm"><span class="ic">♫</span><span>Musik pilihanmu (opsional)<span class="muted" id="bgmInfo">Kalau dikosongkan, kami siapkan musik yang pas dengan gayanya.</span></span><input type="file" id="fBgm" accept="audio/*"></label>
+      <label class="drop" id="dBgm"><span class="ic">♫</span><span>Musik (opsional)<span class="muted" id="bgmInfo"></span></span><input type="file" id="fBgm" accept="audio/*"></label>
     </div>
 
     <div class="card">
@@ -166,12 +135,11 @@ summary{cursor:pointer;font-weight:700}
     </div>
 
     <button class="primary big" id="btnPlan" disabled>Susun videonya</button>
-    <p class="muted" id="planInfo">Masukkan rekaman suaramu dulu, ya.</p>
+    <p class="muted" id="planInfo"></p>
 
     <div class="card" id="boardCard" hidden>
       <h2><b>4</b> Susunan adegan</h2>
-      <p class="muted">Sudah kami susun otomatis. Mau ganti gambar atau tulisannya? Atur di sini. Tombol ▶ untuk melihat adegan itu.</p>
-      <div class="row"><button id="btnShuffle">Coba susunan lain</button></div>
+            <div class="row"><button id="btnShuffle">Coba susunan lain</button></div>
       <div id="board"></div>
     </div>
   </section>
@@ -183,7 +151,7 @@ summary{cursor:pointer;font-weight:700}
       <button class="primary" id="btnRender" disabled>Jadikan video</button>
     </div>
     <div class="prog"><i id="bar"></i></div>
-    <div id="status">Paling lancar dibuka di Chrome laptop. Saat videonya dibuat, biarkan halaman ini tetap terbuka.</div>
+    <div id="status"></div>
     <div id="out" hidden>
       <div class="done"><img src="" data-hero alt=""><div><strong id="doneTitle">Yeay, videonya jadi!</strong><span class="muted" id="doneSub">Makasih udah menyumbang suara, video, dan kreativitasmu untuk BGG.</span></div></div>
       <video id="outVid" controls playsinline></video>
@@ -234,7 +202,7 @@ const store = { get(k) { try { return localStorage.getItem(k) || ''; } catch (e)
 
 /* ---------- option cards ---------- */
 function opts(el, obj, name, cur, onPick) {
-  el.innerHTML = Object.entries(obj).map(([k, o]) => `<label class="opt"><input type="radio" name="${name}" value="${k}" ${k === cur ? 'checked' : ''}><strong>${esc(o.name)}</strong><small>${esc(o.sub)}</small></label>`).join('');
+  el.innerHTML = Object.entries(obj).map(([k, o]) => `<label class="opt"><input type="radio" name="${name}" value="${k}" ${k === cur ? 'checked' : ''}><strong>${o.W ? `<i style="width:${o.W > o.H ? 30 : 17}px;height:${o.W > o.H ? 17 : 30}px"></i>` : ''}${esc(o.name)}</strong></label>`).join('');
   el.addEventListener('change', e => onPick(e.target.value));
 }
 opts($('styles'), STYLES, 'style', S.style, v => { S.style = v; if (S.plan) replan(); });
@@ -340,7 +308,7 @@ async function decode(file) { return await AC().decodeAudioData(await file.array
 
 async function loadVo(files) {
   const f = files[0]; status('Sebentar, rekaman suaramu lagi kami dengarkan...');
-  try { S.voBuf = await decode(f); S.vo = f; S.an = analyze(S.voBuf); S.timed = null; $('voInfo').textContent = `${f.name} · ${fmt(S.voBuf.duration)}`; $('btnPlan').disabled = false; $('planInfo').textContent = 'Suaramu sudah masuk. Tambah video dan foto biar makin hidup, lalu klik Susun videonya.'; status(`Suaranya sudah masuk, ${panggil()}. Makasih!`); }
+  try { S.voBuf = await decode(f); S.vo = f; S.an = analyze(S.voBuf); S.timed = null; $('voInfo').textContent = `${f.name} · ${fmt(S.voBuf.duration)}`; $('btnPlan').disabled = false; $('planInfo').textContent = ''; status(`Suaranya sudah masuk, ${panggil()}. Makasih!`); }
   catch (e) { status('Rekaman suaranya belum bisa dibuka. Coba kirim file rekaman yang lain, ya.', true); }
 }
 function loadVideo(file) {
@@ -751,7 +719,7 @@ async function ensureMix() { const key = JSON.stringify([S.style, S.seed, S.plan
 async function fontsReady() { try { await Promise.all(['900 80px Figtree', '700 80px Figtree', '700 80px Caveat', '80px "Abril Fatface"', '80px "Special Elite"'].map(f => document.fonts.load(f))); } catch (e) {} }
 async function replan() {
   if (!S.voBuf) return; stop(); await fontsReady(); S.plan = makePlan(); S.mix = null; renderBoard();
-  $('btnPlay').disabled = false; $('btnRender').disabled = false; $('planInfo').textContent = `Sudah tersusun: ${S.plan.scenes.length} adegan, ${fmt(S.plan.dur)}, gaya ${STYLES[S.style].name} untuk ${P.name}. Klik "Lihat dulu" atau langsung "Jadikan video".`;
+  $('btnPlay').disabled = false; $('btnRender').disabled = false; $('planInfo').textContent = `${S.plan.scenes.length} adegan · ${fmt(S.plan.dur)}`;
   await still(Math.min(1.2, S.plan.dur / 2));
 }
 async function still(T) { if (!S.plan || playing) return; await pool.settle(T); drawFrame(T); }
@@ -812,9 +780,7 @@ $('btnDl').onclick = async () => {
   $('dlInfo').textContent = `${S.fname} · Kalau belum tersimpan, klik kanan videonya lalu pilih "Simpan video sebagai".`;
 };
 
-function applyName() {
-  const n = callName(); $('hiName').textContent = n ? `Hi ${n}!` : 'Hi, Good Guide!'; $('btnName').hidden = !n; $('welcome').hidden = !!n; if (!S.plan) idle();
-}
+function applyName() { const n = callName(); $('hiName').textContent = n ? `Hi ${n}!` : 'Hi, Good Guide!'; if (!S.plan) idle(); }
 (() => {
   let n = '', sp = null; try { const q = new URLSearchParams(location.search); n = (q.get('nama') || '').trim(); if (q.has('sapa')) sp = q.get('sapa'); } catch (e) {}
   if (!n && /^#[A-Za-z]/.test(location.hash)) n = decodeURIComponent(location.hash.slice(1)).replace(/[-_]+/g, ' ').trim();
@@ -823,9 +789,6 @@ function applyName() {
   else { who.name = store.get('bgg_name'); const s0 = store.get('bgg_sapa'); who.sapa = s0 === '-' ? '' : (s0 || 'Kang'); }
   applyName();
 })();
-$('btnHello').onclick = () => { const n = $('nmName').value.trim(); if (!n) { $('nmName').focus(); return; } who.name = n.slice(0, 30); who.sapa = document.querySelector('input[name=sapa]:checked').value; store.set('bgg_name', who.name); store.set('bgg_sapa', who.sapa || '-'); applyName(); status(`Senang ketemu kamu, ${callName()}! Yuk mulai dari rekaman suaramu.`); };
-$('nmName').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnHello').click(); });
-$('btnName').onclick = () => { $('welcome').hidden = false; $('nmName').value = who.name; $('nmName').focus(); };
 
 window.__bgg = { S, replan, drawFrame, makePlan, pool, still };
 setCanvas(); fontsReady().then(idle);
