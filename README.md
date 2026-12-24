@@ -5,3 +5,10 @@ Alat untuk tim Bandung Good Guide: upload voice over, footage, dan foto lama, pi
 - Semua diproses di Chrome laptop pengguna. Tidak ada server, file tidak diunggah ke mana pun (kecuali transkrip opsional lewat Gemini API key milik pengguna).
 - Buka `index.html` lewat GitHub Pages, atau download file ini lalu buka langsung di Chrome.
 - Render berjalan real-time (sepanjang durasi video). Biarkan tab tetap terbuka di depan.
+
+## Link per orang
+- Sapaan: `?nama=Acil&sapa=Kang`
+- Kode Gemini untuk subtitle otomatis: tambahkan `&k=KODE_GEMINI` (disimpan di browser orang itu, lalu dihapus dari alamat). Siapa pun yang dapat link ini bisa memakai kode tersebut.
+
+## Efek suara
+`sfx/` berisi efek suara pendek (woosh transisi, kertas, pop, klik, hit) dari koleksi BGG, terdaftar di `sfx/sfx.json`. Dalam satu video tidak ada efek transisi yang dipakai dua kali.

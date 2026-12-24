@@ -108,6 +108,24 @@ details{margin-top:10px}
 summary{cursor:pointer;font-weight:700}
 .note{background:light-dark(#FFF0E5,#3A2214);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
 .err{color:#C62828;font-weight:700}
+.gem{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 8px}
+.gem #btnTr{background:light-dark(#FFF0E5,#3A2214);border-color:var(--or)}
+#keyRow{margin:0 0 8px}
+button.link{min-height:0;padding:0 4px;border:0;background:none;color:var(--or);text-decoration:underline;font-size:14px}
+.music{border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;background:var(--bg)}
+.mh{display:flex;align-items:center;gap:12px;font-weight:700;margin-bottom:8px}
+.mh .ic,.music .ic{flex:none;width:42px;height:42px;border-radius:10px;background:var(--or);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:900}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-height:44px;border-radius:999px}
+.seg button.on{background:var(--or);border-color:var(--or);color:#fff}
+.sl{display:block;font-weight:700;font-size:14px;margin:10px 0 0}
+.sl b{color:var(--or)}
+.sl input{width:100%;accent-color:var(--or);height:36px;display:block}
+.what.fx button{font-size:13px}
+.what.fx small{opacity:.7}
+.sw2{display:flex;gap:0;padding:4px!important;width:56px}
+.sw2 i{flex:1;height:26px;display:block}
+.sw2 i:first-child{border-radius:999px 0 0 999px}.sw2 i:last-child{border-radius:0 999px 999px 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -129,14 +147,10 @@ summary{cursor:pointer;font-weight:700}
       <label for="title">Judul videonya</label>
       <input type="text" id="title" placeholder="Misal: Braga Walk">
 
-      <label for="script">Teks di layar (opsional)</label>
-      <textarea id="script" rows="4" placeholder="Tempel teks rekaman suaramu, satu kalimat per baris."></textarea>
-      <details id="gem">
-        <summary>Tulis teks otomatis</summary>
-        
-        <input type="password" id="gkey" placeholder="Tempel kode Gemini" autocomplete="off" aria-label="Kode Gemini">
-        <div class="row"><button id="btnTr">Tulisin teksnya</button><span class="muted" id="trInfo"></span></div>
-      </details>
+      <label for="script">Teks di layar</label>
+      <div class="gem"><button id="btnTr">✦ Tulis pakai Gemini</button><span class="muted" id="trInfo"></span><span class="muted" id="keyOk" hidden>Gemini siap ✓ <button class="link" id="btnKeyEdit">ganti kode</button></span></div>
+      <div id="keyRow"><input type="password" id="gkey" placeholder="Tempel kode Gemini (minta ke admin BGG)" autocomplete="off" aria-label="Kode Gemini"></div>
+      <textarea id="script" rows="4" placeholder="Teksnya ditulis otomatis oleh Gemini begitu rekaman suaramu masuk. Boleh juga ditempel manual, satu kalimat per baris."></textarea>
 
       <label class="drop" id="dClip"><span class="ic">▶</span><span>Video dokumentasi</span><input type="file" id="fClip" accept="video/*" multiple></label>
       <div class="thumbs" id="tClip"></div>
@@ -148,7 +162,15 @@ summary{cursor:pointer;font-weight:700}
       <label class="drop" id="dPeople"><span class="ic">☺</span><span>Foto Good Guide</span><input type="file" id="fPeople" accept="image/*" multiple></label>
       <div class="thumbs" id="tPeople"></div>
 
-      <label class="drop" id="dBgm"><span class="ic">♫</span><span>Musik (opsional)<span class="muted" id="bgmInfo"></span></span><input type="file" id="fBgm" accept="audio/*"></label>
+      <div class="music">
+        <div class="mh"><span class="ic">♫</span><strong>Musik</strong></div>
+        <div class="seg" id="mMode" role="group" aria-label="Pilihan musik"><button data-m="auto" class="on">Otomatis</button><button data-m="own">Musikku</button><button data-m="none">Tanpa musik</button></div>
+        <div id="mOwn" hidden>
+          <label class="drop" id="dBgm"><span class="ic">＋</span><span>Pilih lagu (mp3, m4a, wav, atau video)</span><input type="file" id="fBgm" accept="audio/*,video/*,.mp3,.m4a,.wav,.aac,.ogg"></label>
+          <div id="bgmRow" hidden><div class="row"><span id="bgmInfo" class="muted"></span><button id="btnBgmDel" aria-label="Hapus musik">Hapus</button></div><label class="sl">Lagu mulai dari menit <b id="bgmOffV">0:00</b><input type="range" id="bgmOff" min="0" max="0" step="0.5" value="0"></label></div>
+        </div>
+        <div id="mCtl"><div class="row"><button id="btnMusicHear">▶ Dengar</button><button id="btnMusicNew">↻ Ganti lagu</button></div><label class="sl">Volume musik<input type="range" id="mVol" min="0" max="1.6" step="0.05" value="1"></label></div>
+      </div>
     </div>
 
     <div class="card">
@@ -225,7 +247,7 @@ const who = { name: '', sapa: 'Kang' };
 const callName = () => who.name ? (who.sapa ? who.sapa + ' ' : '') + who.name : '';
 const panggil = () => callName() || 'kamu';
 
-const S = { vo: null, voBuf: null, an: null, clips: [], photos: [], people: [], bgmBuf: null, timed: null, style: 'zine', plat: 'ig', plan: null, mix: null, seed: 1, busy: false, blob: null };
+const S = { music: { mode: 'auto', seed: 1, off: 0, vol: 1 }, keyEdit: false, vo: null, voBuf: null, an: null, clips: [], photos: [], people: [], bgmBuf: null, timed: null, style: 'zine', plat: 'ig', plan: null, mix: null, seed: 1, busy: false, blob: null };
 let uid = 1;
 
 /* ---------- small utils ---------- */
@@ -274,7 +296,7 @@ function font(px, fam = 'fig', w = 900) {
 const cache = new Map();
 function paper(w, h, color, seed = 1) {
   w = Math.max(2, Math.ceil(w)); h = Math.max(2, Math.ceil(h));
-  const key = `p${w}x${h}${color}${seed}`; if (cache.has(key)) return cache.get(key);
+  const key = `p${w}x${h}${color}${seed}`; if (cache.has(key)) return cache.get(key); if (cache.size > 48) cache.delete(cache.keys().next().value);
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); const R = rng(seed * 7 + w);
   g.fillStyle = color; g.fillRect(0, 0, w, h);
   for (let i = 0; i < 6; i++) { const x = R() * w, y = R() * h, r = (R() * .5 + .3) * Math.max(w, h) * .5; const gr = g.createRadialGradient(x, y, 0, x, y, r); const a = R() < .5 ? '255,255,255' : '0,0,0'; gr.addColorStop(0, `rgba(${a},.07)`); gr.addColorStop(1, `rgba(${a},0)`); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
@@ -348,7 +370,7 @@ async function decode(file) { return await AC().decodeAudioData(await file.array
 
 async function loadVo(files) {
   const f = files[0]; status('Sebentar, rekaman suaramu lagi kami dengarkan...');
-  try { S.voBuf = await decode(f); S.vo = f; S.an = analyze(S.voBuf); S.timed = null; $('voInfo').textContent = `${f.name} · ${fmt(S.voBuf.duration)}`; $('btnPlan').disabled = false; $('planInfo').textContent = ''; footTip(); status(`Suaranya sudah masuk, ${panggil()}. Makasih!`); }
+  try { S.voBuf = await decode(f); S.vo = f; S.an = analyze(S.voBuf); S.timed = null; $('voInfo').textContent = `${f.name} · ${fmt(S.voBuf.duration)}`; $('btnPlan').disabled = false; $('planInfo').textContent = ''; $('trInfo').textContent = ''; footTip(); status(`Suaranya sudah masuk, ${panggil()}. Makasih!`); if (gKey() && !$('script').value.trim()) transcribe(); }
   catch (e) { status('Rekaman suaranya belum bisa dibuka. Coba kirim file rekaman yang lain, ya.', true); }
 }
 function loadVideo(file) {
@@ -387,8 +409,7 @@ setupDrop('dVo', 'fVo', loadVo);
 setupDrop('dClip', 'fClip', async files => { status('Video dokumentasimu lagi dibuka...'); let bad = 0; for (const f of files) { const c = await loadVideo(f); if (c) S.clips.push(c); else bad++; } thumbs($('tClip'), S.clips, changed); status(bad ? `${bad} video belum bisa dibuka di browser ini. Yang lain sudah masuk.` : `${S.clips.length} video sudah masuk. Keren!`, bad > 0); changed(); });
 setupDrop('dPhoto', 'fPhoto', async files => { for (const f of files) { const p = await loadImage(f); if (p) S.photos.push(p); } thumbs($('tPhoto'), S.photos, changed); changed(); });
 setupDrop('dPeople', 'fPeople', async files => { for (const f of files) { const p = await loadImage(f); if (p) S.people.push(p); } thumbs($('tPeople'), S.people, changed); changed(); });
-setupDrop('dBgm', 'fBgm', async files => { try { S.bgmBuf = await decode(files[0]); $('bgmInfo').textContent = files[0].name + ' · ' + fmt(S.bgmBuf.duration); changed(); } catch (e) { status('Musiknya belum bisa dibuka. Coba file lain, atau kosongkan saja.', true); } });
-$('script').addEventListener('input', () => { S.timed = null; });
+$('script').addEventListener('input', () => { if (S.timed) { const L = $('script').value.split('\n').map(x => x.trim()).filter(Boolean); if (L.length === S.timed.length) { S.timed.forEach((x, k) => { x.text = L[k]; }); return; } } S.timed = null; });
 $('gkey').value = store.get('bgg_gkey');
 
 /* ---------- VO analysis ---------- */
@@ -417,7 +438,7 @@ function chunkScript(txt) {
 function alignScript(chunks, A) {
   const cum = new Float32Array(A.F + 1); for (let f = 0; f < A.F; f++) cum[f + 1] = cum[f] + (A.v[f] ? 1 : 0); const tot = cum[A.F] || 1;
   const tAt = fr => { const target = fr * tot; let lo = 0, hi = A.F; while (lo < hi) { const m = (lo + hi) >> 1; if (cum[m] < target) lo = m + 1; else hi = m; } return lo / A.fps; };
-  const wts = chunks.map(c => c.replace(/[^\p{L}\p{N}]/gu, '').length + 4); const sw = wts.reduce((a, b) => a + b, 0);
+  const wts = chunks.map(c => c.split(/\s+/).filter(Boolean).reduce((a, w) => a + syl(w), 0) + 1.5); const sw = wts.reduce((a, b) => a + b, 0);
   const bnd = [A.s0]; let acc = 0; const used = new Set();
   for (let k = 0; k < chunks.length - 1; k++) { acc += wts[k]; let t = tAt(acc / sw); let best = null, bd = .9; A.pauses.forEach((p, i) => { if (used.has(i)) return; const d = Math.abs((p.s + p.e) / 2 - t); if (d < bd) { bd = d; best = i; } }); if (best !== null) { used.add(best); t = A.pauses[best].e - .04; } bnd.push(Math.max(t, bnd[bnd.length - 1] + .3)); }
   bnd.push(A.s1);
@@ -431,31 +452,6 @@ function phrasesNoScript(A, minD, maxD) {
   return out;
 }
 
-/* ---------- Gemini transcription (optional) ---------- */
-$('btnTr').onclick = async () => {
-  if (!S.vo) return status('Masukkan rekaman suaramu dulu, ya.', true);
-  const key = $('gkey').value.trim(); if (!key) return status('Tempel kode Gemini dulu, ya.', true); store.set('bgg_gkey', key);
-  if (S.vo.size > 18e6) return status('Rekamannya kebesaran untuk ditulis otomatis. Ketik manual dulu, ya.', true);
-  $('btnTr').disabled = true; $('trInfo').textContent = 'Lagi dituliskan...';
-  try {
-    const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(S.vo); });
-    const prompt = 'Transkrip voice over berbahasa Indonesia ini kata per kata, persis seperti diucapkan. Pecah menjadi frasa pendek 3-9 kata yang mengikuti jeda bicara. Balas HANYA JSON array: [{"start":detik,"end":detik,"text":"..."}]. Waktu dalam detik desimal dari awal audio.';
-    const body = JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: S.vo.type || 'audio/mpeg', data: b64 } }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0 } });
-    let data = null, lastErr = '';
-    for (const m of ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.0-flash']) {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
-      if (r.ok) { data = await r.json(); break; } lastErr = r.status + ' ' + (await r.text()).slice(0, 160);
-    }
-    if (!data) throw new Error(lastErr);
-    let txt = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '[]'; txt = txt.replace(/^```(json)?|```$/g, '').trim();
-    const segs = JSON.parse(txt).map(x => ({ s: +x.start, e: +x.end, text: String(x.text || '').trim() })).filter(x => x.text && isFinite(x.s) && isFinite(x.e)).sort((a, b) => a.s - b.s);
-    if (!segs.length) throw new Error('kosong');
-    $('script').value = segs.map(x => x.text).join('\n'); S.timed = segs;
-    $('trInfo').textContent = 'Sudah! Cek lagi ejaannya, ya.'; status('Teksnya sudah ditulis.'); changed();
-  } catch (e) { $('trInfo').textContent = ''; status('Teksnya belum berhasil ditulis otomatis. Coba lagi nanti, atau ketik manual, ya.', true); }
-  $('btnTr').disabled = false;
-};
-
 /* ---------- planning ---------- */
 const STOP = new Set('yang dan di ke dari ini itu untuk dengan ada adalah kita kami kamu aku saya jadi juga tapi atau buat kalau karena sama lagi udah sudah bisa akan pada dalam nya sih kan dong deh ya nah gitu gini banget lebih paling masih mau tuh aja kok pun para oleh sebagai bahwa sangat semua satu tidak gak nggak enggak hanya cuma terus lalu kemudian setelah sebelum waktu saat ketika the of and'.split(' '));
 const RE_CTA = /(link di bio|link bio|daftar|pay as you wish|ikut(an)? (tur|tour|walk)|gabung|join|follow|komen|klik|dm (kami|kita)|sampai ketemu|see you)/i;
@@ -468,6 +464,112 @@ function keyword(text) {
   if (!ws.length) return ''; const caps = ws.filter((w, i) => i > 0 && /^\p{Lu}/u.test(w)); const pool = caps.length ? caps : ws;
   return pool.reduce((a, b) => b.length > a.length ? b : a);
 }
+/* ---------- variety: bags, transitions, decorations, sfx ---------- */
+function shuffle(a, R) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = (R() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function bag(list, R) { let b = [], last = null; return () => { if (!b.length) { b = shuffle(list, R); if (b[0] === last && b.length > 1) b.push(b.shift()); } return (last = b.shift()); }; }
+const TRN = {
+  wipeL: { n: 'Sapuan kertas ke kanan', k: 'ov', D: .4 }, wipeR: { n: 'Sapuan kertas ke kiri', k: 'ov', D: .4 }, wipeU: { n: 'Sapuan kertas ke atas', k: 'ov', D: .4 }, wipeD: { n: 'Sapuan kertas ke bawah', k: 'ov', D: .4 },
+  tearU: { n: 'Sobekan kertas naik', k: 'ov', D: .32, p: 1 }, tearD: { n: 'Sobekan kertas turun', k: 'ov', D: .32, p: 1 }, leak: { n: 'Cahaya hangat', k: 'ov', D: .55 },
+  whipH: { n: 'Kibas ke samping', k: 'in', D: .16 }, whipV: { n: 'Kibas atas bawah', k: 'in', D: .16 }, flash: { n: 'Kilat putih', k: 'in', D: .12 }, punch: { n: 'Hentak zoom', k: 'in', D: .24 }, glitch: { n: 'Glitch', k: 'in', D: .2 },
+  slideL: { n: 'Geser ke kiri', k: 'mix', D: .32 }, slideR: { n: 'Geser ke kanan', k: 'mix', D: .32 }, slideU: { n: 'Geser ke atas', k: 'mix', D: .32 }, slideD: { n: 'Geser ke bawah', k: 'mix', D: .32 },
+  iris: { n: 'Lingkaran membuka', k: 'mix', D: .42 }, dissolve: { n: 'Lebur pelan', k: 'mix', D: .45 }, flip: { n: 'Balik kertas', k: 'mix', D: .38, p: 1 }, stripes: { n: 'Garis-garis', k: 'mix', D: .42 }, zoom: { n: 'Zoom tembus', k: 'mix', D: .34 }, spin: { n: 'Putar masuk', k: 'mix', D: .4 },
+  cut: { n: 'Potong langsung', k: 'in', D: 0 },
+};
+const TRPOOL = {
+  zine: ['wipeL', 'wipeR', 'wipeU', 'tearU', 'whipH', 'punch', 'slideL', 'slideU', 'iris', 'flip', 'stripes', 'zoom', 'spin', 'leak', 'wipeD', 'slideR', 'whipV', 'tearD'],
+  arsip: ['tearU', 'tearD', 'dissolve', 'flip', 'leak', 'iris', 'wipeL', 'slideU', 'zoom', 'wipeD', 'stripes', 'slideR', 'punch'],
+  fakta: ['whipH', 'whipV', 'flash', 'glitch', 'slideL', 'slideR', 'slideU', 'slideD', 'stripes', 'punch', 'zoom', 'wipeR', 'iris', 'spin', 'cut'],
+  satu: ['punch', 'spin', 'iris', 'zoom', 'slideL', 'wipeU', 'leak', 'flip', 'whipH', 'stripes', 'tearU', 'slideD', 'dissolve'],
+};
+const trPeak = sc => { const m = TRN[sc.tr]; return m && m.k === 'mix' ? m.D * .45 : 0; };
+const DECO = { tape: 'Selotip', stars: 'Bintang', arrow: 'Panah', circle: 'Lingkaran coret', stamp: 'Stempel BGG', ticket: 'Tiket', clip: 'Penjepit kertas', sparkle: 'Kilau', squiggle: 'Garis cacing', heart: 'Hati', pin: 'Pin peta', sun: 'Matahari', note: 'Kertas tempel', film: 'Bingkai film', corner: 'Sudut foto', halftone: 'Titik-titik', none: 'Tanpa hiasan' };
+const DECOPOOL = {
+  zine: ['tape', 'stars', 'arrow', 'circle', 'stamp', 'ticket', 'clip', 'sparkle', 'squiggle', 'heart', 'pin', 'sun', 'note', 'corner', 'halftone'],
+  arsip: ['tape', 'clip', 'corner', 'ticket', 'stamp', 'film', 'halftone', 'squiggle', 'pin', 'note'],
+  fakta: ['arrow', 'circle', 'stars', 'sparkle', 'squiggle', 'halftone', 'sun', 'pin', 'corner'],
+  satu: ['tape', 'stars', 'heart', 'sparkle', 'arrow', 'circle', 'note', 'sun', 'stamp', 'clip', 'halftone'],
+};
+const DECOP = { zine: .9, arsip: .75, fakta: .55, satu: .8 };
+const FRAMED = new Set(['film', 'corner', 'halftone']);
+const KLAY = { split: 'Dua panel', topbot: 'Atas bawah', diag: 'Miring', circle: 'Lingkaran', strip: 'Pita sobek' };
+const PAIRS = [[OR, BURNT], [OR, INK], [BLUE, OR], [MAROON, OR], [OR2, BURNT], [INK, OR]];
+const CAMS = { auto: 'Otomatis', in: 'Zoom masuk', out: 'Zoom keluar', left: 'Geser ke kiri', right: 'Geser ke kanan', still: 'Diam' };
+const SFX = { man: [], buf: new Map() };
+SFX.ready = fetch('sfx/sfx.json').then(r => r.ok ? r.json() : []).then(m => { SFX.man = Array.isArray(m) ? m : []; }).catch(() => {});
+const sfxMeta = f => SFX.man.find(m => m.f === f);
+function sfxBuf(f) { if (!SFX.buf.has(f)) SFX.buf.set(f, fetch('sfx/' + f).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(a => AC().decodeAudioData(a)).catch(() => null)); return SFX.buf.get(f); }
+async function hearFx(f) { const b = await sfxBuf(f); if (!b) return; const ac = AC(); if (ac.state === 'suspended') await ac.resume(); const s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination); s.start(); }
+function assignLook(plan) {
+  const R = rng(S.seed * 53 + 3); const tb = bag(TRPOOL[S.style], R), db = bag(DECOPOOL[S.style], R), lb = bag(Object.keys(KLAY), R), cb = bag(PAIRS.map((_, k) => k), R);
+  plan.scenes.forEach((sc, i) => { sc.tr = i === 0 ? 'none' : tb(); sc.deco = sc.kind === 'cta' || R() > DECOP[S.style] ? 'none' : db(); sc.lay = sc.kind === 'kata' ? lb() : 'split'; sc.pair = sc.kind === 'kata' ? cb() : (R() * PAIRS.length) | 0; sc.cam = 'auto'; sc.lbl = (R() * 4) | 0; });
+}
+function assignFx(plan) {
+  const R = rng(S.seed * 31 + 5); const man = SFX.man; const pool = shuffle(man.filter(m => m.c === 'w' || m.c === 'paper'), R); const pops = shuffle(man.filter(m => m.c === 'pop'), R); const used = new Set(); let pj = 0, syn = 1;
+  plan.scenes.forEach((sc, i) => {
+    sc.sfx = null; sc.pop = null;
+    if (i > 0 && sc.tr !== 'cut') { const paper = TRN[sc.tr] && TRN[sc.tr].p; const m = (paper && pool.find(m => !used.has(m.f) && m.c === 'paper')) || pool.find(m => !used.has(m.f) && m.c === 'w'); if (m) { used.add(m.f); sc.sfx = m.f; } else sc.sfx = 'syn' + (syn++); }
+    if (['arsip', 'kata', 'angka', 'potret'].includes(sc.kind) || (sc.deco && sc.deco !== 'none')) { const m = pops[pj++]; sc.pop = m ? m.f : 'syn' + (syn++); }
+  });
+}
+const syl = w => Math.max(1, (w.toLowerCase().match(/[aiueoy]+/g) || []).length) + (/\d/.test(w) ? w.replace(/\D/g, '').length : 0);
+function wordTimes(c, A) {
+  const words = c.text.split(/\s+/).filter(Boolean); if (!words.length) return [];
+  const f0 = Math.max(0, Math.floor(c.s * A.fps)), f1 = Math.min(A.F, Math.ceil(c.e * A.fps)); const vf = []; for (let f = f0; f < f1; f++) if (A.v[f]) vf.push(f);
+  const wt = words.map(w => syl(w) + .5); const tot = wt.reduce((a, b) => a + b, 0); let acc = 0;
+  return words.map((w, k) => { const r = acc / tot; acc += wt[k]; if (vf.length < 4) return c.s + r * (c.e - c.s) * .9; return vf[Math.min(vf.length - 1, Math.floor(r * vf.length))] / A.fps - .05; });
+}
+function prepCaps(plan) { const C = plan.caps; C.forEach((c, k) => { c.wt = c.text ? wordTimes(c, S.an) : []; const nx = C.slice(k + 1).find(x => x.text); c.until = nx ? Math.min(Math.max(nx.s - .02, c.s + .2), c.e + .5) : c.e + .45; }); }
+function snapSegs(segs, A) {
+  segs = segs.map(x => ({ text: x.text, s: clamp(x.s, 0, A.dur), e: clamp(Math.max(x.e, x.s + .3), 0, A.dur) }));
+  const g0 = segs[0].s, g1 = segs[segs.length - 1].e; const k = g1 - g0 > 1 ? (A.s1 - A.s0) / (g1 - g0) : 0; const ok = k > .75 && k < 1.33 && segs.every((x, i) => !i || x.s >= segs[i - 1].s - .3);
+  const alt = alignScript(segs.map(x => x.text), A); const map = t => A.s0 + (t - g0) * k;
+  const out = segs.map((x, i) => ({ text: x.text, s: ok ? map(x.s) : alt[i].s, e: ok ? map(x.e) : alt[i].e }));
+  const used = new Set();
+  for (let i = 0; i < out.length - 1; i++) { const t = (out[i].e + out[i + 1].s) / 2; let best = -1, bd = .75; A.pauses.forEach((p, j) => { if (used.has(j)) return; const d = t >= p.s && t <= p.e ? 0 : Math.min(Math.abs(p.s - t), Math.abs(p.e - t)); if (d < bd) { bd = d; best = j; } }); if (best >= 0) { used.add(best); const p = A.pauses[best]; out[i].e = p.s + .12; out[i + 1].s = p.e - .04; } }
+  const onset = t => { let f = Math.max(0, Math.round(t * A.fps)); const f0 = f; while (f < A.F - 1 && !A.v[f] && f - f0 < 25) f++; return f === f0 ? t : f / A.fps - .05; };
+  if (Math.abs(out[0].s - A.s0) < .8) out[0].s = A.s0 - .02;
+  out.forEach((x, i) => { x.s = onset(x.s); if (i) x.s = Math.max(x.s, out[i - 1].s + .25); x.e = Math.max(x.e, x.s + .4); if (i) out[i - 1].e = Math.min(out[i - 1].e, Math.max(x.s + .05, out[i - 1].s + .3)); });
+  return out;
+}
+function camOf(sc, t, T, photo) { const f = clamp(t / sc.d); switch (sc.cam) { case 'in': return [1 + .14 * eInOut(f), 0]; case 'out': return [1.16 - .14 * eInOut(f), 0]; case 'left': return [1.14, lerp(-.9, .9, f)]; case 'right': return [1.14, lerp(.9, -.9, f)]; case 'still': return [1, 0]; } return photo ? [pulse(T) * (1.04 + .05 * f), lerp(-.8, .8, f)] : [pulse(T) * (1 + .03 * f), 0]; }
+
+/* ---------- decorations ---------- */
+function scrib(pts, j, R) { ctx.beginPath(); pts.forEach(([x, y], k) => { const a = x + (R() - .5) * j, b = y + (R() - .5) * j; k ? ctx.lineTo(a, b) : ctx.moveTo(a, b); }); }
+function ink(path, col, lw) { ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,.33)'; ctx.lineWidth = lw * 1.9; path(); ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = lw; path(); ctx.stroke(); ctx.restore(); }
+function star4(x, y, r) { ctx.beginPath(); ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r); ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r); ctx.closePath(); }
+const DF = {
+  tape(u) { tape(-u * .35, -u * .15, u * 1.3, -.55); tape(u * .45, u * .35, u * 1.0, .42, 'rgba(242,107,33,.72)'); },
+  stars(u, mk) { [[0, 0, .55], [u * .75, -u * .5, .3], [-u * .6, u * .55, .24]].forEach(([x, y, s], n) => { const pts = []; for (let k = 0; k <= 10; k++) { const r = (k % 2 ? .42 : 1) * u * s, a = -Math.PI / 2 + k * Math.PI / 5; pts.push([x + Math.cos(a) * r, y + Math.sin(a) * r]); } ink(() => scrib(pts, u * .05, mk()), n ? '#fff' : YEL, u * .07); }); },
+  arrow(u, mk, t, T, sc, dir) { const pr = clamp((t - .15) / .4); if (pr <= 0) return; const pts = []; for (let k = 0; k <= 20 * pr; k++) { const f = k / 20; pts.push([dir * lerp(-u * .7, u * .55, f), -u * .5 + Math.sin(f * Math.PI) * -u * .35 + f * u * .9]); } ink(() => scrib(pts, u * .02, mk()), '#fff', u * .085); if (pr >= 1) { const [x, y] = pts[pts.length - 1]; ink(() => { ctx.beginPath(); ctx.moveTo(x - dir * u * .3, y - u * .08); ctx.lineTo(x, y); ctx.lineTo(x - dir * u * .12, y - u * .32); }, '#fff', u * .085); } },
+  circle(u, mk, t) { const pr = clamp((t - .15) / .5); if (pr <= 0) return; const pts = []; for (let k = 0; k <= 48 * pr; k++) { const a = k / 48 * Math.PI * 2.25 - 2; pts.push([Math.cos(a) * u * (.85 + k * .002), Math.sin(a) * u * (.55 + k * .002)]); } ink(() => scrib(pts, u * .03, mk()), OR, u * .07); },
+  stamp(u) { ctx.save(); ctx.rotate(-.22); ctx.globalAlpha *= .9; ctx.strokeStyle = OR; ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.beginPath(); ctx.arc(0, 0, u * .62, 0, 7); ctx.fill(); ctx.lineWidth = u * .07; ctx.stroke(); ctx.lineWidth = u * .025; ctx.beginPath(); ctx.arc(0, 0, u * .47, 0, 7); ctx.stroke(); ctx.fillStyle = OR; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = font(u * .34); ctx.fillText('BGG', 0, -u * .02); ctx.font = font(u * .1, 'fig', 700); ctx.fillText('BANDUNG', 0, u * .26); ctx.fillText('GOOD GUIDE', 0, -u * .3); ctx.restore(); },
+  ticket(u) { const w = u * 1.7, h = u * .72, n = u * .12; ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 16; ctx.beginPath(); ctx.moveTo(-w / 2, -h / 2); ctx.lineTo(w / 2, -h / 2); ctx.lineTo(w / 2, -n); ctx.arc(w / 2, 0, n, -Math.PI / 2, Math.PI / 2, true); ctx.lineTo(w / 2, h / 2); ctx.lineTo(-w / 2, h / 2); ctx.lineTo(-w / 2, n); ctx.arc(-w / 2, 0, n, Math.PI / 2, -Math.PI / 2, true); ctx.closePath(); ctx.fillStyle = YEL; ctx.fill(); ctx.restore(); ctx.setLineDash([u * .05, u * .05]); ctx.strokeStyle = INK; ctx.lineWidth = u * .02; ctx.beginPath(); ctx.moveTo(w * .22, -h / 2 + 8); ctx.lineTo(w * .22, h / 2 - 8); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = INK; ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.font = font(u * .17); ctx.fillText('WALKING', -w * .14, -u * .1); ctx.fillText('TOUR', -w * .14, u * .12); ctx.save(); ctx.translate(w * .36, 0); ctx.rotate(-Math.PI / 2); ctx.font = font(u * .13); ctx.fillText('BGG', 0, 0); ctx.restore(); },
+  clip(u) { ink(() => { roundRect(-u * .17, -u * .68, u * .34, u * 1.25, u * .17); }, '#C9CED6', u * .06); ink(() => { roundRect(-u * .08, -u * .46, u * .16, u * .86, u * .08); }, '#C9CED6', u * .06); },
+  sparkle(u, mk, t, T) { [[0, 0, .5, '#fff'], [u * .6, -u * .45, .28, YEL], [-u * .5, u * .5, .22, '#fff']].forEach(([x, y, s, c], k) => { const z = 1 + .18 * Math.sin(T * 6 + k * 2); ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 10; ctx.fillStyle = c; star4(x, y, u * s * z); ctx.fill(); ctx.restore(); }); },
+  squiggle(u, mk, t) { const pr = clamp((t - .15) / .45); if (pr <= 0) return; const pts = []; for (let k = 0; k <= 30 * pr; k++) { const f = k / 30; pts.push([lerp(-u * .9, u * .9, f), Math.sin(f * Math.PI * 5) * u * .16]); } ink(() => scrib(pts, u * .02, mk()), YEL, u * .09); },
+  heart(u, mk, t, T) { const z = 1 + .08 * Math.max(0, Math.sin(T * 7)); ctx.save(); ctx.scale(z, z); const path = () => { ctx.beginPath(); ctx.moveTo(0, u * .45); ctx.bezierCurveTo(-u * .9, -u * .1, -u * .35, -u * .75, 0, -u * .28); ctx.bezierCurveTo(u * .35, -u * .75, u * .9, -u * .1, 0, u * .45); ctx.closePath(); }; ctx.fillStyle = OR; path(); ctx.fill(); ink(path, '#fff', u * .05); ctx.restore(); },
+  pin(u) { ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(0, u * .62, u * .22, u * .07, 0, 0, 7); ctx.fill(); ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 14; ctx.fillStyle = OR; ctx.beginPath(); ctx.arc(0, -u * .1, u * .38, Math.PI * .85, Math.PI * .15); ctx.lineTo(0, u * .6); ctx.closePath(); ctx.fill(); ctx.shadowColor = 'transparent'; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, -u * .1, u * .15, 0, 7); ctx.fill(); ctx.restore(); },
+  sun(u, mk, t, T) { ctx.save(); ctx.rotate(T * .4); for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; ink(() => scrib([[Math.cos(a) * u * .42, Math.sin(a) * u * .42], [Math.cos(a) * u * .68, Math.sin(a) * u * .68]], u * .03, mk()), YEL, u * .065); } ctx.restore(); ctx.fillStyle = YEL; ctx.beginPath(); ctx.arc(0, 0, u * .3, 0, 7); ctx.fill(); },
+  note(u, mk) { const s = u * 1.1; ctx.save(); ctx.rotate(.06); ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 6; ctx.fillStyle = '#FFE873'; ctx.fillRect(-s / 2, -s / 2, s, s); ctx.restore(); tape(0, -s / 2, s * .55, -.08); ink(() => { ctx.beginPath(); ctx.arc(0, u * .02, u * .28, .3, Math.PI - .3); }, INK, u * .05); ink(() => { ctx.beginPath(); ctx.moveTo(-u * .16, -u * .16); ctx.lineTo(-u * .16, -u * .06); ctx.moveTo(u * .16, -u * .16); ctx.lineTo(u * .16, -u * .06); }, INK, u * .06); },
+  film() { const m = vertical() ? W * .065 : H * .07; ctx.fillStyle = 'rgba(15,13,12,.92)'; if (vertical()) { ctx.fillRect(0, 0, m, H); ctx.fillRect(W - m, 0, m, H); } else { ctx.fillRect(0, 0, W, m); ctx.fillRect(0, H - m, W, m); } ctx.fillStyle = 'rgba(255,248,235,.85)'; const g = m * 1.25; for (let p = g / 2; p < (vertical() ? H : W); p += g) { if (vertical()) { roundRect(m * .28, p, m * .44, m * .6, 6); ctx.fill(); roundRect(W - m * .72, p, m * .44, m * .6, 6); ctx.fill(); } else { roundRect(p, m * .28, m * .6, m * .44, 6); ctx.fill(); roundRect(p, H - m * .72, m * .6, m * .44, 6); ctx.fill(); } } },
+  corner(u) { const x0 = SAFE.x0 - 10, x1 = SAFE.x1 + 10, y0 = SAFE.y0 - 10, y1 = capTop() + 40, s = u * .55; ctx.fillStyle = 'rgba(28,26,24,.85)'; [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].forEach(([x, y, a, b]) => { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + a * s, y); ctx.lineTo(x, y + b * s); ctx.closePath(); ctx.fill(); }); },
+  halftone(u, mk, t, T, sc) { const right = sc.seed % 2 === 0; const cx = right ? W : 0, cy = 0, R0 = Math.min(W, H) * .55, g = 26; ctx.fillStyle = 'rgba(242,107,33,.55)'; for (let y = g / 2; y < R0; y += g) for (let x = g / 2; x < R0; x += g) { const px = right ? W - x : x, d = Math.hypot(px - cx, y - cy) / R0; if (d >= 1) continue; ctx.beginPath(); ctx.arc(px, y, (1 - d) * g * .42, 0, 7); ctx.fill(); } },
+};
+function decoSpot(sc, u) {
+  const midY = (SAFE.y0 + capTop()) / 2; const sp = [[SAFE.x1 - u * .9, SAFE.y0 + u * .9], [SAFE.x0 + u * .9, SAFE.y0 + u * .9], [SAFE.x1 - u * .8, midY + u * .9], [SAFE.x0 + u * .8, midY + u * .7]];
+  let k = sc.seed % 4; const busyTL = sc === S.plan.scenes[0] || ((S.style === 'zine' || S.style === 'satu') && sc.kind === 'footage' && sc.v % 2 === 1);
+  if (sc === S.plan.scenes[0]) k = k % 2 ? 2 : 0; else if (k === 1 && busyTL) k = 0; if (S.style === 'fakta' && k < 2 && sc.kind !== 'kata') k += 2; if (sc.kind === 'kata' || sc.kind === 'angka') k = k % 2 === 1 && !busyTL ? 1 : 0;
+  return sp[k];
+}
+function drawDeco(sc, t, T) {
+  const d = sc.deco; if (!d || d === 'none' || !DF[d]) return; const fr = FRAMED.has(d); const a = fr ? eOut((t - .05) / .35) : eBack((t - .15) / .35); if (a <= 0) return;
+  const u = Math.min(W, H) * .15; const mk = () => rng(sc.seed * 7 + (Math.floor(T * 8) % 3));
+  ctx.save(); ctx.globalAlpha = 1;
+  if (fr) { ctx.globalAlpha = clamp(a); DF[d](u, mk, t, T, sc, 1); }
+  else { const [x, y] = decoSpot(sc, u); const dir = x < W / 2 ? 1 : -1; ctx.translate(x, y + Math.sin(T * 2 + sc.seed) * 4); ctx.rotate(sc.rot * 1.5); ctx.scale(a, a); DF[d](u, mk, t, T, sc, dir); }
+  ctx.restore();
+}
+
 function buildCaptions() {
   const st = STYLES[S.style]; const txt = $('script').value.trim();
   if (S.timed) return S.timed.map(x => ({ ...x }));
@@ -504,11 +606,8 @@ function makePlan() {
     if (i === 0 && hasClip) k = 'footage';
     sc.kind = k; sinceIns = (k === 'footage' || k === 'foto') ? sinceIns + 1 : 0;
   });
-  // transitions
-  const TR = { zine: ['wipe', 'punch', 'whip', 'punch'], satu: ['punch', 'wipe', 'whip'], fakta: ['flash', 'whip', 'cut', 'punch'], arsip: ['tear', 'punch', 'tear', 'whip'] }[S.style];
-  scenes.forEach((sc, i) => { sc.tr = i === 0 ? 'none' : TR[i % TR.length]; });
   const plan = { dur, voEnd, caps, scenes };
-  assignMedia(plan);
+  assignMedia(plan); assignLook(plan); assignFx(plan); prepCaps(plan);
   return plan;
 }
 function freeOff(clip, d, scenes, self) {
@@ -547,12 +646,12 @@ function srcOf(sc) { if (sc.clip) { const v = pool.ready(sc); return v || sc.cli
 function bgPaper(color, seed) { ctx.drawImage(paper(W, H, color, seed), 0, 0); }
 const R_ = {
   footage(sc, t, T) {
-    const src = srcOf(sc); if (src) cover(src, 0, 0, W, H, pulse(T) * (1 + .03 * t / sc.d)); else bgPaper(PEACH, sc.seed);
+    const src = srcOf(sc); const [cz, cp] = camOf(sc, t, T); if (src) cover(src, 0, 0, W, H, cz, cp); else bgPaper(PEACH, sc.seed);
     if (S.style === 'arsip') { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgba(214,170,110,.35)'; ctx.fillRect(0, 0, W, H); ctx.restore(); frameEdges(CREAM, sc.seed); }
     if (S.style === 'fakta' && sc.kw && !(sc.s === 0 && $('title').value.trim())) { const a = eBack((t - .1) / .3); if (a > 0) { ctx.save(); ctx.translate(W / 2, SAFE.y0 + 90); ctx.rotate(-.03); ctx.scale(a, a); ctx.font = font(vertical() ? 88 : 80); const w = ctx.measureText(sc.kw.toUpperCase()).width + 60; ctx.fillStyle = YEL; ctx.fillRect(-w / 2, -60, w, 120); ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(sc.kw.toUpperCase(), 0, 6); ctx.restore(); } }
-    if ((S.style === 'zine' || S.style === 'satu') && sc.kw && sc.v % 2 === 1 && sc.text) { const a = eBack((t - .25) / .35); if (a > 0) { ctx.save(); ctx.translate(SAFE.x0 + 30, SAFE.y0 + 40); ctx.rotate(-.05); ctx.scale(a, a); ctx.font = font(76, 'cav'); const w = ctx.measureText(sc.kw).width + 56; panel(0, -54, w, 108, WHITE, sc.seed, 'lr', false); ctx.fillStyle = INK; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(sc.kw, 28, 4); ctx.restore(); } }
+    if ((S.style === 'zine' || S.style === 'satu') && sc.kw && sc.v % 2 === 1 && sc.text) { const a = eBack((t - .25) / .35); if (a > 0) { ctx.save(); ctx.translate(SAFE.x0 + 30, SAFE.y0 + 40); ctx.rotate(-.05); ctx.scale(a, a); ctx.font = font(76, 'cav'); const w = ctx.measureText(sc.kw).width + 56; const [lb, lf] = [[WHITE, INK], [OR, '#fff'], [YEL, INK], [INK, '#fff']][sc.lbl || 0]; panel(0, -54, w, 108, lb, sc.seed, 'lr', false); ctx.fillStyle = lf; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(sc.kw, 28, 4); ctx.restore(); } }
   },
-  foto(sc, t, T) { const p = sc.photo; if (!p) return R_.kata(sc, t, T); const img = S.style === 'arsip' ? p.sepia : p.img; blurBg(img, .3); fill(img, pulse(T) * (1.04 + .05 * t / sc.d), lerp(-.8, .8, t / sc.d)); },
+  foto(sc, t, T) { const p = sc.photo; if (!p) return R_.kata(sc, t, T); const img = S.style === 'arsip' ? p.sepia : p.img; blurBg(img, .3); const [cz, cp] = camOf(sc, t, T, true); fill(img, cz, cp); },
   arsip(sc, t, T) {
     const p = sc.photo; if (!p) return R_.kata(sc, t, T);
     if (S.style === 'arsip') {
@@ -582,9 +681,12 @@ const R_ = {
     }
     if (S.style === 'arsip') { bgPaper(CREAM, sc.seed); ransom(sc.kw || words.slice(0, 3).join(' '), W / 2, (SAFE.y0 + SAFE.y1) / 2 - 60, SAFE.x1 - SAFE.x0 - 40, vertical() ? 110 : 96, clamp(t / .8), sc.seed); return; }
     const src = srcOf(sc); if (src) blurBg(src, .2); else bgPaper(PEACH, sc.seed);
-    const k = eOut(t / .35); const pw = W * .62;
-    panel(lerp(-pw, -20, k), -40, pw, H + 80, OR, sc.seed, 'r');
-    panel(lerp(W, W - pw + 20, k), -40, pw, H + 80, BURNT, sc.seed + 1, 'l');
+    const k = eOut(t / .35); const [c1, c2] = PAIRS[sc.pair || 0]; const lay = sc.lay || 'split'; const cyT = (SAFE.y0 + SAFE.y1) / 2 - 40;
+    if (lay === 'topbot') { const ph = H * .6; panel(-40, lerp(-ph, -20, k), W + 80, ph, c1, sc.seed, 'b'); panel(-40, lerp(H, H - ph + 20, k), W + 80, ph, c2, sc.seed + 1, 't'); }
+    else if (lay === 'diag') { const d = Math.hypot(W, H); ctx.save(); ctx.translate(W / 2, cyT); ctx.rotate(-.2); panel(lerp(-d * 1.6, -d / 2, k), -d * .2, d, d * .4, c1, sc.seed, 'tb'); panel(lerp(d * 1.1, -d / 2, k), d * .2 + 10, d, d * .07, c2, sc.seed + 1, 'tb'); ctx.restore(); }
+    else if (lay === 'circle') { ctx.save(); ctx.globalAlpha = k; bgPaper(c2, sc.seed + 1); ctx.restore(); const r = Math.max(1, Math.min(W, H) * .5 * eBack(t / .4)); ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 30; ctx.beginPath(); ctx.arc(W / 2, cyT, r, 0, 7); ctx.fillStyle = c1; ctx.fill(); ctx.restore(); }
+    else if (lay === 'strip') { ctx.fillStyle = `rgba(0,0,0,${.3 * k})`; ctx.fillRect(0, 0, W, H); const sh = vertical() ? H * .3 : H * .42; ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 24; ctx.fillStyle = c1; torn(ctx, lerp(-W * 1.2, -20, k), cyT - sh / 2, W + 40, sh, sc.seed, 18, 'tb'); ctx.fill(); ctx.restore(); }
+    else { const pw = W * .62; panel(lerp(-pw, -20, k), -40, pw, H + 80, c1, sc.seed, 'r'); panel(lerp(W, W - pw + 20, k), -40, pw, H + 80, c2, sc.seed + 1, 'l'); }
     const kw = (sc.kw || words.slice(0, 2).join(' ')).toUpperCase(); const a = eBack((t - .25) / .3);
     if (a > 0) { ctx.save(); ctx.translate(W / 2, (SAFE.y0 + SAFE.y1) / 2 - 40); ctx.rotate(-.03); ctx.scale(a, a); const f = fit(kw, 'fig', SAFE.x1 - SAFE.x0 - 40, vertical() ? 170 : 150, 60, 2); ctx.font = font(f.px); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; f.lines.forEach((l, i) => outlined(l, 0, (i - (f.lines.length - 1) / 2) * f.px, '#fff', 'rgba(0,0,0,.25)', 8)); ctx.restore(); }
   },
@@ -636,8 +738,8 @@ function bigWord(txt, t, y) { const a = eBack((t - .3) / .3); if (a <= 0) return
 /* ---------- captions + title ---------- */
 function drawCaption(T, sc) {
   if (!S.plan || sc.kind === 'cta' || (S.style === 'fakta' && sc.kind === 'kata')) return;
-  const c = S.plan.caps.find(c => c.text && T >= c.s - .05 && T < c.e + .3); if (!c) return;
-  const words = c.text.split(/\s+/).filter(Boolean); const tot = words.reduce((a, w) => a + w.length + 1, 0); let acc = 0; const at = words.map(w => { const r = c.s + acc / tot * (c.e - c.s) * .85; acc += w.length + 1; return r; });
+  const c = S.plan.caps.find(c => c.text && T >= c.s - .05 && T < (c.until ?? c.e + .3)); if (!c) return;
+  const words = c.text.split(/\s+/).filter(Boolean); let at = c.wt; if (!at || at.length !== words.length) { const tot = words.reduce((a, w) => a + w.length + 1, 0); let acc = 0; at = words.map(w => { const r = c.s + acc / tot * (c.e - c.s) * .85; acc += w.length + 1; return r; }); }
   const small = S.style === 'fakta'; const fam = S.style === 'arsip' ? 'typ' : 'fig';
   const maxW = SAFE.x1 - SAFE.x0 - 40; const f = fit(c.text, fam, maxW, small ? (vertical() ? 50 : 46) : (vertical() ? 66 : 58), 38, 3); ctx.font = font(f.px, fam);
   const lh = f.px * 1.22; const base = SAFE.y1 - (S.style === 'satu' ? 40 : 10) - (f.lines.length - 1) * lh; const kw = keyword(c.text).toLowerCase();
@@ -663,25 +765,63 @@ function drawTitle(T) {
 }
 
 /* ---------- transitions ---------- */
+const bufA = document.createElement('canvas'), bufB = document.createElement('canvas');
+function snap(c) { if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, W, H); g.drawImage(cv, 0, 0); return c; }
+function mixTr(n, p, sc) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = '#111'; ctx.fillRect(0, 0, W, H); const A = bufA, B = bufB; const k = eInOut(p);
+  if (n.startsWith('slide')) {
+    const [dx, dy] = { slideL: [-1, 0], slideR: [1, 0], slideU: [0, -1], slideD: [0, 1] }[n];
+    ctx.drawImage(A, dx * k * W, dy * k * H); ctx.drawImage(B, -dx * (1 - k) * W, -dy * (1 - k) * H);
+    ctx.fillStyle = PAIRS[sc.pair || 0][0]; if (dx) ctx.fillRect(dx < 0 ? (1 - k) * W - 7 : k * W - 7, 0, 14, H); else ctx.fillRect(0, dy < 0 ? (1 - k) * H - 7 : k * H - 7, W, 14);
+  } else if (n === 'iris') {
+    ctx.drawImage(A, 0, 0); const r = Math.max(1, Math.hypot(W, H) * .56 * k); const cx = W / 2, cy = (SAFE.y0 + SAFE.y1) / 2;
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.clip(); ctx.drawImage(B, 0, 0); ctx.restore(); ctx.strokeStyle = OR; ctx.lineWidth = 6 + 22 * (1 - k); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke();
+  } else if (n === 'dissolve') {
+    ctx.drawImage(A, 0, 0); ctx.globalAlpha = k; const z = 1.06 - .06 * k; ctx.drawImage(B, W * (1 - z) / 2, H * (1 - z) / 2, W * z, H * z); ctx.globalAlpha = 1;
+  } else if (n === 'flip') {
+    bgPaper(PAIRS[sc.pair || 0][0], 61); const f = k < .5 ? 1 - k * 2 : k * 2 - 1; const w = W * Math.max(.003, f);
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 30; ctx.drawImage(k < .5 ? A : B, (W - w) / 2, 0, w, H); ctx.restore();
+  } else if (n === 'stripes') {
+    ctx.drawImage(A, 0, 0); const nb = 6, bh = H / nb;
+    for (let b = 0; b < nb; b++) { const q = eOut(clamp(p * 1.7 - b * .12)); if (q <= 0) continue; const fromL = b % 2 === 0, w = q * W; ctx.save(); ctx.beginPath(); ctx.rect(fromL ? 0 : W - w, b * bh, w, bh + 1); ctx.clip(); ctx.drawImage(B, 0, 0); ctx.restore(); if (q < 1) { ctx.fillStyle = b % 2 ? OR : YEL; ctx.fillRect(fromL ? w - 9 : W - w, b * bh, 9, bh + 1); } }
+  } else if (n === 'zoom') {
+    const zb = 1.3 - .3 * eOut(p); ctx.drawImage(B, W * (1 - zb) / 2, H * (1 - zb) / 2, W * zb, H * zb);
+    const za = 1 + 1.8 * p * p; ctx.globalAlpha = 1 - eOut(p); ctx.drawImage(A, W * (1 - za) / 2, H * (1 - za) / 2, W * za, H * za); ctx.globalAlpha = 1;
+  } else if (n === 'spin') {
+    ctx.drawImage(A, 0, 0); ctx.fillStyle = `rgba(0,0,0,${.35 * p})`; ctx.fillRect(0, 0, W, H); const e = eBack(p); const z = lerp(.25, 1, e);
+    ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate((1 - e) * -.6); ctx.scale(z, z); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 40; ctx.drawImage(B, -W / 2, -H / 2); ctx.restore();
+  } else ctx.drawImage(B, 0, 0);
+}
 function transition(T) {
   const sc = S.plan.scenes; for (let i = 1; i < sc.length; i++) {
-    const c = sc[i].s, d = T - c, tr = sc[i].tr; if (Math.abs(d) > .25) continue;
-    if (tr === 'wipe' && Math.abs(d) < .2) { const f = (d + .2) / .4; const pw = W * 1.4; panel(lerp(-pw, W, eInOut(f)), -40, pw, H + 80, i % 2 ? OR : OR2, 300 + i, 'lr'); }
-    if (tr === 'tear' && Math.abs(d) < .15) { const f = (d + .15) / .3; const ph = H * 1.4; ctx.save(); ctx.fillStyle = CREAM; torn(ctx, -20, lerp(H, -ph, eInOut(f)), W + 40, ph, 400 + i, 22, 'tb'); ctx.fill(); ctx.restore(); }
-    if (tr === 'whip' && d >= 0 && d < .14) { const k = 1 - d / .14; ctx.save(); for (let s = 1; s <= 4; s++) { ctx.globalAlpha = .18 * k; ctx.drawImage(cv, (i % 2 ? 1 : -1) * s * W * .035 * k, 0); } ctx.restore(); }
-    if (tr === 'flash' && d >= 0 && d < .07) { ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(0, 0, W, H); }
+    const tr = sc[i].tr, M = TRN[tr], d = T - sc[i].s; if (!M || Math.abs(d) > .6) continue; const col = [OR, OR2, YEL, PEACH, OR, CREAM][(sc[i].pair || 0) % 6];
+    if (M.k === 'ov') {
+      const h = M.D / 2; if (d < -h || d > h) continue; const f = (d + h) / M.D;
+      if (tr.startsWith('wipe')) { const dir = tr[4]; if (dir === 'L' || dir === 'R') { const pw = W * 1.4; panel(dir === 'L' ? lerp(-pw, W, eInOut(f)) : lerp(W, -pw, eInOut(f)), -40, pw, H + 80, col, 300 + i, 'lr'); } else { const ph = H * 1.4; panel(-40, dir === 'U' ? lerp(H, -ph, eInOut(f)) : lerp(-ph, H, eInOut(f)), W + 80, ph, col, 300 + i, 'tb'); } }
+      else if (tr === 'tearU' || tr === 'tearD') { const ph = H * 1.4; const y = tr === 'tearU' ? lerp(H, -ph, eInOut(f)) : lerp(-ph, H, eInOut(f)); ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 24; ctx.fillStyle = S.style === 'arsip' ? CREAM : [CREAM, KRAFT, WHITE][i % 3]; torn(ctx, -20, y, W + 40, ph, 400 + i, 22, 'tb'); ctx.fill(); ctx.restore(); }
+      else if (tr === 'leak') { const a = Math.sin(f * Math.PI), x = lerp(-W * .2, W * 1.2, f); const g = ctx.createRadialGradient(x, H * .32, 0, x, H * .32, Math.max(W, H) * .8); g.addColorStop(0, `rgba(255,214,150,${.9 * a})`); g.addColorStop(.4, `rgba(242,107,33,${.5 * a})`); g.addColorStop(1, 'rgba(242,107,33,0)'); ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+    } else if (M.k === 'in' && M.D > 0) {
+      if (d < 0 || d >= M.D) continue; const k = 1 - d / M.D;
+      if (tr === 'whipH' || tr === 'whipV') { ctx.save(); for (let s = 1; s <= 4; s++) { ctx.globalAlpha = .18 * k; const o = (i % 2 ? 1 : -1) * s * .035 * k; ctx.drawImage(cv, tr === 'whipH' ? o * W : 0, tr === 'whipV' ? o * H : 0); } ctx.restore(); }
+      else if (tr === 'flash') { ctx.fillStyle = `rgba(255,255,255,${.88 * k})`; ctx.fillRect(0, 0, W, H); }
+      else if (tr === 'glitch') { const g = snap(bufA); const R = rng(i * 99 + Math.floor(d * 60)); for (let s = 0; s < 9; s++) { const y = R() * H, h = 20 + R() * 120, off = (R() - .5) * 140 * k; ctx.drawImage(g, 0, y, W, h, off, y, W, h); } ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = .4 * k; ctx.fillStyle = '#00E5FF'; ctx.fillRect(0, R() * H, W, 14); ctx.fillStyle = OR; ctx.fillRect(0, R() * H, W, 24); ctx.restore(); }
+    }
   }
 }
 
 /* ---------- frame ---------- */
 function sceneIdx(T) { const sc = S.plan.scenes; let i = 0; while (i < sc.length - 1 && T >= sc[i + 1].s) i++; return i; }
-function drawFrame(T) {
-  const plan = S.plan; T = clamp(T, 0, plan.dur - .001); const i = sceneIdx(T), sc = plan.scenes[i], t = T - sc.s;
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = '#111'; ctx.fillRect(0, 0, W, H);
-  ctx.save(); if (sc.tr === 'punch' && t < .22) { const k = 1 + (.22 - t) * .7; ctx.translate(W / 2, H / 2); ctx.scale(k, k); ctx.translate(-W / 2, -H / 2); }
-  (R_[sc.kind] || R_.footage)(sc, t, T); ctx.restore();
+function paintScene(sc, T) {
+  const t = T - sc.s; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = '#111'; ctx.fillRect(0, 0, W, H);
+  ctx.save(); if (sc.tr === 'punch' && t < .24 && t >= 0) { const k = 1 + (.24 - t) * .7; ctx.translate(W / 2, H / 2); ctx.scale(k, k); ctx.translate(-W / 2, -H / 2); }
+  (R_[sc.kind] || R_.footage)(sc, t, T); ctx.restore(); drawDeco(sc, t, T);
   if (S.style === 'arsip') grain(.22); else if (S.style !== 'fakta') grain(.07);
-  drawCaption(T, sc); if (i === 0) drawTitle(T); transition(T);
+}
+function drawFrame(T) {
+  const plan = S.plan; T = clamp(T, 0, plan.dur - .001); const i = sceneIdx(T), sc = plan.scenes[i], t = T - sc.s; const M = TRN[sc.tr];
+  if (i > 0 && M && M.k === 'mix' && t < M.D) { paintScene(plan.scenes[i - 1], T); snap(bufA); paintScene(sc, T); snap(bufB); mixTr(sc.tr, t / M.D, sc); }
+  else paintScene(sc, T);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; transition(T); drawCaption(T, sc); if (i === 0) drawTitle(T);
 }
 
 /* ---------- video pool ---------- */
@@ -692,7 +832,7 @@ const pool = {
   sync(T, playing) {
     const keep = new Set();
     for (const sc of S.plan.scenes) {
-      if (!sc.clip) continue; if (T > sc.s - 2 && T < sc.e + .3) {
+      if (!sc.clip) continue; if (T > sc.s - 2 && T < sc.e + .7) {
         keep.add(sc.id); const v = this.el(sc); const local = T - sc.s; const target = sc.off + Math.max(0, local);
         if (local >= 0 && playing) { if (v.paused && !v.ended) v.play().catch(() => {}); if (!v.seeking && Math.abs(v.currentTime - target) > .4 && target < sc.clip.dur) v.currentTime = target; }
         else { if (!v.paused) v.pause(); if (!v.seeking && Math.abs(v.currentTime - target) > .05) v.currentTime = target; }
@@ -712,52 +852,93 @@ function env(oc, g, t, peak, a, d) { g.gain.setValueAtTime(0, t); g.gain.linearR
 function osc(oc, out, type, f, t, peak, a, d, filt) { const o = oc.createOscillator(); o.type = type; o.frequency.value = f; const g = oc.createGain(); env(oc, g, t, peak, a, d); if (filt) { const lp = oc.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = filt; o.connect(lp).connect(g); } else o.connect(g); g.connect(out); o.start(t); o.stop(t + a + d + .05); return o; }
 function nz(oc, out, t, peak, d, type, f, q = .8) { const s = oc.createBufferSource(); s.buffer = noise(oc); const fl = oc.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = oc.createGain(); env(oc, g, t, peak, .002, d); s.connect(fl).connect(g).connect(out); s.start(t, Math.random() * .5); s.stop(t + d + .05); }
 function kick(oc, out, t) { const o = oc.createOscillator(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + .12); const g = oc.createGain(); env(oc, g, t, .9, .002, .3); o.connect(g).connect(out); o.start(t); o.stop(t + .35); }
-function synthBGM(oc, out, dur, bpm, seed) {
-  const R = rng(seed); const b = 60 / bpm, bar = 4 * b; const root = 45 + [0, 2, 3, 5, 7][R() * 5 | 0];
-  const PROG = [[0, 7, 9, 5], [9, 5, 0, 7], [0, 9, 5, 7], [5, 7, 9, 0], [0, 4, 5, 7], [9, 7, 5, 7]]; const minor = d => [9, 2, 4].includes(d);
-  const PENT = [0, 2, 4, 7, 9];
-  const order = ['A', 'B', 'C', 'A2', 'B2', 'X', 'C2', 'B3', 'C3', 'X2', 'C4', 'B4', 'C5'];
-  const nBars = Math.ceil(dur / bar) + 1; const secs = []; secs.push({ type: 'I', bars: 2 }); for (let k = 0; secs.reduce((a, s) => a + s.bars, 0) < nBars; k++) secs.push({ type: order[k % order.length], bars: 4 });
-  const bus = oc.createGain(); bus.gain.value = 1; bus.connect(out);
-  const drums = oc.createGain(); drums.gain.value = .55; drums.connect(bus); const mel = oc.createGain(); mel.gain.value = .5; mel.connect(bus);
-  let barN = 0; let progI = R() * PROG.length | 0;
+function synthBGM(oc, out, dur, bpm0, seed) {
+  const R = rng(seed); const bpm = bpm0 + Math.round((R() - .5) * 12); const b = 60 / bpm, st = b / 4, bar = 4 * b;
+  let root = 43 + ((R() * 10) | 0);
+  const PROGS = shuffle([[0, 7, 9, 5], [9, 5, 0, 7], [0, 9, 5, 7], [5, 7, 9, 0], [0, 4, 5, 7], [9, 7, 5, 7], [0, 5, 9, 7], [2, 7, 0, 5], [0, 7, 5, 5], [9, 4, 5, 7], [5, 0, 7, 9], [0, 2, 5, 7], [4, 9, 5, 7], [0, 9, 2, 7], [5, 9, 0, 7], [9, 5, 7, 4]], R);
+  const minor = d => [2, 4, 9].includes(((d % 12) + 12) % 12);
+  const DR = shuffle([
+    { k: 'x...x...x...x...', s: '....x.......x...', h: '..x...x...x...x.' }, { k: 'x.....x...x.....', s: '....x.......x..x', h: 'x.x.x.x.x.x.x.x.' },
+    { k: 'x..x..x...x..x..', s: '....x.......x...', h: '..xx..xx..xx..xx' }, { k: 'x.......x.x.....', s: '....x..x....x...', h: '.x.x.x.x.x.x.x.x' },
+    { k: 'x..x....x..x....', s: '....x.......x...', h: '..x...x...x.x.x.' }, { k: 'x.......x.......', s: '........x.......', h: '..x...x...x...x.' },
+    { k: 'x...x...x...x..x', s: '....x..x....x...', h: 'xx.xxx.xxx.xxx.x' }, { k: 'x.x...x...x...x.', s: '....x.......x.x.', h: '..x...x.x.x...x.' }], R);
+  const ARP = shuffle(['up', 'down', 'updown', 'rand', 'pairs', 'stab'], R), BASS = shuffle(['eighth', 'offbeat', 'pump', 'sync', 'root', 'walk'], R);
+  const LEADS = shuffle(['square', 'triangle', 'bell', 'sawtooth'], R), PADS = shuffle(['tri', 'saw', 'organ'], R), FILLS = shuffle(['roll', 'toms', 'swell', 'stop'], R);
+  const PENT = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
+  const motif = () => { const m = []; for (let s = 0; s < 16; s++) m.push(R() < .45 ? null : (R() * 7) | 0); if (m[0] == null) m[0] = 2; return m; };
+  const vary = (m, v) => v === 0 ? m : v === 1 ? m.map((x, s) => s >= 8 && x != null ? Math.min(9, x + 2) : x) : v === 2 ? m.map((x, s) => m[(s + 2) % 16]) : m.map(x => x == null ? null : Math.max(0, 6 - x));
+  const nBars = Math.ceil(dur / bar) + 1;
+  const FORM = [['I', 2], ['V', 4], ['B', 2], ['C', 4], ['X', 2], ['V', 4], ['B', 2], ['C', 4], ['C', 4], ['X', 2], ['V', 4], ['B', 2], ['C', 4], ['C', 4], ['X', 2], ['C', 4]];
+  const secs = []; let tot = 0; for (let k = 0; tot < nBars; k++) { const [ty, n] = FORM[k % FORM.length]; secs.push({ ty, bars: n, idx: k }); tot += n; }
+  const bus = oc.createGain(); bus.connect(out); const drums = oc.createGain(); drums.gain.value = .55; drums.connect(bus); const mel = oc.createGain(); mel.gain.value = .5; mel.connect(bus);
+  const lead0 = motif(); const keyUp = R() < .55; let barN = 0, cCount = 0, pi = 0, di = 0, ai = 0, bi = 0, li = 0, fi = 0;
   for (const sec of secs) {
-    const ty = sec.type[0]; const prog = PROG[progI++ % PROG.length]; const mr = rng(seed + barN * 31); const stabPat = [[.5, 1.5, 2.5, 3.5], [0, .75, 1.5, 2.5, 3.25], [.5, 1, 2.5, 3], [0, 1.5, 2, 3.5]][mr() * 4 | 0];
+    const ty = sec.ty; const prog = PROGS[pi++ % PROGS.length]; const dp = DR[di++ % DR.length]; const arp = ARP[ai++ % ARP.length]; const bass = BASS[bi++ % BASS.length]; const lt = LEADS[li++ % LEADS.length]; const pad = PADS[sec.idx % PADS.length]; const fill = FILLS[fi++ % FILLS.length];
+    if (ty === 'C') { cCount++; if (keyUp && cCount === 3) root += 2; }
+    const lead = ty === 'C' ? vary(lead0, (cCount - 1) % 4) : ty === 'V' ? motif() : null; const snF = 1300 + (sec.idx % 4) * 250;
     for (let k = 0; k < sec.bars; k++, barN++) {
-      const t0 = barN * bar; if (t0 > dur) return; const deg = prog[k % 4]; const ch = [0, minor(deg) ? 3 : 4, 7].map(x => root + 12 + deg + x); const last = k === sec.bars - 1; const fade = t0 > dur - bar * 1.5;
-      for (let q = 0; q < 4; q++) { const t = t0 + q * b;
-        if ((ty === 'B' || ty === 'C') && !fade) kick(oc, drums, t); else if (ty === 'A' && q % 2 === 0) kick(oc, drums, t);
-        if ((ty === 'B' || ty === 'C') && q % 2 === 1) nz(oc, drums, t, .5, .16, 'bandpass', 1600, .9);
-        if (ty !== 'I') { nz(oc, drums, t + b / 2, .22, ty === 'C' ? .1 : .04, 'highpass', 7500); if (ty === 'C') nz(oc, drums, t + b / 4, .08, .03, 'highpass', 9000); }
-        else nz(oc, drums, t + b / 2, .1, .04, 'highpass', 8000);
-        if (ty !== 'I' && ty !== 'X') { osc(oc, mel, 'sawtooth', mtof(root - 12 + deg), t + b / 2, .32, .005, b * .42, 380); if (ty === 'C') osc(oc, mel, 'sawtooth', mtof(root - 12 + deg), t, .2, .005, b * .3, 300); }
+      const t0 = barN * bar; if (t0 > dur) return; const deg = prog[k % 4]; const ch = [0, minor(deg) ? 3 : 4, 7].map(x => root + 12 + deg + x); const last = k === sec.bars - 1; const fade = t0 > dur - bar * 1.5; const fillOn = last && ty !== 'I' && ty !== 'B';
+      for (let s = 0; s < 16; s++) {
+        const t = t0 + s * st; const on = p => p[s] === 'x'; const inFill = fillOn && s >= 12;
+        if (inFill && fill === 'stop') continue;
+        if ((ty === 'V' || ty === 'C') && on(dp.k) && !fade && !inFill) kick(oc, drums, t);
+        if (ty === 'X' && s === 0) kick(oc, drums, t);
+        if ((ty === 'V' || ty === 'C') && on(dp.s) && !inFill) nz(oc, drums, t, .45, .15, 'bandpass', snF, .9);
+        if (ty !== 'I' && ty !== 'B' && on(dp.h) && !inFill) nz(oc, drums, t, ty === 'C' ? .2 : .12, .035, 'highpass', 7500);
+        if (ty === 'I' && s % 4 === 2) nz(oc, drums, t, .08, .04, 'highpass', 8000);
+        if (ty === 'B') { if (s % 4 === 0) kick(oc, drums, t); if (s % (last ? 1 : 2) === 0) nz(oc, drums, t, .06 + .3 * ((k * 16 + s) / (sec.bars * 16)), .05, 'bandpass', 2000); }
+        if (inFill && fill === 'roll') nz(oc, drums, t, .18 + (s - 12) * .08, .06, 'bandpass', snF);
+        if (inFill && fill === 'toms') osc(oc, drums, 'sine', [220, 180, 150, 120][s - 12], t, .5, .003, .18);
       }
-      if (ty === 'I' || ty === 'X' || ty === 'A') { for (const n of ch) { osc(oc, mel, 'triangle', mtof(n), t0, .05, .25, bar * .95); osc(oc, mel, 'sawtooth', mtof(n) * 1.004, t0, .018, .3, bar * .9, 1200); } }
-      if (ty === 'B' || ty === 'C') for (const p of stabPat) for (const n of ch) { osc(oc, mel, 'sawtooth', mtof(n), t0 + p * b, .045, .004, .18, 2400); osc(oc, mel, 'square', mtof(n) * 1.006, t0 + p * b, .018, .004, .14, 1800); }
-      if (ty === 'C' || ty === 'X') { for (let s = 0; s < 8; s++) { if (mr() < .32) continue; const n = root + 24 + deg + PENT[mr() * 5 | 0] + (mr() < .2 ? 12 : 0); osc(oc, mel, 'square', mtof(n), t0 + s * b / 2, .05, .003, .16, 3200); } }
-      if (last && ty !== 'I') { for (let s = 0; s < 8; s++) nz(oc, drums, t0 + 2 * b + s * b / 4, .08 + s * .04, .06, 'bandpass', 2200); const r = oc.createBufferSource(); r.buffer = noise(oc); r.loop = true; const f = oc.createBiquadFilter(); f.type = 'bandpass'; f.frequency.setValueAtTime(400, t0 + 2 * b); f.frequency.exponentialRampToValueAtTime(6000, t0 + bar); const g = oc.createGain(); g.gain.setValueAtTime(0, t0 + 2 * b); g.gain.linearRampToValueAtTime(.12, t0 + bar); g.gain.linearRampToValueAtTime(0, t0 + bar + .02); r.connect(f).connect(g).connect(bus); r.start(t0 + 2 * b); r.stop(t0 + bar + .05); }
+      if (fillOn && fill === 'swell') { const r = oc.createBufferSource(); r.buffer = noise(oc); r.loop = true; const f = oc.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 3000; const g = oc.createGain(); g.gain.setValueAtTime(0, t0 + 2 * b); g.gain.linearRampToValueAtTime(.16, t0 + bar); g.gain.linearRampToValueAtTime(0, t0 + bar + .03); r.connect(f).connect(g).connect(bus); r.start(t0 + 2 * b); r.stop(t0 + bar + .05); }
+      if (ty === 'B' && last) { const r = oc.createBufferSource(); r.buffer = noise(oc); r.loop = true; const f = oc.createBiquadFilter(); f.type = 'bandpass'; f.frequency.setValueAtTime(400, t0); f.frequency.exponentialRampToValueAtTime(6000, t0 + bar); const g = oc.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.13, t0 + bar); g.gain.linearRampToValueAtTime(0, t0 + bar + .02); r.connect(f).connect(g).connect(bus); r.start(t0); r.stop(t0 + bar + .05); }
+      if (k === 0 && ty === 'C') nz(oc, drums, t0, .22, 1.1, 'highpass', 5000);
+      if (ty !== 'I' && ty !== 'X') {
+        const f = mtof(root - 12 + deg); const P = { eighth: [0, 2, 4, 6, 8, 10, 12, 14], offbeat: [2, 6, 10, 14], pump: [0, 3, 4, 7, 8, 11, 12, 15], sync: [0, 3, 6, 10, 12], root: [0, 8], walk: [0, 4, 8, 12] }[bass];
+        P.forEach((s, j) => { if (fillOn && fill === 'stop' && s >= 12) return; let fr = f; if (bass === 'walk') fr = mtof(root - 12 + deg + [0, 4, 7, 9][j % 4]); if (bass === 'pump' && j % 2 === 1) fr = f * 2; osc(oc, mel, 'sawtooth', fr, t0 + s * st, .3, .005, st * (bass === 'root' ? 7 : 1.6), 420); });
+      }
+      if (ty === 'I' || ty === 'X' || ty === 'V' || (ty === 'C' && k % 2 === 0)) for (const n of ch) { if (pad === 'tri') osc(oc, mel, 'triangle', mtof(n), t0, .045, .25, bar * .95); else if (pad === 'saw') osc(oc, mel, 'sawtooth', mtof(n), t0, .022, .35, bar * .9, 1100); else osc(oc, mel, 'square', mtof(n), t0, .016, .05, bar * .9, 900); }
+      if (ty === 'V' || ty === 'C' || ty === 'B') {
+        const notes = [...ch, ch[0] + 12]; const seq = { up: [0, 1, 2, 3], down: [3, 2, 1, 0], updown: [0, 1, 2, 3, 2, 1], pairs: [0, 2, 1, 3] }[arp];
+        if (arp === 'stab') { for (const p of [[2, 6, 10, 14], [0, 3, 6, 10], [2, 4, 10, 12]][sec.idx % 3]) for (const n of ch) osc(oc, mel, 'sawtooth', mtof(n), t0 + p * st, .04, .004, .16, 2400); }
+        else { const step = ty === 'C' ? 1 : 2; for (let s = 0; s < 16; s += step) { if (fillOn && fill === 'stop' && s >= 12) break; const n = seq ? notes[seq[(s / step) % seq.length]] : notes[(R() * 4) | 0]; osc(oc, mel, ty === 'C' ? 'square' : 'triangle', mtof(n + 12), t0 + s * st, ty === 'C' ? .028 : .042, .003, st * 1.5, 3000); } }
+      }
+      if (lead && (ty === 'C' || (ty === 'V' && k >= 2))) for (let s = 0; s < 16; s++) { const x = lead[s]; if (x == null) continue; const n = root + 24 + PENT[x]; const t = t0 + s * st; if (lt === 'bell') { osc(oc, mel, 'sine', mtof(n), t, .07, .002, .35); osc(oc, mel, 'sine', mtof(n) * 2.76, t, .018, .002, .12); } else osc(oc, mel, lt, mtof(n), t, .042, .003, st * 1.8, 3200); }
     }
   }
 }
-function whoosh(oc, out, t, v) { const s = oc.createBufferSource(); s.buffer = noise(oc); const f = oc.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.2; const up = v % 2 === 0; f.frequency.setValueAtTime(up ? 300 : 4000, t - .2); f.frequency.exponentialRampToValueAtTime(up ? 4500 : 350, t + .15); const g = oc.createGain(); g.gain.setValueAtTime(0, t - .2); g.gain.linearRampToValueAtTime(.55, t); g.gain.linearRampToValueAtTime(0, t + .2); const p = oc.createStereoPanner(); p.pan.setValueAtTime(v % 3 === 0 ? -.7 : .7, t - .2); p.pan.linearRampToValueAtTime(v % 3 === 0 ? .7 : -.7, t + .2); s.connect(f).connect(g).connect(p).connect(out); s.start(t - .2); s.stop(t + .25); }
+function whoosh(oc, out, t, v) { const s = oc.createBufferSource(); s.buffer = noise(oc); const f = oc.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = .8 + (v % 5) * .3; const up = v % 2 === 0; const lo = 220 + (v * 137) % 420, hi = 2600 + (v * 911) % 3200, w = .14 + (v % 4) * .05; f.frequency.setValueAtTime(up ? lo : hi, t - w); f.frequency.exponentialRampToValueAtTime(up ? hi : lo, t + w * .7); const g = oc.createGain(); g.gain.setValueAtTime(0, Math.max(0, t - w)); g.gain.linearRampToValueAtTime(.55, t); g.gain.linearRampToValueAtTime(0, t + w); const p = oc.createStereoPanner(); p.pan.setValueAtTime(v % 3 === 0 ? -.7 : .7, Math.max(0, t - w)); p.pan.linearRampToValueAtTime(v % 3 === 0 ? .7 : -.7, t + w); s.connect(f).connect(g).connect(p).connect(out); s.start(Math.max(0, t - w)); s.stop(t + w + .05); }
 function pop(oc, out, t, hi = 1) { const o = oc.createOscillator(); o.frequency.setValueAtTime(700 * hi, t); o.frequency.exponentialRampToValueAtTime(240 * hi, t + .08); const g = oc.createGain(); env(oc, g, t, .45, .003, .12); o.connect(g).connect(out); o.start(t); o.stop(t + .16); }
 function click(oc, out, t) { nz(oc, out, t, .35, .025, 'highpass', 2500); osc(oc, out, 'square', 160, t, .08, .001, .02); }
 const bgmCache = new Map();
 async function bgmBuffer(dur) {
-  const key = [S.style, S.seed, dur.toFixed(1)].join('|'); if (bgmCache.has(key)) return bgmCache.get(key);
-  const sr = 22050, oc = new OfflineAudioContext(2, Math.ceil(dur * sr), sr); synthBGM(oc, oc.destination, dur, STYLES[S.style].bpm, S.seed * 101 + 7);
+  const key = [S.style, S.music.seed, dur.toFixed(1)].join('|'); if (bgmCache.has(key)) return bgmCache.get(key);
+  const sr = 22050, oc = new OfflineAudioContext(2, Math.ceil(dur * sr), sr); synthBGM(oc, oc.destination, dur, STYLES[S.style].bpm, S.music.seed * 101 + 7 + S.style.length * 13);
   const b = await oc.startRendering(); bgmCache.clear(); bgmCache.set(key, b); return b;
 }
 async function buildMix(plan) {
+  await SFX.ready;
   const sr = 44100, oc = new OfflineAudioContext(2, Math.ceil(plan.dur * sr), sr); const comp = oc.createDynamicsCompressor(); comp.threshold.value = -12; comp.ratio.value = 3; comp.connect(oc.destination);
   const vo = oc.createBufferSource(); vo.buffer = S.voBuf; const vg = oc.createGain(); vg.gain.value = Math.min(4, .92 / S.an.peak); vo.connect(vg).connect(comp); vo.start(0); vo.stop(plan.dur);
-  const bus = oc.createGain(); bus.connect(comp); const base = S.bgmBuf ? .5 : .55; const A = S.an;
-  bus.gain.setValueAtTime(base, 0); for (let f = 0; f < A.F; f += 5) { let on = 0; for (let k = f; k < f + 5 && k < A.F; k++) on += A.v[k] ? 1 : 0; bus.gain.setTargetAtTime(base * (on >= 2 ? .38 : 1), f / A.fps, .09); }
-  bus.gain.setTargetAtTime(base * 1.1, plan.voEnd, .2); bus.gain.setTargetAtTime(0, plan.dur - .6, .2);
-  { const s = oc.createBufferSource(); s.buffer = S.bgmBuf || await bgmBuffer(plan.dur); s.connect(bus); s.start(0); }
+  const mu = S.music; const own = mu.mode === 'own' && S.bgmBuf;
+  if (mu.mode !== 'none') {
+    const bus = oc.createGain(); bus.connect(comp); const base = (own ? .5 : .55) * mu.vol; const A = S.an;
+    bus.gain.setValueAtTime(base, 0); for (let f = 0; f < A.F; f += 5) { let on = 0; for (let k = f; k < f + 5 && k < A.F; k++) on += A.v[k] ? 1 : 0; bus.gain.setTargetAtTime(base * (on >= 2 ? .38 : 1), f / A.fps, .09); }
+    bus.gain.setTargetAtTime(base * 1.1, plan.voEnd, .2); bus.gain.setTargetAtTime(0, plan.dur - .6, .2);
+    const s = oc.createBufferSource(); if (own) { s.buffer = S.bgmBuf; s.connect(bus); s.start(0, Math.min(mu.off, Math.max(0, S.bgmBuf.duration - 1))); } else { s.buffer = await bgmBuffer(plan.dur); s.connect(bus); s.start(0); }
+  }
   const fx = oc.createGain(); fx.gain.value = .5; fx.connect(comp);
-  plan.scenes.forEach((sc, i) => { if (i > 0 && sc.tr !== 'cut') whoosh(oc, fx, sc.s, i); if (['arsip', 'kata', 'angka', 'potret'].includes(sc.kind)) pop(oc, fx, sc.s + .3, 1 + (i % 3) * .15); if (sc.kind === 'cta') { pop(oc, fx, sc.s + .25, 1.3); osc(oc, fx, 'sine', 1320, sc.s + .55, .25, .005, .8); osc(oc, fx, 'sine', 1980, sc.s + .55, .12, .005, .6); } });
-  const title = $('title').value.trim(); if (title) for (let k = 0; k < Math.min(title.length, 30); k++) click(oc, fx, (S.style === 'arsip' ? 0 : .2) + k * (S.style === 'arsip' ? 1.1 : 1.0) / title.length);
+  const clicks = SFX.man.filter(m => m.c === 'click').map(m => m.f); const hits = SFX.man.filter(m => m.c === 'hit'); const hit = hits.length ? hits[S.seed % hits.length] : null;
+  const files = new Set(clicks); if (hit) files.add(hit.f); plan.scenes.forEach(sc => [sc.sfx, sc.pop].forEach(f => { if (f && !String(f).startsWith('syn')) files.add(f); }));
+  const B = new Map(await Promise.all([...files].map(async f => [f, await sfxBuf(f)])));
+  const play = (f, t, g = 1, rate = 1, pan = 0) => { const b = f && B.get(f); if (!b) return false; const s = oc.createBufferSource(); s.buffer = b; s.playbackRate.value = rate; const gn = oc.createGain(); gn.gain.value = g; const p = oc.createStereoPanner(); p.pan.value = pan; s.connect(gn).connect(p).connect(fx); if (t < 0) s.start(0, -t * rate); else s.start(t); return true; };
+  const num = (f, i) => +String(f || '').replace(/\D/g, '') || i;
+  plan.scenes.forEach((sc, i) => {
+    if (i > 0 && sc.sfx) { const at = sc.s + trPeak(sc); const m = sfxMeta(sc.sfx); if (!(m && play(sc.sfx, at - m.p, .9, 1, i % 2 ? .2 : -.2))) whoosh(oc, fx, at, num(sc.sfx, i)); }
+    if (sc.pop) { const at = sc.s + .27; if (!play(sc.pop, at, .7, 1, 0)) pop(oc, fx, at, .8 + (num(sc.pop, i) % 7) * .12); }
+    if (sc.kind === 'cta') { if (!play(hit && hit.f, sc.s + .2, .55)) pop(oc, fx, sc.s + .25, 1.3); osc(oc, fx, 'sine', 1320, sc.s + .55, .2, .005, .8); osc(oc, fx, 'sine', 1980, sc.s + .55, .1, .005, .6); }
+  });
+  const title = $('title').value.trim(); if (title) for (let k = 0; k < Math.min(title.length, 30); k++) { const t = (S.style === 'arsip' ? 0 : .2) + k * (S.style === 'arsip' ? 1.1 : 1.0) / title.length; if (!play(clicks[k % (clicks.length || 1)], t, .5, .92 + ((k * 7) % 5) * .05)) click(oc, fx, t); }
   return await oc.startRendering();
 }
 
@@ -783,12 +964,12 @@ $('board').addEventListener('click', e => { const b = e.target.closest('button[d
 /* ---------- plan / preview / render ---------- */
 let mixFor = '';
 let mixP = null, mixPKey = '';
-async function ensureMix() { const key = JSON.stringify([S.style, S.seed, S.plan.dur, S.plan.scenes.map(s => [s.s, s.kind, s.tr]), $('title').value, !!S.bgmBuf]); if (S.mix && mixFor === key) return; if (!(mixP && mixPKey === key)) { status('Lagi meracik musiknya...'); mixPKey = key; const t0 = performance.now(); mixP = buildMix(S.plan).then(m => { if (mixPKey === key) { S.mix = m; mixFor = key; } window.__mixMs = performance.now() - t0; if ($('status').textContent.startsWith('Lagi meracik')) status(''); return m; }); } await mixP; }
+async function ensureMix() { const key = JSON.stringify([S.style, S.seed, S.music, S.bgmBuf ? S.bgmBuf.length : 0, S.plan.dur, S.plan.scenes.map(s => [s.s, s.e, s.kind, s.tr, s.sfx, s.pop]), $('title').value]); if (S.mix && mixFor === key) return; if (!(mixP && mixPKey === key)) { status('Lagi meracik musiknya...'); mixPKey = key; const t0 = performance.now(); mixP = buildMix(S.plan).then(m => { if (mixPKey === key) { S.mix = m; mixFor = key; } window.__mixMs = performance.now() - t0; if ($('status').textContent.startsWith('Lagi meracik')) status(''); return m; }); } await mixP; }
 async function fontsReady() { try { await Promise.all(['900 80px Figtree', '700 80px Figtree', '700 80px Caveat', '80px "Abril Fatface"', '80px "Special Elite"'].map(f => document.fonts.load(f))); } catch (e) {} }
 async function replan() {
-  if (!S.voBuf) return; stop(); await fontsReady(); S.plan = makePlan(); renderBoard();
+  if (!S.voBuf) return; stop(); stopHear(); await fontsReady(); await SFX.ready; S.plan = makePlan(); renderBoard();
   $('btnPlay').disabled = false; $('seek').disabled = false; $('btnRender').disabled = false; $('planInfo').textContent = `${S.plan.scenes.length} adegan · ${fmt(S.plan.dur)}` + (S.plan.short ? ` · ${S.plan.short} bagian pakai foto/tulisan karena videonya kurang. Tambah video biar lebih hidup.` : '');
-  revSel = -1; revWhat = ''; renderRev(); setT(Math.min(1.2, S.plan.dur / 2)); await still(curT); ensureMix().then(() => { if (!playing && !S.busy) status(''); });
+  revSel = -1; revWhat = ''; revOrig = null; renderRev(); setT(Math.min(1.2, S.plan.dur / 2)); await still(curT); ensureMix().then(() => { if (!playing && !S.busy) status(''); });
 }
 async function still(T) { if (!S.plan || playing) return; await pool.settle(T); drawFrame(T); }
 $('btnPlan').onclick = () => replan();
@@ -811,7 +992,7 @@ async function run(fromT, onFrame, dest, tok) {
 }
 function pause() { stop(); still(curT); }
 async function play(from) {
-  if (!S.plan || S.busy) return; if (playing) { stop(); if (from == null) { still(curT); return; } }
+  if (!S.plan || S.busy) return; peekTok++; stopHear(); if (playing) { stop(); if (from == null) { still(curT); return; } }
   if (from == null) from = curT >= S.plan.dur - .15 ? 0 : curT;
   $('btnPlay').textContent = '❚❚'; $('btnPlay').setAttribute('aria-label', 'Jeda');
   const tok = { c: false }; playing = { cancel() { tok.c = true; } };
@@ -862,58 +1043,165 @@ function applyName() { const n = callName(); $('hiName').textContent = n ? `Hi $
   let n = '', sp = null; try { const q = new URLSearchParams(location.search); n = (q.get('nama') || '').trim(); if (q.has('sapa')) sp = q.get('sapa'); } catch (e) {}
   if (!n && /^#[A-Za-z]/.test(location.hash)) n = decodeURIComponent(location.hash.slice(1)).replace(/[-_]+/g, ' ').trim();
   const m = n.match(/^(kang|teh|aa|a|mas|mbak)\s+(.+)$/i); if (m) { sp = m[1][0].toUpperCase() + m[1].slice(1).toLowerCase(); n = m[2]; }
+  try { const q = new URLSearchParams(location.search); const k = (q.get('k') || '').trim(); if (k) { store.set('bgg_gkey', k); q.delete('k'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } } catch (e) {}
   if (n) { who.name = n.replace(/(^|\s)\p{Ll}/gu, c => c.toUpperCase()).slice(0, 30); who.sapa = sp ?? 'Kang'; store.set('bgg_name', who.name); store.set('bgg_sapa', who.sapa || '-'); }
   else { who.name = store.get('bgg_name'); const s0 = store.get('bgg_sapa'); who.sapa = s0 === '-' ? '' : (s0 || 'Kang'); }
   applyName();
 })();
 
 /* ---------- revisi ---------- */
-let revSel = -1, revWhat = '', revPick = null; const revLog = [];
-const WHAT = [['media', 'Ganti video / foto'], ['text', 'Ubah tulisan di layar'], ['kw', 'Ubah tulisan besar'], ['kind', 'Ganti gaya adegan']];
+let revSel = -1, revWhat = '', revPick = null, revOrig = null; const revLog = [];
+const WHAT = [['media', 'Ganti video / foto'], ['time', 'Atur waktu & potongan klip'], ['text', 'Ubah tulisan di layar'], ['sync', 'Subtitle telat / kecepetan'], ['kw', 'Ubah tulisan besar'], ['kind', 'Ganti gaya adegan'], ['lay', 'Tata letak & warna tulisan'], ['tr', 'Ganti transisi'], ['deco', 'Ganti hiasan'], ['sfx', 'Ganti efek suara'], ['cam', 'Gerak kamera'], ['music', 'Musik'], ['merge', 'Gabung dengan bagian sebelumnya']];
 const scThumb = sc => sc.clip ? sc.clip.thumbUrl : sc.photo ? sc.photo.thumbUrl : '';
+const fmtD = s => { const d = Math.round(Math.max(0, s) * 10); return fmt(Math.floor(d / 10)) + '.' + (d % 10); };
 function capsOf(sc) { return S.plan.caps.filter(c => c.text && c.e > sc.s + .05 && c.s < sc.e - .05); }
 function markStrip() { if (!S.plan) return; const i = sceneIdx(Math.min(curT, S.plan.dur - .01)); $('revStrip').querySelectorAll('button').forEach((b, k) => b.classList.toggle('now', k === i)); }
+const snapAll = () => ({ sc: S.plan.scenes.map(s => ({ s: s.s, e: s.e, d: s.d, off: s.off, tr: s.tr, deco: s.deco, sfx: s.sfx, cam: s.cam, lay: s.lay, pair: s.pair })), caps: S.plan.caps.map(c => [c.s, c.e]), music: { ...S.music } });
+function restoreAll(o) { o.sc.forEach((v, i) => { if (S.plan.scenes[i]) Object.assign(S.plan.scenes[i], v); }); o.caps.forEach(([s, e], i) => { if (S.plan.caps[i]) { S.plan.caps[i].s = s; S.plan.caps[i].e = e; } }); S.music = { ...o.music }; prepCaps(S.plan); musicUI(); }
+const slider = (id, lab, min, max, v) => `<label class="sl">${lab} <b id="${id}V">${fmtD(v)}</b><input type="range" id="${id}" min="${min.toFixed(2)}" max="${Math.max(min, max).toFixed(2)}" step="0.1" value="${v.toFixed(2)}"></label>`;
+const btns = (attr, obj, cur) => `<div class="what">${Object.entries(obj).map(([k, v]) => `<button data-${attr}="${k}" class="${cur === k ? 'on' : ''}">${esc(v)}</button>`).join('')}</div>`;
+let peekTok = 0;
+async function peekVisual(a, b) {
+  stop(); const tok = ++peekTok; a = clamp(a, 0, S.plan.dur - .01); b = clamp(b, a, S.plan.dur - .01); await pool.settle(a); if (tok !== peekTok) return; const t0 = performance.now();
+  const step = () => { if (tok !== peekTok || playing) return; const T = a + (performance.now() - t0) / 1000; if (T >= b) { pool.sync(b, false); drawFrame(b); setT(b); return; } pool.sync(T, true); drawFrame(T); setT(T); requestAnimationFrame(step); }; step();
+}
+function setBound(i, t) { const a = S.plan.scenes[i - 1], b = S.plan.scenes[i]; a.e = t; a.d = a.e - a.s; b.s = t; b.d = b.e - b.s; for (const sc of [a, b]) if (sc.clip) sc.off = clamp(sc.off, 0, Math.max(0, sc.clip.dur - sc.d - .05)); }
 function renderRev() {
   if (!S.plan) return; $('revCard').hidden = false;
   $('revStrip').innerHTML = S.plan.scenes.map((sc, i) => { const m = scThumb(sc); return `<button data-i="${i}" class="${i === revSel ? 'on' : ''}" aria-label="Bagian ${fmt(sc.s)}">${m ? `<img src="${m}" alt="">` : `<span class="sw">${esc(KINDS[sc.kind])}</span>`}${fmt(sc.s)}</button>`; }).join('');
-  $('revBox').hidden = revSel < 0; if (revSel < 0) return; const sc = S.plan.scenes[revSel];
+  $('revBox').hidden = revSel < 0; if (revSel < 0) return; const i = revSel, sc = S.plan.scenes[i], pv = S.plan.scenes[i - 1], nx = S.plan.scenes[i + 1];
   $('revAt').textContent = `(bagian ${fmt(sc.s)}–${fmt(sc.e)})`;
-  $('revWhat').innerHTML = WHAT.filter(([k]) => k !== 'text' || capsOf(sc).length).map(([k, v]) => `<button data-w="${k}" class="${k === revWhat ? 'on' : ''}">${v}</button>`).join('');
+  const avail = k => { if (k === 'text' || k === 'sync') return capsOf(sc).length > 0; if (k === 'tr' || k === 'sfx' || k === 'merge') return i > 0; if (k === 'cam') return ['footage', 'foto'].includes(sc.kind); if (k === 'lay') return sc.kind === 'kata' && S.style !== 'fakta' && S.style !== 'arsip'; if (k === 'deco') return sc.kind !== 'cta'; return true; };
+  $('revWhat').innerHTML = WHAT.filter(([k]) => avail(k)).map(([k, v]) => `<button data-w="${k}" class="${k === revWhat ? 'on' : ''}">${v}</button>`).join('');
   const P_ = $('revPanel'); if (!revWhat) { P_.innerHTML = ''; return; }
+  let h = '';
   if (revWhat === 'media') {
     const all = [...S.clips.map(c => ['c' + c.id, c, 'Video']), ...S.photos.map(p => ['p' + p.id, p, 'Foto']), ...S.people.map(p => ['p' + p.id, p, 'Orang'])];
     const usedAt = m => S.plan.scenes.filter(o => o !== sc && (o.clip === m || o.photo === m)).map(o => fmt(o.s));
-    P_.innerHTML = all.length ? `<p class="muted" style="margin:4px 0">Ketuk gambar penggantinya. Yang bertanda waktu sudah dipakai di bagian lain.</p><div class="pick">${all.map(([id, m, t]) => { const u = usedAt(m); const on = revPick ? revPick === id : (sc.clip === m || sc.photo === m); return `<button data-m="${id}" class="${on ? 'on' : ''}" aria-label="${esc(t + ' ' + m.name)}"><img src="${m.thumbUrl}" alt=""><small>${u.length ? 'dipakai ' + u[0] : t}</small></button>`; }).join('')}</div>` : '<p class="muted">Belum ada video atau foto yang diupload.</p>';
-  } else if (revWhat === 'text') {
-    P_.innerHTML = `<textarea id="revText" rows="3" aria-label="Tulisan di layar">${esc(capsOf(sc).map(c => c.text).join('\n'))}</textarea>`;
-  } else if (revWhat === 'kw') {
-    P_.innerHTML = `<input type="text" id="revKw" value="${esc(sc.kw || '')}" placeholder="Kosongkan kalau tidak perlu" aria-label="Tulisan besar">`;
-  } else if (revWhat === 'kind') {
-    P_.innerHTML = `<div class="what">${Object.entries(KINDS).map(([k, v]) => `<button data-k="${k}" class="${(revPick || sc.kind) === k ? 'on' : ''}">${v}</button>`).join('')}</div>`;
-  }
-  P_.insertAdjacentHTML('beforeend', '<div class="row"><button class="primary" id="btnRevApply">Terapkan</button><button id="btnRevCancel">Batal</button></div>');
+    h = all.length ? `<p class="muted" style="margin:4px 0">Ketuk gambar penggantinya. Yang bertanda waktu sudah dipakai di bagian lain.</p><div class="pick">${all.map(([id, m, t]) => { const u = usedAt(m); const on = revPick ? revPick === id : (sc.clip === m || sc.photo === m); return `<button data-m="${id}" class="${on ? 'on' : ''}" aria-label="${esc(t + ' ' + m.name)}"><img src="${m.thumbUrl}" alt=""><small>${u.length ? 'dipakai ' + u[0] : t}</small></button>`; }).join('')}</div>` : '<p class="muted">Belum ada video atau foto yang diupload.</p>';
+  } else if (revWhat === 'time') {
+    if (sc.clip) h += slider('rvOff', 'Video mulai dari detik ke', 0, Math.max(0, sc.clip.dur - sc.d - .05), sc.off);
+    if (pv) h += slider('rvS', 'Bagian ini mulai di', pv.s + .6, sc.e - .6, sc.s);
+    if (nx) h += slider('rvE', 'Bagian ini selesai di', sc.s + .6, nx.e - .6, sc.e);
+    h += '<p class="muted" style="margin:4px 0">Geser, preview langsung berubah.</p>';
+  } else if (revWhat === 'text') h = `<textarea id="revText" rows="3" aria-label="Tulisan di layar">${esc(capsOf(sc).map(c => c.text).join('\n'))}</textarea>`;
+  else if (revWhat === 'sync') { h = `<div class="what"><button data-sh="-0.3">Muncul lebih cepat (−0,3 dtk)</button><button data-sh="-0.1">−0,1 dtk</button><button data-sh="0.1">+0,1 dtk</button><button data-sh="0.3">Muncul lebih lambat (+0,3 dtk)</button></div><p class="muted" style="margin:4px 0" id="shInfo">Tulisan di bagian ini akan digeser. Cek di preview.</p>`; }
+  else if (revWhat === 'kw') h = `<input type="text" id="revKw" value="${esc(sc.kw || '')}" placeholder="Kosongkan kalau tidak perlu" aria-label="Tulisan besar">`;
+  else if (revWhat === 'kind') h = btns('k', KINDS, revPick || sc.kind);
+  else if (revWhat === 'lay') h = btns('l', KLAY, sc.lay) + `<div class="what">${PAIRS.map((p, k) => `<button data-p="${k}" class="sw2 ${sc.pair === k ? 'on' : ''}" aria-label="Warna ${k + 1}"><i style="background:${p[0]}"></i><i style="background:${p[1]}"></i></button>`).join('')}</div>`;
+  else if (revWhat === 'tr') h = btns('t', Object.fromEntries(Object.entries(TRN).map(([k, v]) => [k, v.n])), sc.tr);
+  else if (revWhat === 'deco') h = btns('d', DECO, sc.deco || 'none');
+  else if (revWhat === 'cam') h = btns('c', CAMS, sc.cam || 'auto');
+  else if (revWhat === 'sfx') {
+    const list = SFX.man.filter(m => m.c === 'w' || m.c === 'paper'); const usedAt = f => { const o = S.plan.scenes.find(o => o !== sc && o.sfx === f); return o ? fmt(o.s) : ''; };
+    h = list.length ? `<p class="muted" style="margin:4px 0">Ketuk untuk dengar dan pilih. Yang sudah dipakai di bagian lain akan ditukar, jadi tetap tidak ada suara yang sama.</p><div class="what fx">${list.map(m => { const u = usedAt(m.f); return `<button data-x="${m.f}" class="${sc.sfx === m.f ? 'on' : ''}">▶ ${esc(m.n.toLowerCase())}${u ? ` <small>(${u})</small>` : ''}</button>`; }).join('')}<button data-x="none" class="${!sc.sfx ? 'on' : ''}">Tanpa suara</button></div>` : '<p class="muted">Efek suara belum termuat. Coba muat ulang halaman, ya.</p>';
+  } else if (revWhat === 'music') h = `<div class="what"><button data-act="newsong">Ganti lagu lain</button><button data-act="auto" class="${S.music.mode === 'auto' ? 'on' : ''}">Musik otomatis</button>${S.bgmBuf ? `<button data-act="own" class="${S.music.mode === 'own' ? 'on' : ''}">Musikku</button>` : ''}<button data-act="none" class="${S.music.mode === 'none' ? 'on' : ''}">Tanpa musik</button></div><label class="sl">Volume musik<input type="range" id="rvVol" min="0" max="1.6" step="0.05" value="${S.music.vol}"></label><p class="muted" style="margin:4px 0">Mau pakai lagu sendiri? Upload di bagian "Musik" di atas.</p>`;
+  else if (revWhat === 'merge') h = `<p class="muted" style="margin:4px 0">Bagian ini akan digabung ke bagian sebelumnya (${fmt(pv.s)}), jadi gambarnya ikut yang sebelumnya.</p>`;
+  P_.innerHTML = h + '<div class="row"><button class="primary" id="btnRevApply">Terapkan</button><button id="btnRevCancel">Batal</button></div>';
 }
-function pickScene(i) { stop(); revSel = i; revWhat = ''; revPick = null; renderRev(); const sc = S.plan.scenes[i]; setT(sc.s + Math.min(.6, sc.d / 2)); still(curT); }
+function pickScene(i) { if (revOrig) restoreAll(revOrig); revOrig = null; stop(); revSel = i; revWhat = ''; revPick = null; renderRev(); const sc = S.plan.scenes[i]; setT(sc.s + Math.min(.6, sc.d / 2)); still(curT); }
 $('revStrip').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pickScene(+b.dataset.i); });
-$('revWhat').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { revWhat = b.dataset.w; revPick = null; renderRev(); } });
+$('revWhat').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (revOrig) restoreAll(revOrig); revWhat = b.dataset.w; revPick = null; revOrig = snapAll(); renderRev(); const sc = S.plan.scenes[revSel]; if (revWhat === 'tr' || revWhat === 'sfx') { setT(sc.s); still(sc.s); } });
+const peekScene = (sc, pre = .1) => peekVisual(Math.max(0, sc.s - pre), Math.min(sc.e, sc.s + 1.6));
+$('revPanel').addEventListener('input', e => {
+  const id = e.target.id, v = +e.target.value, sc = S.plan.scenes[revSel]; if (!sc) return;
+  if (id === 'rvOff') { sc.off = v; $('rvOffV').textContent = fmtD(v); setT(sc.s + Math.min(.4, sc.d / 2)); still(curT); }
+  if (id === 'rvS') { setBound(revSel, v); $('rvSV').textContent = fmtD(v); setT(sc.s + .05); still(curT); }
+  if (id === 'rvE') { setBound(revSel + 1, v); $('rvEV').textContent = fmtD(v); setT(Math.max(sc.s, sc.e - .1)); still(curT); }
+  if (id === 'rvVol') { S.music.vol = v; $('mVol').value = v; }
+});
+$('revPanel').addEventListener('change', e => { if (/^rv(Off|S|E)$/.test(e.target.id)) { renderRev(); renderBoard(); } });
 $('revPanel').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return; const sc = S.plan.scenes[revSel];
-  if (b.dataset.m || b.dataset.k) { revPick = b.dataset.m || b.dataset.k; renderRev(); return; }
-  if (b.id === 'btnRevCancel') { revSel = -1; revWhat = ''; revPick = null; renderRev(); return; }
+  const b = e.target.closest('button'); if (!b) return; const i = revSel, sc = S.plan.scenes[i]; const ds = b.dataset;
+  if (ds.m || ds.k) { revPick = ds.m || ds.k; renderRev(); return; }
+  if (ds.t) { sc.tr = ds.t; renderRev(); peekVisual(Math.max(0, sc.s - .7), Math.min(S.plan.dur, sc.s + .9)); return; }
+  if (ds.d) { sc.deco = ds.d; renderRev(); peekScene(sc); return; }
+  if (ds.c) { sc.cam = ds.c; renderRev(); peekScene(sc); return; }
+  if (ds.l) { sc.lay = ds.l; renderRev(); peekScene(sc); return; }
+  if (ds.p) { sc.pair = +ds.p; renderRev(); peekScene(sc); return; }
+  if (ds.x) { if (ds.x === 'none') sc.sfx = null; else { const o = S.plan.scenes.find(o => o !== sc && o.sfx === ds.x); if (o) o.sfx = sc.sfx; sc.sfx = ds.x; hearFx(ds.x); } renderRev(); return; }
+  if (ds.sh) { const d = +ds.sh; const caps = revOrig ? S.plan.caps.filter((c, k) => c.text && revOrig.caps[k][1] > sc.s + .05 && revOrig.caps[k][0] < sc.e - .05) : capsOf(sc); caps.forEach(c => { c.s = Math.max(0, c.s + d); c.e = Math.max(c.s + .3, c.e + d); }); prepCaps(S.plan); const tot = caps.length && revOrig ? caps[0].s - revOrig.caps[S.plan.caps.indexOf(caps[0])][0] : 0; $('shInfo').textContent = `Digeser ${tot > 0 ? '+' : ''}${tot.toFixed(1).replace('.', ',')} detik. Cek di preview.`; peekVisual(Math.max(0, sc.s - .2), Math.min(sc.e + .3, S.plan.dur)); return; }
+  if (ds.act) { if (ds.act === 'newsong') { S.music.seed++; if (S.music.mode === 'none') S.music.mode = 'auto'; } else S.music.mode = ds.act; musicUI(); renderRev(); if (S.music.mode !== 'none') hear(); else stopHear(); return; }
+  if (b.id === 'btnRevCancel') { if (revOrig) restoreAll(revOrig); revOrig = null; revSel = -1; revWhat = ''; revPick = null; renderRev(); renderBoard(); still(curT); return; }
   if (b.id !== 'btnRevApply') return; let note = '';
   if (revWhat === 'media' && revPick) { if (revPick[0] === 'c') { const c = S.clips.find(c => 'c' + c.id === revPick); sc.clip = c; sc.photo = null; sc.off = freeOff(c, sc.d, S.plan.scenes, sc); if (!['footage', 'kata', 'cta', 'potret'].includes(sc.kind)) sc.kind = 'footage'; } else { const p = [...S.photos, ...S.people].find(p => 'p' + p.id === revPick); sc.photo = p; if (sc.kind === 'footage' || sc.kind === 'kata') { sc.kind = 'foto'; sc.clip = null; } } note = 'ganti gambar'; }
   if (revWhat === 'kind' && revPick && revPick !== sc.kind) { const old = sc.kind; sc.kind = revPick; if ((sc.kind === 'footage') && !sc.clip && S.clips.length) { const c = S.clips[0]; sc.clip = c; sc.off = freeOff(c, sc.d, S.plan.scenes, sc); } if (['arsip', 'foto', 'angka', 'potret'].includes(sc.kind) && !sc.photo) sc.photo = (sc.kind === 'potret' ? S.people[0] : null) || S.photos[0] || null; note = `gaya ${KINDS[old]} → ${KINDS[sc.kind]}`; }
   if (revWhat === 'kw') { const v = $('revKw').value.trim(); if (v !== (sc.kw || '')) { sc.kw = v; note = 'tulisan besar'; } }
-  if (revWhat === 'text') { const caps = capsOf(sc); const lines = $('revText').value.split('\n').map(x => x.trim()); if (caps.map(c => c.text).join('\n') !== lines.join('\n')) { caps.forEach((c, i) => { c.text = i < lines.length ? (i === caps.length - 1 ? lines.slice(i).join(' ') : lines[i]) : ''; }); note = 'tulisan di layar'; } }
+  if (revWhat === 'text') { const caps = capsOf(sc); const lines = $('revText').value.split('\n').map(x => x.trim()); if (caps.map(c => c.text).join('\n') !== lines.join('\n')) { caps.forEach((c, k) => { c.text = k < lines.length ? (k === caps.length - 1 ? lines.slice(k).join(' ') : lines[k]) : ''; }); prepCaps(S.plan); note = 'tulisan di layar'; } }
+  if (revWhat === 'merge' && i > 0) { const pv = S.plan.scenes[i - 1]; pv.e = sc.e; pv.d = pv.e - pv.s; if (pv.clip) pv.off = clamp(pv.off, 0, Math.max(0, pv.clip.dur - pv.d - .05)); S.plan.scenes.splice(i, 1); note = 'digabung ke bagian sebelumnya'; revSel = i - 1; }
+  const live = { time: 'waktu & potongan klip', sync: 'subtitle digeser', tr: `transisi "${(TRN[sc.tr] || {}).n || ''}"`, deco: `hiasan "${DECO[sc.deco || 'none']}"`, sfx: 'efek suara', cam: `kamera "${CAMS[sc.cam || 'auto']}"`, lay: 'tata letak tulisan', music: 'musik' };
+  if (live[revWhat] && revOrig && JSON.stringify(snapAll()) !== JSON.stringify(revOrig)) note = live[revWhat];
   if (!note) { status('Belum ada yang diubah. Pilih dulu gantinya, ya.'); return; }
-  revLog.push(`${fmt(sc.s)}: ${note}`); $('revList').innerHTML = revLog.map(x => `<li>Revisi ${esc(x)}</li>`).join(''); S.mix = null;
-  const i = revSel; revWhat = ''; revPick = null; renderBoard(); renderRev(); pickScene(i);
-  $('revRedo').hidden = !S.blob; status(`Revisi bagian ${fmt(sc.s)} sudah dipasang. Cek di preview, ya.`);
+  revOrig = null; revLog.push(`${fmt(sc.s)}: ${note}`); $('revList').innerHTML = revLog.map(x => `<li>Revisi ${esc(x)}</li>`).join(''); S.mix = null;
+  const keep = revSel; revWhat = ''; revPick = null; renderBoard(); renderRev(); pickScene(keep);
+  $('revRedo').hidden = !S.blob; status(`Revisi bagian ${fmt(sc.s)} sudah dipasang. Cek di preview, ya.`); ensureMix().catch(() => {});
 });
 $('btnRevAt').onclick = () => { if (!S.plan) return; $('outVid').pause(); pickScene(sceneIdx(Math.min($('outVid').currentTime || 0, S.plan.dur - .01))); $('revCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 $('btnRevRedo').onclick = () => { $('revRedo').hidden = true; $('btnRender').click(); };
+/* ---------- musik ---------- */
+function musicUI() {
+  document.querySelectorAll('#mMode button').forEach(b => b.classList.toggle('on', b.dataset.m === S.music.mode));
+  $('mOwn').hidden = S.music.mode !== 'own'; $('btnMusicNew').hidden = S.music.mode !== 'auto'; $('mCtl').hidden = S.music.mode === 'none';
+  $('dBgm').hidden = !!S.bgmBuf; $('bgmRow').hidden = !S.bgmBuf; $('mVol').value = S.music.vol;
+  if (S.bgmBuf) { $('bgmOff').max = Math.max(0, S.bgmBuf.duration - 5).toFixed(1); $('bgmOff').value = S.music.off; $('bgmOffV').textContent = fmt(S.music.off); }
+}
+let hearSrc = null;
+function stopHear() { if (hearSrc) { const s = hearSrc; hearSrc = null; try { s.stop(); } catch (e) {} } $('btnMusicHear').textContent = '▶ Dengar'; }
+async function hear() {
+  stopHear(); stop(); if (S.music.mode === 'none') return; const ac = AC(); if (ac.state === 'suspended') await ac.resume(); let buf, off = 0;
+  if (S.music.mode === 'own' && S.bgmBuf) { buf = S.bgmBuf; off = S.music.off; } else { $('btnMusicHear').textContent = 'Sebentar...'; buf = await bgmBuffer(S.plan ? S.plan.dur : S.voBuf ? S.voBuf.duration + 3 : 30); }
+  const s = ac.createBufferSource(); s.buffer = buf; const g = ac.createGain(); g.gain.value = .8 * S.music.vol; s.connect(g).connect(ac.destination); s.start(0, off, 15); hearSrc = s; s.onended = () => { if (hearSrc === s) stopHear(); }; $('btnMusicHear').textContent = '■ Berhenti';
+}
+$('mMode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.music.mode = b.dataset.m; stopHear(); musicUI(); });
+$('btnMusicNew').onclick = () => { S.music.seed++; status('Lagunya sudah diganti. Ini cuplikannya.'); hear(); };
+$('btnMusicHear').onclick = () => hearSrc ? stopHear() : hear();
+$('mVol').addEventListener('input', e => { S.music.vol = +e.target.value; });
+$('bgmOff').addEventListener('input', e => { S.music.off = +e.target.value; $('bgmOffV').textContent = fmt(S.music.off); });
+$('bgmOff').addEventListener('change', () => { if (S.music.mode === 'own') hear(); });
+$('btnBgmDel').onclick = () => { S.bgmBuf = null; S.music.off = 0; if (S.music.mode === 'own') S.music.mode = 'auto'; stopHear(); musicUI(); };
+setupDrop('dBgm', 'fBgm', async files => {
+  status('Musiknya lagi dibuka...');
+  try { S.bgmBuf = await decode(files[0]); S.music.mode = 'own'; S.music.off = 0; $('bgmInfo').textContent = `${files[0].name} · ${fmt(S.bgmBuf.duration)}`; musicUI(); status('Musiknya sudah masuk! Klik "Dengar" untuk cek.'); }
+  catch (e) { status('Musiknya belum bisa dibuka. Coba file mp3, m4a, atau video yang ada lagunya, ya.', true); }
+});
 
-window.__bgg = { S, replan, drawFrame, makePlan, pool, still };
+/* ---------- Gemini ---------- */
+const gKey = () => ($('gkey').value.trim() || store.get('bgg_gkey'));
+function keyUI() { const k = store.get('bgg_gkey'); $('keyRow').hidden = !!k && !S.keyEdit; $('keyOk').hidden = !k || S.keyEdit; }
+$('btnKeyEdit').onclick = () => { S.keyEdit = true; $('gkey').value = store.get('bgg_gkey'); keyUI(); $('gkey').focus(); };
+$('gkey').addEventListener('change', () => { const v = $('gkey').value.trim(); if (v) { store.set('bgg_gkey', v); S.keyEdit = false; keyUI(); if (S.vo && !S.timed) transcribe(); } });
+async function transcribe() {
+  if (!S.vo || !S.an) return status('Masukkan rekaman suaramu dulu, ya.', true);
+  const key = gKey(); if (!key) { $('keyRow').hidden = false; $('gkey').focus(); return status('Tempel kode Gemini dulu, ya. Minta ke admin BGG kalau belum punya.', true); }
+  store.set('bgg_gkey', key); keyUI();
+  if (S.vo.size > 18e6) return status('Rekamannya kebesaran untuk ditulis otomatis. Ketik manual dulu, ya.', true);
+  $('btnTr').disabled = true; $('trInfo').textContent = 'Gemini lagi mendengarkan rekamanmu...';
+  try {
+    const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(S.vo); });
+    const prompt = `Ini rekaman voice over berbahasa Indonesia (boleh campur Sunda/Inggris), panjangnya ${S.voBuf.duration.toFixed(1)} detik. Tulis transkrip PERSIS kata per kata seperti diucapkan, ejaan baku untuk nama tempat (contoh: Braga, Gedung Sate, Asia Afrika). Pecah menjadi frasa pendek 2-7 kata yang mengikuti jeda napas pembicara. Untuk setiap frasa beri waktu mulai dan selesai dalam detik (dua angka desimal) tepat saat kata pertama mulai diucapkan dan kata terakhir selesai. Balas HANYA JSON array: [{"start":0.00,"end":0.00,"text":"..."}].`;
+    const body = JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: S.vo.type || 'audio/mpeg', data: b64 } }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0 } });
+    let data = null, lastErr = '';
+    for (const m of ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash']) {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+      if (r.ok) { data = await r.json(); break; } lastErr = r.status; if (r.status === 400 || r.status === 403) break;
+    }
+    if (!data) throw new Error(String(lastErr));
+    let txt = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '[]'; txt = txt.replace(/^```(json)?|```$/g, '').trim();
+    const segs = JSON.parse(txt).map(x => ({ s: +x.start, e: +x.end, text: String(x.text || '').trim() })).filter(x => x.text && isFinite(x.s) && isFinite(x.e)).sort((a, b) => a.s - b.s);
+    if (!segs.length) throw new Error('kosong');
+    S.timed = snapSegs(segs, S.an); $('script').value = S.timed.map(x => x.text).join('\n');
+    $('trInfo').textContent = '✓ Ditulis Gemini. Cek lagi ejaannya, ya.'; status('Teksnya sudah ditulis Gemini.'); changed();
+  } catch (e) {
+    const bad = /^(400|403)$/.test(e.message); $('trInfo').textContent = bad ? 'Kode Gemini-nya belum cocok.' : '';
+    if (bad) { S.keyEdit = true; keyUI(); }
+    status(bad ? 'Kode Gemini-nya belum bisa dipakai. Cek lagi kodenya, ya.' : 'Teksnya belum berhasil ditulis otomatis. Coba klik "Tulis pakai Gemini" lagi, ya.', true);
+  }
+  $('btnTr').disabled = false;
+}
+$('btnTr').onclick = () => transcribe();
+
+window.__bgg = { S, replan, drawFrame, makePlan, pool, still, SFX, TRN, DECO, buildMix, transcribe, snapSegs };
+keyUI(); musicUI();
 setCanvas(); fontsReady().then(idle);
 }
 </script>
