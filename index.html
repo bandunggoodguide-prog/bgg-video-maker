@@ -12,6 +12,7 @@
 :root{color-scheme:light dark;--or:#F26B21;--burnt:#C44A14;--bg:light-dark(#FFF8F1,#17120E);--card:light-dark(#FFFFFF,#231B15);--ink:light-dark(#1C1A18,#F6EEE6);--mut:light-dark(#6B6058,#B9AA9C);--line:light-dark(#EADCCD,#3A2E25)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto;padding:0 18px}
 header{background:var(--or);color:#fff;padding:22px 0 26px}
@@ -21,6 +22,25 @@ header{background:var(--or);color:#fff;padding:22px 0 26px}
 .rev h3{margin:0 0 4px;font-size:18px}
 .rev .scene{border-top:0;padding-top:4px}
 .rev textarea{font-size:15px;margin-top:6px}
+.player{display:flex;align-items:center;gap:10px;margin-top:10px}
+.player button{width:52px;flex:none;font-size:18px;padding:0}
+.player input{flex:1;accent-color:var(--or);height:44px}
+.player span{font-size:14px;font-weight:700;white-space:nowrap;color:var(--mut)}
+.stage{cursor:pointer}
+.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 8px}
+.strip button{flex:none;width:78px;min-height:0;padding:0;border-radius:10px;overflow:hidden;scroll-snap-align:start;border:3px solid transparent;background:var(--bg);font-size:12px;font-weight:700}
+.strip button img,.strip button .sw{width:72px;height:72px;object-fit:cover;display:grid;place-items:center;background:var(--or);color:#fff}
+.strip button.on{border-color:var(--or)}
+.strip button.now:not(.on){border-color:light-dark(#F5B48C,#7a3d1a)}
+.what{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.what button{min-height:40px;padding:6px 12px;border-radius:999px;font-size:14px}
+.what button.on{background:var(--or);border-color:var(--or);color:#fff}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;max-height:260px;overflow:auto}
+.pick button{min-height:0;padding:0;border-radius:10px;overflow:hidden;border:3px solid transparent;position:relative;background:var(--bg)}
+.pick button img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.pick button small{position:absolute;left:0;right:0;bottom:0;background:#000b;color:#fff;font-size:11px;padding:2px}
+.pick button.on{border-color:var(--or)}
+.tip{background:light-dark(#FFF0E5,#3A2214);border-left:4px solid var(--or);border-radius:8px;padding:8px 12px;font-size:14px;margin:8px 0 0}
 .revlist{font-size:14px;color:var(--mut);margin:6px 0 0;padding-left:18px}
 .done{display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px;align-items:center;margin-top:12px}
 .done img{width:90px;height:90px;border-radius:50%;object-fit:cover;border:4px solid var(--or)}
@@ -120,6 +140,7 @@ summary{cursor:pointer;font-weight:700}
 
       <label class="drop" id="dClip"><span class="ic">▶</span><span>Video dokumentasi</span><input type="file" id="fClip" accept="video/*" multiple></label>
       <div class="thumbs" id="tClip"></div>
+      <p class="tip" id="clipTip" hidden></p>
 
       <label class="drop" id="dPhoto"><span class="ic">▣</span><span>Foto zaman dulu</span><input type="file" id="fPhoto" accept="image/*" multiple></label>
       <div class="thumbs" id="tPhoto"></div>
@@ -145,17 +166,17 @@ summary{cursor:pointer;font-weight:700}
 
     <div class="card" id="boardCard" hidden>
       <h2><b>4</b> Susunan adegan</h2>
+      <details><summary>Lihat semua adegan</summary>
             <div class="row"><button id="btnShuffle">Coba susunan lain</button></div>
       <div id="board"></div>
+      </details>
     </div>
   </section>
 
   <aside class="side">
     <div class="stage" id="stage"><canvas id="cv" width="1080" height="1920"></canvas></div>
-    <div class="row">
-      <button id="btnPlay" disabled>▶ Lihat dulu</button>
-      <button class="primary" id="btnRender" disabled>Jadikan video</button>
-    </div>
+    <div class="player"><button id="btnPlay" disabled aria-label="Putar">▶</button><input type="range" id="seek" min="0" max="1" step="0.05" value="0" disabled aria-label="Posisi video"><span id="tm">0:00 / 0:00</span></div>
+    <div class="row"><button class="primary big" id="btnRender" disabled>Jadikan video</button></div>
     <div class="prog"><i id="bar"></i></div>
     <div id="status"></div>
     <div id="out" hidden>
@@ -163,18 +184,19 @@ summary{cursor:pointer;font-weight:700}
       <video id="outVid" controls playsinline></video>
       <div class="row"><button class="primary" id="btnDl">Simpan video</button></div>
       <p class="muted" id="dlInfo"></p>
-      <div class="rev">
-        <h3>Mau ada yang direvisi?</h3>
-        <p class="muted" style="margin:0">Putar videonya, berhenti di bagian yang mau diubah, lalu klik tombol di bawah.</p>
-        <div class="row"><button id="btnRevAt">Revisi di detik ini</button><span class="muted" id="revAt"></span></div>
-        <div id="revBox" hidden>
-          <div id="revScene"></div>
-          <label for="revText">Tulisan di layar bagian ini</label>
-          <textarea id="revText" rows="2"></textarea>
-          <div class="row"><button class="primary" id="btnRevGo">Buat ulang dengan revisi</button><button id="btnRevCancel">Batal</button></div>
-        </div>
-        <ul class="revlist" id="revList"></ul>
+      <div class="row"><button id="btnRevAt">Revisi bagian di detik ini</button></div>
+    </div>
+    <div class="card rev" id="revCard" hidden>
+      <h3>Mau revisi?</h3>
+      <p class="muted" style="margin:0 0 6px">1. Pilih bagian yang mau diubah</p>
+      <div class="strip" id="revStrip"></div>
+      <div id="revBox" hidden>
+        <p class="muted" style="margin:6px 0 0">2. Mau diubah seperti apa? <b id="revAt"></b></p>
+        <div class="what" id="revWhat"></div>
+        <div id="revPanel"></div>
       </div>
+      <ul class="revlist" id="revList"></ul>
+      <div class="row" id="revRedo" hidden><button class="primary" id="btnRevRedo">Jadikan video lagi dengan revisi</button></div>
     </div>
   </aside>
 </main>
@@ -223,7 +245,7 @@ function opts(el, obj, name, cur, onPick) {
   el.innerHTML = Object.entries(obj).map(([k, o]) => `<label class="opt"><input type="radio" name="${name}" value="${k}" ${k === cur ? 'checked' : ''}><strong>${o.W ? `<i style="width:${o.W > o.H ? 30 : 17}px;height:${o.W > o.H ? 17 : 30}px"></i>` : ''}${esc(o.name)}</strong></label>`).join('');
   el.addEventListener('change', e => onPick(e.target.value));
 }
-opts($('styles'), STYLES, 'style', S.style, v => { S.style = v; if (S.plan) replan(); });
+opts($('styles'), STYLES, 'style', S.style, v => { S.style = v; footTip(); if (S.plan) replan(); });
 opts($('plats'), PLATFORMS, 'plat', S.plat, v => { S.plat = v; setCanvas(); if (S.plan) replan(); });
 
 /* ---------- canvas ---------- */
@@ -326,7 +348,7 @@ async function decode(file) { return await AC().decodeAudioData(await file.array
 
 async function loadVo(files) {
   const f = files[0]; status('Sebentar, rekaman suaramu lagi kami dengarkan...');
-  try { S.voBuf = await decode(f); S.vo = f; S.an = analyze(S.voBuf); S.timed = null; $('voInfo').textContent = `${f.name} · ${fmt(S.voBuf.duration)}`; $('btnPlan').disabled = false; $('planInfo').textContent = ''; status(`Suaranya sudah masuk, ${panggil()}. Makasih!`); }
+  try { S.voBuf = await decode(f); S.vo = f; S.an = analyze(S.voBuf); S.timed = null; $('voInfo').textContent = `${f.name} · ${fmt(S.voBuf.duration)}`; $('btnPlan').disabled = false; $('planInfo').textContent = ''; footTip(); status(`Suaranya sudah masuk, ${panggil()}. Makasih!`); }
   catch (e) { status('Rekaman suaranya belum bisa dibuka. Coba kirim file rekaman yang lain, ya.', true); }
 }
 function loadVideo(file) {
@@ -351,7 +373,16 @@ function thumbs(el, list, onRemove) {
   el.innerHTML = list.map((m, i) => `<figure><img src="${m.thumbUrl}" alt=""><figcaption>${esc(m.name)}</figcaption><button aria-label="Hapus ${esc(m.name)}" data-i="${i}">×</button></figure>`).join('');
   el.onclick = e => { const b = e.target.closest('button'); if (b) { list.splice(+b.dataset.i, 1); thumbs(el, list, onRemove); onRemove(); } };
 }
-const changed = () => { if (S.plan) replan(); };
+const SHARE = { zine: .75, arsip: .5, fakta: .45, satu: .35 };
+function footTip() {
+  const el = $('clipTip'); if (!S.an) { el.hidden = true; return; }
+  const dur = S.an.s1 + 3; const need = Math.ceil(dur * SHARE[S.style] + 4); const have = S.clips.reduce((a, c) => a + Math.max(0, c.dur - .6), 0); const nClip = Math.ceil(need / 5);
+  el.hidden = false;
+  if (!S.clips.length) el.textContent = `Suaramu ${fmt(S.an.s1)}. Siapkan sekitar ${need} detik video, misalnya ${nClip} klip pendek masing-masing 5 detik, biar tidak ada gambar yang diulang.`;
+  else if (have < need) { const more = Math.ceil((need - have) / 5); el.textContent = `Videomu baru ${Math.round(have)} dari sekitar ${need} detik yang dibutuhkan. Tambah kira-kira ${more} klip lagi (masing-masing 5 detik) biar tidak ada gambar yang diulang.`; }
+  else el.textContent = `Videomu ${Math.round(have)} detik, sudah cukup untuk suara ${fmt(S.an.s1)}.`;
+}
+const changed = () => { footTip(); if (S.plan) replan(); };
 setupDrop('dVo', 'fVo', loadVo);
 setupDrop('dClip', 'fClip', async files => { status('Video dokumentasimu lagi dibuka...'); let bad = 0; for (const f of files) { const c = await loadVideo(f); if (c) S.clips.push(c); else bad++; } thumbs($('tClip'), S.clips, changed); status(bad ? `${bad} video belum bisa dibuka di browser ini. Yang lain sudah masuk.` : `${S.clips.length} video sudah masuk. Keren!`, bad > 0); changed(); });
 setupDrop('dPhoto', 'fPhoto', async files => { for (const f of files) { const p = await loadImage(f); if (p) S.photos.push(p); } thumbs($('tPhoto'), S.photos, changed); changed(); });
@@ -480,19 +511,31 @@ function makePlan() {
   assignMedia(plan);
   return plan;
 }
+function freeOff(clip, d, scenes, self) {
+  const occ = scenes.filter(o => o !== self && o.clip === clip).map(o => [o.off - .2, o.off + o.d + .2]).sort((a, b) => a[0] - b[0]);
+  let t = Math.min(.5, clip.dur * .1); for (const [a, b] of occ) { if (a - t >= d) return t; t = Math.max(t, b); }
+  return clip.dur - t - .05 >= d ? t : Math.max(0, Math.min(t, clip.dur - d - .05));
+}
 function assignMedia(plan) {
-  const cur = new Map(S.clips.map(c => [c.id, Math.min(.5, c.dur * .1)])); let ci = 0, pi = 0;
-  const firstClip = plan.scenes.find(s => s.kind === 'footage');
+  const cur = new Map(S.clips.map(c => [c.id, Math.min(.5, c.dur * .1)])); const usedP = new Set(); let last = null;
+  const takeClip = d => {
+    let best = null, rem = -1; for (const c of S.clips) { const r = c.dur - cur.get(c.id) - .05; if (r >= d && c !== last && r > rem) { best = c; rem = r; } }
+    if (!best && last && last.dur - cur.get(last.id) - .05 >= d) best = last; if (!best) return null;
+    const off = cur.get(best.id); cur.set(best.id, off + d + .3); last = best; return { clip: best, off };
+  };
+  const takePhoto = () => { const p = S.photos.find(p => !usedP.has(p.id)); if (p) usedP.add(p.id); return p || null; };
   for (const sc of plan.scenes) {
     sc.clip = null; sc.photo = null; sc.photo2 = null; sc.off = 0;
-    const needClip = sc.kind === 'footage' || (sc.kind === 'kata' && S.style !== 'fakta') || (sc.kind === 'potret' && sc.v === 1);
-    if (sc.kind === 'cta') { if (firstClip && firstClip.clip) { sc.clip = firstClip.clip; sc.off = firstClip.off; } }
-    else if (needClip && S.clips.length) {
-      let best = null; for (let k = 0; k < S.clips.length; k++) { const c = S.clips[(ci + k) % S.clips.length]; if (c.dur - cur.get(c.id) >= sc.d) { best = c; ci = (ci + k + 1) % S.clips.length; break; } }
-      if (!best) { best = S.clips[ci % S.clips.length]; ci++; cur.set(best.id, Math.min(.5, best.dur * .1)); }
-      sc.clip = best; sc.off = Math.max(0, Math.min(cur.get(best.id), best.dur - sc.d - .05)); cur.set(best.id, cur.get(best.id) + sc.d + .3);
+    if (sc.kind === 'cta') { const t = takeClip(sc.d); if (t) { sc.clip = t.clip; sc.off = t.off; } continue; }
+    if (sc.kind === 'footage' || (sc.kind === 'potret' && sc.v === 1)) {
+      const t = takeClip(sc.d); if (t) { sc.clip = t.clip; sc.off = t.off; }
+      else if (sc.kind === 'footage') { plan.short = (plan.short || 0) + 1; const p = takePhoto(); if (p) { sc.kind = 'foto'; sc.photo = p; } else sc.kind = 'kata'; }
     }
-    if (['arsip', 'foto', 'angka'].includes(sc.kind) && S.photos.length) { sc.photo = S.photos[pi % S.photos.length]; pi++; if (sc.kind === 'arsip' && S.photos.length > 2 && sc.d > 2.4) { sc.photo2 = S.photos[pi % S.photos.length]; pi++; } }
+    if (['arsip', 'foto', 'angka'].includes(sc.kind) && !sc.photo) {
+      const p = takePhoto(); if (p) sc.photo = p;
+      else if (sc.kind !== 'angka') { const t = takeClip(sc.d); if (t) { sc.kind = 'footage'; sc.clip = t.clip; sc.off = t.off; } else sc.kind = 'kata'; }
+    }
+    if (sc.kind === 'arsip' && sc.d > 2.4) { const p2 = S.photos.find(p => !usedP.has(p.id)); if (p2 && S.photos.length - usedP.size > 1) { usedP.add(p2.id); sc.photo2 = p2; } }
     if (sc.kind === 'potret') sc.photo = S.people[0] || S.photos[0] || null;
   }
 }
@@ -699,13 +742,19 @@ function synthBGM(oc, out, dur, bpm, seed) {
 function whoosh(oc, out, t, v) { const s = oc.createBufferSource(); s.buffer = noise(oc); const f = oc.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.2; const up = v % 2 === 0; f.frequency.setValueAtTime(up ? 300 : 4000, t - .2); f.frequency.exponentialRampToValueAtTime(up ? 4500 : 350, t + .15); const g = oc.createGain(); g.gain.setValueAtTime(0, t - .2); g.gain.linearRampToValueAtTime(.55, t); g.gain.linearRampToValueAtTime(0, t + .2); const p = oc.createStereoPanner(); p.pan.setValueAtTime(v % 3 === 0 ? -.7 : .7, t - .2); p.pan.linearRampToValueAtTime(v % 3 === 0 ? .7 : -.7, t + .2); s.connect(f).connect(g).connect(p).connect(out); s.start(t - .2); s.stop(t + .25); }
 function pop(oc, out, t, hi = 1) { const o = oc.createOscillator(); o.frequency.setValueAtTime(700 * hi, t); o.frequency.exponentialRampToValueAtTime(240 * hi, t + .08); const g = oc.createGain(); env(oc, g, t, .45, .003, .12); o.connect(g).connect(out); o.start(t); o.stop(t + .16); }
 function click(oc, out, t) { nz(oc, out, t, .35, .025, 'highpass', 2500); osc(oc, out, 'square', 160, t, .08, .001, .02); }
+const bgmCache = new Map();
+async function bgmBuffer(dur) {
+  const key = [S.style, S.seed, dur.toFixed(1)].join('|'); if (bgmCache.has(key)) return bgmCache.get(key);
+  const sr = 22050, oc = new OfflineAudioContext(2, Math.ceil(dur * sr), sr); synthBGM(oc, oc.destination, dur, STYLES[S.style].bpm, S.seed * 101 + 7);
+  const b = await oc.startRendering(); bgmCache.clear(); bgmCache.set(key, b); return b;
+}
 async function buildMix(plan) {
   const sr = 44100, oc = new OfflineAudioContext(2, Math.ceil(plan.dur * sr), sr); const comp = oc.createDynamicsCompressor(); comp.threshold.value = -12; comp.ratio.value = 3; comp.connect(oc.destination);
   const vo = oc.createBufferSource(); vo.buffer = S.voBuf; const vg = oc.createGain(); vg.gain.value = Math.min(4, .92 / S.an.peak); vo.connect(vg).connect(comp); vo.start(0); vo.stop(plan.dur);
   const bus = oc.createGain(); bus.connect(comp); const base = S.bgmBuf ? .5 : .55; const A = S.an;
   bus.gain.setValueAtTime(base, 0); for (let f = 0; f < A.F; f += 5) { let on = 0; for (let k = f; k < f + 5 && k < A.F; k++) on += A.v[k] ? 1 : 0; bus.gain.setTargetAtTime(base * (on >= 2 ? .38 : 1), f / A.fps, .09); }
   bus.gain.setTargetAtTime(base * 1.1, plan.voEnd, .2); bus.gain.setTargetAtTime(0, plan.dur - .6, .2);
-  if (S.bgmBuf) { const s = oc.createBufferSource(); s.buffer = S.bgmBuf; s.connect(bus); s.start(0); } else synthBGM(oc, bus, plan.dur, STYLES[S.style].bpm, S.seed * 101 + 7);
+  { const s = oc.createBufferSource(); s.buffer = S.bgmBuf || await bgmBuffer(plan.dur); s.connect(bus); s.start(0); }
   const fx = oc.createGain(); fx.gain.value = .5; fx.connect(comp);
   plan.scenes.forEach((sc, i) => { if (i > 0 && sc.tr !== 'cut') whoosh(oc, fx, sc.s, i); if (['arsip', 'kata', 'angka', 'potret'].includes(sc.kind)) pop(oc, fx, sc.s + .3, 1 + (i % 3) * .15); if (sc.kind === 'cta') { pop(oc, fx, sc.s + .25, 1.3); osc(oc, fx, 'sine', 1320, sc.s + .55, .25, .005, .8); osc(oc, fx, 'sine', 1980, sc.s + .55, .12, .005, .6); } });
   const title = $('title').value.trim(); if (title) for (let k = 0; k < Math.min(title.length, 30); k++) click(oc, fx, (S.style === 'arsip' ? 0 : .2) + k * (S.style === 'arsip' ? 1.1 : 1.0) / title.length);
@@ -725,7 +774,7 @@ function renderBoard() {
 $('board').addEventListener('change', e => {
   const row = e.target.closest('.scene'); if (!row) return; const sc = S.plan.scenes[+row.dataset.i]; const f = e.target.dataset.f;
   if (f === 'kind') { sc.kind = e.target.value; const keepC = sc.clip, keepP = sc.photo; assignMedia(S.plan); if (keepC && (sc.kind === 'footage' || sc.kind === 'kata')) sc.clip = keepC; if (keepP && sc.kind !== 'footage') sc.photo = keepP; renderBoard(); }
-  if (f === 'media') { const v = e.target.value; if (v[0] === 'c') { sc.clip = S.clips.find(c => 'c' + c.id === v); sc.off = Math.min(.5, sc.clip.dur * .1); if (!['footage', 'kata', 'cta', 'potret'].includes(sc.kind)) sc.kind = 'footage'; } else if (v[0] === 'p') { sc.photo = [...S.photos, ...S.people].find(p => 'p' + p.id === v); if (sc.kind === 'footage') sc.kind = 'foto'; } renderBoard(); }
+  if (f === 'media') { const v = e.target.value; if (v[0] === 'c') { sc.clip = S.clips.find(c => 'c' + c.id === v); sc.off = freeOff(sc.clip, sc.d, S.plan.scenes, sc); if (!['footage', 'kata', 'cta', 'potret'].includes(sc.kind)) sc.kind = 'footage'; } else if (v[0] === 'p') { sc.photo = [...S.photos, ...S.people].find(p => 'p' + p.id === v); if (sc.kind === 'footage') sc.kind = 'foto'; } renderBoard(); }
   if (f === 'kw') sc.kw = e.target.value.trim();
   pool.clear(); still(sc.s + Math.min(.8, sc.d / 2));
 });
@@ -733,22 +782,24 @@ $('board').addEventListener('click', e => { const b = e.target.closest('button[d
 
 /* ---------- plan / preview / render ---------- */
 let mixFor = '';
-async function ensureMix() { const key = JSON.stringify([S.style, S.seed, S.plan.dur, S.plan.scenes.map(s => [s.s, s.kind, s.tr]), $('title').value, !!S.bgmBuf]); if (S.mix && mixFor === key) return; status('Lagi meracik musiknya...'); S.mix = await buildMix(S.plan); mixFor = key; }
+let mixP = null, mixPKey = '';
+async function ensureMix() { const key = JSON.stringify([S.style, S.seed, S.plan.dur, S.plan.scenes.map(s => [s.s, s.kind, s.tr]), $('title').value, !!S.bgmBuf]); if (S.mix && mixFor === key) return; if (!(mixP && mixPKey === key)) { status('Lagi meracik musiknya...'); mixPKey = key; const t0 = performance.now(); mixP = buildMix(S.plan).then(m => { if (mixPKey === key) { S.mix = m; mixFor = key; } window.__mixMs = performance.now() - t0; if ($('status').textContent.startsWith('Lagi meracik')) status(''); return m; }); } await mixP; }
 async function fontsReady() { try { await Promise.all(['900 80px Figtree', '700 80px Figtree', '700 80px Caveat', '80px "Abril Fatface"', '80px "Special Elite"'].map(f => document.fonts.load(f))); } catch (e) {} }
 async function replan() {
-  if (!S.voBuf) return; stop(); await fontsReady(); S.plan = makePlan(); S.mix = null; renderBoard();
-  $('btnPlay').disabled = false; $('btnRender').disabled = false; $('planInfo').textContent = `${S.plan.scenes.length} adegan · ${fmt(S.plan.dur)}`;
-  await still(Math.min(1.2, S.plan.dur / 2));
+  if (!S.voBuf) return; stop(); await fontsReady(); S.plan = makePlan(); renderBoard();
+  $('btnPlay').disabled = false; $('seek').disabled = false; $('btnRender').disabled = false; $('planInfo').textContent = `${S.plan.scenes.length} adegan · ${fmt(S.plan.dur)}` + (S.plan.short ? ` · ${S.plan.short} bagian pakai foto/tulisan karena videonya kurang. Tambah video biar lebih hidup.` : '');
+  revSel = -1; revWhat = ''; renderRev(); setT(Math.min(1.2, S.plan.dur / 2)); await still(curT); ensureMix().then(() => { if (!playing && !S.busy) status(''); });
 }
 async function still(T) { if (!S.plan || playing) return; await pool.settle(T); drawFrame(T); }
 $('btnPlan').onclick = () => replan();
 $('btnShuffle').onclick = () => { S.seed++; replan(); };
 
-let playing = null;
-function stop() { if (playing) { playing.cancel(); playing = null; } $('btnPlay').textContent = '▶ Lihat dulu'; }
-async function run(fromT, onFrame, dest) {
-  await ensureMix(); await pool.settle(fromT);
-  const ac = AC(); if (ac.state === 'suspended') await ac.resume();
+let playing = null, curT = 0;
+function setT(T) { curT = T; if (!S.plan) return; const sk = $('seek'); sk.max = S.plan.dur.toFixed(2); sk.value = T; $('tm').textContent = `${fmt(T)} / ${fmt(S.plan.dur)}`; markStrip(); }
+function stop() { if (playing) { playing.cancel(); playing = null; } $('btnPlay').textContent = '▶'; $('btnPlay').setAttribute('aria-label', 'Putar'); }
+async function run(fromT, onFrame, dest, tok) {
+  await ensureMix(); if (tok && tok.c) return false; await pool.settle(fromT);
+  const ac = AC(); if (ac.state === 'suspended') await ac.resume(); if (tok && tok.c) return false;
   const src = ac.createBufferSource(); src.buffer = S.mix; src.connect(dest || ac.destination);
   const t0 = ac.currentTime + .12; src.start(t0, fromT); let live = true; let raf = 0;
   return new Promise(res => {
@@ -758,17 +809,25 @@ async function run(fromT, onFrame, dest) {
     playing = { cancel }; tick();
   });
 }
-async function play(from = 0) {
-  if (playing) { stop(); if (from === 0) return; }
-  $('btnPlay').textContent = '■ Berhenti'; const done = await run(from, T => { $('bar').style.width = (T / S.plan.dur * 100) + '%'; });
-  if (done) { playing = null; $('btnPlay').textContent = '▶ Lihat dulu'; }
+function pause() { stop(); still(curT); }
+async function play(from) {
+  if (!S.plan || S.busy) return; if (playing) { stop(); if (from == null) { still(curT); return; } }
+  if (from == null) from = curT >= S.plan.dur - .15 ? 0 : curT;
+  $('btnPlay').textContent = '❚❚'; $('btnPlay').setAttribute('aria-label', 'Jeda');
+  const tok = { c: false }; playing = { cancel() { tok.c = true; } };
+  const done = await run(from, T => { setT(T); $('bar').style.width = (T / S.plan.dur * 100) + '%'; }, null, tok);
+  if (done) { playing = null; stop(); setT(S.plan.dur); }
 }
-$('btnPlay').onclick = () => play(0);
+$('btnPlay').onclick = () => play();
+$('stage').onclick = () => { if (S.plan && !S.busy) play(); };
+let seekReq = 0;
+$('seek').addEventListener('input', async e => { const T = +e.target.value; setT(T); if (playing) { stop(); play(T); return; } const r = ++seekReq; await pool.settle(T); if (r === seekReq && !playing) drawFrame(T); });
+document.addEventListener('keydown', e => { if (e.code === 'Space' && S.plan && !S.busy && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); play(); } });
 
 function pickMime() { for (const m of ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.4d0028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']) if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m; return ''; }
 $('btnRender').onclick = async () => {
   if (S.busy) return; if (!window.MediaRecorder) return status('Browser ini belum bisa membuat video. Buka halaman ini di Chrome laptop, ya.', true);
-  stop(); S.busy = true; $('btnRender').disabled = true; $('btnPlay').disabled = true; $('out').hidden = true;
+  stop(); S.busy = true; $('btnRender').disabled = true; $('btnPlay').disabled = true; $('seek').disabled = true; $('out').hidden = true;
   try {
     const ac = AC(); if (ac.state === 'suspended') await ac.resume(); const dest = ac.createMediaStreamDestination(); const vs = cv.captureStream(30);
     const stream = new MediaStream([...vs.getVideoTracks(), ...dest.stream.getAudioTracks()]); const mime = pickMime();
@@ -789,7 +848,7 @@ $('btnRender').onclick = async () => {
     $('doneSub').textContent = 'Makasih udah menyumbang suara, video, dan kreativitasmu untuk BGG. Tinggal simpan, lalu upload.';
     $('bar').style.width = '100%'; status('Selesai! Tonton dulu, lalu simpan videonya.'); $('out').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   } catch (e) { status('Waduh, videonya gagal dibuat. Coba klik "Jadikan video" sekali lagi, ya.', true); }
-  finally { S.busy = false; $('btnRender').disabled = false; $('btnPlay').disabled = false; }
+  finally { S.busy = false; $('btnRender').disabled = false; $('btnPlay').disabled = false; $('seek').disabled = false; }
 };
 $('btnDl').onclick = async () => {
   if (!S.blob) return;
@@ -809,31 +868,50 @@ function applyName() { const n = callName(); $('hiName').textContent = n ? `Hi $
 })();
 
 /* ---------- revisi ---------- */
-let revIdx = -1; const revLog = [];
-function revRow(sc) {
-  const mopts = ['<option value="">Pilihkan otomatis</option>', ...S.clips.map(c => `<option value="c${c.id}" ${sc.clip === c ? 'selected' : ''}>Video: ${esc(c.name)}</option>`), ...S.photos.map(p => `<option value="p${p.id}" ${sc.photo === p ? 'selected' : ''}>Foto: ${esc(p.name)}</option>`), ...S.people.map(p => `<option value="p${p.id}" ${sc.photo === p ? 'selected' : ''}>Orang: ${esc(p.name)}</option>`)].join('');
-  return `<div class="scene"><div class="sw">${fmt(sc.s)}</div><div><div class="hd"><span class="tm">${fmt(sc.s)}–${fmt(sc.e)}</span></div><div class="ctl"><select id="revKind" aria-label="Jenis adegan">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}" ${k === sc.kind ? 'selected' : ''}>${v}</option>`).join('')}</select><select id="revMedia" aria-label="Gambar">${mopts}</select><input id="revKw" value="${esc(sc.kw || '')}" placeholder="Tulisan besar" aria-label="Tulisan besar"><button id="revPlay" aria-label="Lihat bagian ini">▶</button></div></div></div>`;
+let revSel = -1, revWhat = '', revPick = null; const revLog = [];
+const WHAT = [['media', 'Ganti video / foto'], ['text', 'Ubah tulisan di layar'], ['kw', 'Ubah tulisan besar'], ['kind', 'Ganti gaya adegan']];
+const scThumb = sc => sc.clip ? sc.clip.thumbUrl : sc.photo ? sc.photo.thumbUrl : '';
+function capsOf(sc) { return S.plan.caps.filter(c => c.text && c.e > sc.s + .05 && c.s < sc.e - .05); }
+function markStrip() { if (!S.plan) return; const i = sceneIdx(Math.min(curT, S.plan.dur - .01)); $('revStrip').querySelectorAll('button').forEach((b, k) => b.classList.toggle('now', k === i)); }
+function renderRev() {
+  if (!S.plan) return; $('revCard').hidden = false;
+  $('revStrip').innerHTML = S.plan.scenes.map((sc, i) => { const m = scThumb(sc); return `<button data-i="${i}" class="${i === revSel ? 'on' : ''}" aria-label="Bagian ${fmt(sc.s)}">${m ? `<img src="${m}" alt="">` : `<span class="sw">${esc(KINDS[sc.kind])}</span>`}${fmt(sc.s)}</button>`; }).join('');
+  $('revBox').hidden = revSel < 0; if (revSel < 0) return; const sc = S.plan.scenes[revSel];
+  $('revAt').textContent = `(bagian ${fmt(sc.s)}–${fmt(sc.e)})`;
+  $('revWhat').innerHTML = WHAT.filter(([k]) => k !== 'text' || capsOf(sc).length).map(([k, v]) => `<button data-w="${k}" class="${k === revWhat ? 'on' : ''}">${v}</button>`).join('');
+  const P_ = $('revPanel'); if (!revWhat) { P_.innerHTML = ''; return; }
+  if (revWhat === 'media') {
+    const all = [...S.clips.map(c => ['c' + c.id, c, 'Video']), ...S.photos.map(p => ['p' + p.id, p, 'Foto']), ...S.people.map(p => ['p' + p.id, p, 'Orang'])];
+    const usedAt = m => S.plan.scenes.filter(o => o !== sc && (o.clip === m || o.photo === m)).map(o => fmt(o.s));
+    P_.innerHTML = all.length ? `<p class="muted" style="margin:4px 0">Ketuk gambar penggantinya. Yang bertanda waktu sudah dipakai di bagian lain.</p><div class="pick">${all.map(([id, m, t]) => { const u = usedAt(m); const on = revPick ? revPick === id : (sc.clip === m || sc.photo === m); return `<button data-m="${id}" class="${on ? 'on' : ''}" aria-label="${esc(t + ' ' + m.name)}"><img src="${m.thumbUrl}" alt=""><small>${u.length ? 'dipakai ' + u[0] : t}</small></button>`; }).join('')}</div>` : '<p class="muted">Belum ada video atau foto yang diupload.</p>';
+  } else if (revWhat === 'text') {
+    P_.innerHTML = `<textarea id="revText" rows="3" aria-label="Tulisan di layar">${esc(capsOf(sc).map(c => c.text).join('\n'))}</textarea>`;
+  } else if (revWhat === 'kw') {
+    P_.innerHTML = `<input type="text" id="revKw" value="${esc(sc.kw || '')}" placeholder="Kosongkan kalau tidak perlu" aria-label="Tulisan besar">`;
+  } else if (revWhat === 'kind') {
+    P_.innerHTML = `<div class="what">${Object.entries(KINDS).map(([k, v]) => `<button data-k="${k}" class="${(revPick || sc.kind) === k ? 'on' : ''}">${v}</button>`).join('')}</div>`;
+  }
+  P_.insertAdjacentHTML('beforeend', '<div class="row"><button class="primary" id="btnRevApply">Terapkan</button><button id="btnRevCancel">Batal</button></div>');
 }
-$('btnRevAt').onclick = () => {
-  if (!S.plan) return; const T = $('outVid').currentTime || 0; revIdx = sceneIdx(Math.min(T, S.plan.dur - .01)); const sc = S.plan.scenes[revIdx];
-  $('revAt').textContent = `Bagian ${fmt(sc.s)}–${fmt(sc.e)}`; $('revScene').innerHTML = revRow(sc);
-  const caps = S.plan.caps.filter(c => c.text && c.e > sc.s + .05 && c.s < sc.e - .05); $('revText').value = caps.map(c => c.text).join('\n'); $('revText').disabled = !caps.length; $('revText').placeholder = caps.length ? '' : 'Bagian ini tidak ada tulisan.';
-  $('revBox').hidden = false; $('outVid').pause();
-  $('revPlay').onclick = () => { $('outVid').currentTime = sc.s; $('outVid').play().catch(() => {}); };
-};
-$('btnRevCancel').onclick = () => { $('revBox').hidden = true; revIdx = -1; $('revAt').textContent = ''; };
-$('btnRevGo').onclick = () => {
-  if (revIdx < 0) return; const sc = S.plan.scenes[revIdx]; const notes = [];
-  const k = $('revKind').value; if (k !== sc.kind) { sc.kind = k; notes.push('jenis adegan'); }
-  const mv = $('revMedia').value; if (mv && mv[0] === 'c') { const c = S.clips.find(c => 'c' + c.id === mv); if (c && c !== sc.clip) { sc.clip = c; sc.off = Math.min(.5, c.dur * .1); if (!['footage', 'kata', 'cta', 'potret'].includes(sc.kind)) sc.kind = 'footage'; notes.push('gambar'); } }
-  else if (mv && mv[0] === 'p') { const p = [...S.photos, ...S.people].find(p => 'p' + p.id === mv); if (p && p !== sc.photo) { sc.photo = p; if (sc.kind === 'footage') sc.kind = 'foto'; notes.push('gambar'); } }
-  const kw = $('revKw').value.trim(); if (kw !== (sc.kw || '')) { sc.kw = kw; notes.push('tulisan besar'); }
-  if (!$('revText').disabled) { const caps = S.plan.caps.filter(c => c.text && c.e > sc.s + .05 && c.s < sc.e - .05); const lines = $('revText').value.split('\n').map(x => x.trim()); if (caps.map(c => c.text).join('\n') !== lines.join('\n')) { caps.forEach((c, i) => { c.text = i < lines.length ? (i === caps.length - 1 ? lines.slice(i).join(' ') : lines[i]) : ''; }); notes.push('tulisan di layar'); } }
-  if (!notes.length) { status('Belum ada yang diubah di bagian ini.'); return; }
-  revLog.push(`${fmt(sc.s)}: ${notes.join(', ')}`); $('revList').innerHTML = revLog.map(x => `<li>Revisi ${esc(x)}</li>`).join('');
-  $('revBox').hidden = true; $('revAt').textContent = ''; revIdx = -1; S.mix = null; renderBoard();
-  status(`Siap, ${panggil()}! Videonya dibuat ulang dengan revisi.`); $('btnRender').click();
-};
+function pickScene(i) { stop(); revSel = i; revWhat = ''; revPick = null; renderRev(); const sc = S.plan.scenes[i]; setT(sc.s + Math.min(.6, sc.d / 2)); still(curT); }
+$('revStrip').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pickScene(+b.dataset.i); });
+$('revWhat').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { revWhat = b.dataset.w; revPick = null; renderRev(); } });
+$('revPanel').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const sc = S.plan.scenes[revSel];
+  if (b.dataset.m || b.dataset.k) { revPick = b.dataset.m || b.dataset.k; renderRev(); return; }
+  if (b.id === 'btnRevCancel') { revSel = -1; revWhat = ''; revPick = null; renderRev(); return; }
+  if (b.id !== 'btnRevApply') return; let note = '';
+  if (revWhat === 'media' && revPick) { if (revPick[0] === 'c') { const c = S.clips.find(c => 'c' + c.id === revPick); sc.clip = c; sc.photo = null; sc.off = freeOff(c, sc.d, S.plan.scenes, sc); if (!['footage', 'kata', 'cta', 'potret'].includes(sc.kind)) sc.kind = 'footage'; } else { const p = [...S.photos, ...S.people].find(p => 'p' + p.id === revPick); sc.photo = p; if (sc.kind === 'footage' || sc.kind === 'kata') { sc.kind = 'foto'; sc.clip = null; } } note = 'ganti gambar'; }
+  if (revWhat === 'kind' && revPick && revPick !== sc.kind) { const old = sc.kind; sc.kind = revPick; if ((sc.kind === 'footage') && !sc.clip && S.clips.length) { const c = S.clips[0]; sc.clip = c; sc.off = freeOff(c, sc.d, S.plan.scenes, sc); } if (['arsip', 'foto', 'angka', 'potret'].includes(sc.kind) && !sc.photo) sc.photo = (sc.kind === 'potret' ? S.people[0] : null) || S.photos[0] || null; note = `gaya ${KINDS[old]} → ${KINDS[sc.kind]}`; }
+  if (revWhat === 'kw') { const v = $('revKw').value.trim(); if (v !== (sc.kw || '')) { sc.kw = v; note = 'tulisan besar'; } }
+  if (revWhat === 'text') { const caps = capsOf(sc); const lines = $('revText').value.split('\n').map(x => x.trim()); if (caps.map(c => c.text).join('\n') !== lines.join('\n')) { caps.forEach((c, i) => { c.text = i < lines.length ? (i === caps.length - 1 ? lines.slice(i).join(' ') : lines[i]) : ''; }); note = 'tulisan di layar'; } }
+  if (!note) { status('Belum ada yang diubah. Pilih dulu gantinya, ya.'); return; }
+  revLog.push(`${fmt(sc.s)}: ${note}`); $('revList').innerHTML = revLog.map(x => `<li>Revisi ${esc(x)}</li>`).join(''); S.mix = null;
+  const i = revSel; revWhat = ''; revPick = null; renderBoard(); renderRev(); pickScene(i);
+  $('revRedo').hidden = !S.blob; status(`Revisi bagian ${fmt(sc.s)} sudah dipasang. Cek di preview, ya.`);
+});
+$('btnRevAt').onclick = () => { if (!S.plan) return; $('outVid').pause(); pickScene(sceneIdx(Math.min($('outVid').currentTime || 0, S.plan.dur - .01))); $('revCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+$('btnRevRedo').onclick = () => { $('revRedo').hidden = true; $('btnRender').click(); };
 
 window.__bgg = { S, replan, drawFrame, makePlan, pool, still };
 setCanvas(); fontsReady().then(idle);
