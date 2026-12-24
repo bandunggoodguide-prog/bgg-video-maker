@@ -10,5 +10,8 @@ Alat untuk tim Bandung Good Guide: upload voice over, footage, dan foto lama, pi
 - Sapaan: `?nama=Acil&sapa=Kang`
 - Kode Gemini untuk subtitle otomatis: tambahkan `&k=KODE_GEMINI` (disimpan di browser orang itu, lalu dihapus dari alamat). Siapa pun yang dapat link ini bisa memakai kode tersebut.
 
+## Musik
+`music/` berisi 29 lagu dari FreePD (freepd.com, lisensi CC0 / public domain: bebas dipakai, termasuk komersial, tanpa wajib kredit), dikelompokkan per gaya. Daftar di `music/music.json`.
+
 ## Efek suara
 `sfx/` berisi efek suara pendek (woosh transisi, kertas, pop, klik, hit) dari koleksi BGG, terdaftar di `sfx/sfx.json`. Dalam satu video tidak ada efek transisi yang dipakai dua kali.
