@@ -7,13 +7,13 @@
 <meta name="claude:search" content="Alat pembuat video otomatis gaya Bandung Good Guide. Pengguna mengunggah voice over, footage, dan foto lama, memilih gaya dan platform (Instagram, TikTok, YouTube), lalu merender video utuh di browser dan mengunduhnya. Tampilan oranye dengan pratinjau video vertikal dan storyboard adegan.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;900&family=Caveat:wght@600;700&family=Abril+Fatface&family=Special+Elite&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@600;700;900&family=Figtree:wght@500;700;900&family=Caveat:wght@600;700&family=Abril+Fatface&family=Special+Elite&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--or:#F26B21;--burnt:#C44A14;--bg:light-dark(#FFF8F1,#17120E);--card:light-dark(#FFFFFF,#231B15);--ink:light-dark(#1C1A18,#F6EEE6);--mut:light-dark(#6B6058,#B9AA9C);--line:light-dark(#EADCCD,#3A2E25)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Avenir,"Nunito Sans",Figtree,system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto;padding:0 18px}
 header{background:var(--or);color:#fff;padding:22px 0 26px}
 .hi{font:700 34px/1 Caveat,cursive;margin:14px 0 0}
@@ -60,7 +60,7 @@ h2{font-size:20px;margin:0 0 12px;display:flex;align-items:center;gap:10px}
 h2 b{background:var(--or);color:#fff;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-size:16px;flex:none}
 label{display:block;font-weight:700;font-size:15px;margin:12px 0 6px}
 .muted{color:var(--mut);font-size:14px;font-weight:500}
-input[type=text],input[type=password],textarea,select{width:100%;font:16px Figtree,system-ui,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=text],input[type=password],textarea,select{width:100%;font:16px Avenir,"Nunito Sans",Figtree,system-ui,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 textarea{resize:vertical}
 .drop{border:2px dashed var(--line);border-radius:14px;padding:14px;cursor:pointer;display:flex;gap:12px;align-items:center;font-weight:700;margin:10px 0 0;background:var(--bg)}
 .drop:hover,.drop.on{border-color:var(--or)}
@@ -68,6 +68,7 @@ textarea{resize:vertical}
 .drop .ic{flex:none;width:42px;height:42px;border-radius:10px;background:var(--or);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:900}
 .drop span{display:block}
 .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.srcs{margin:6px 0 4px}.srcs .sr{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:center;margin:4px 0}.srcs img{width:44px;height:44px;object-fit:cover;border-radius:6px}.srcs input{padding:6px 8px;font-size:14px}
 .thumbs figure{margin:0;position:relative;width:78px}
 .thumbs img{width:78px;height:78px;object-fit:cover;border-radius:8px;display:block;background:#0002}
 .thumbs figcaption{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -79,7 +80,7 @@ textarea{resize:vertical}
 .opt:has(input:focus-visible){outline:3px solid var(--or);outline-offset:2px}
 .opt strong{display:block;font-size:16px}
 .opt small{display:block;color:var(--mut);font-size:13px;line-height:1.35;margin-top:4px}
-button{font:700 16px Figtree,system-ui,sans-serif;min-height:44px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button{font:700 16px Avenir,"Nunito Sans",Figtree,system-ui,sans-serif;min-height:44px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 button.primary{background:var(--or);border-color:var(--or);color:#fff}
 button.big{width:100%;font-size:18px;min-height:56px}
@@ -111,6 +112,7 @@ summary{cursor:pointer;font-weight:700}
 .typo{margin:0 0 14px;border:2px solid var(--or);border-radius:12px;padding:8px 12px}
 .typo summary{color:var(--or)}
 #typoList{max-height:320px;overflow:auto;margin-top:6px}
+.fixbox{margin:0 0 12px}.fixbox textarea{width:100%;margin-top:6px}.au{display:grid;grid-template-columns:52px minmax(0,1fr) 38px auto auto;gap:6px;align-items:center;margin:4px 0;font-size:13px}.au button{min-height:34px;padding:0 8px;font-size:13px}.au small{color:var(--or)}button.ghost{min-height:28px;padding:0 10px;font-size:13px}
 .ty{display:grid;grid-template-columns:52px minmax(0,1fr);gap:6px;align-items:center;margin:4px 0}
 .ty button{min-height:36px;padding:0;font-size:13px}
 .ty input{padding:6px 8px;font-size:15px}
@@ -162,8 +164,9 @@ button.link{min-height:0;padding:0 4px;border:0;background:none;color:var(--or);
       <div class="thumbs" id="tClip"></div>
       <p class="tip" id="clipTip" hidden></p>
 
-      <label class="drop" id="dPhoto"><span class="ic">▣</span><span>Foto zaman dulu</span><input type="file" id="fPhoto" accept="image/*" multiple></label>
+      <label class="drop" id="dPhoto"><span class="ic">▣</span><span>Foto zaman dulu / screenshot</span><input type="file" id="fPhoto" accept="image/*" multiple></label>
       <div class="thumbs" id="tPhoto"></div>
+      <div class="srcs" id="srcList" hidden><b>Sumber foto</b><div id="srcRows"></div></div>
 
       <label class="drop" id="dPeople"><span class="ic">☺</span><span>Foto Good Guide</span><input type="file" id="fPeople" accept="image/*" multiple></label>
       <div class="thumbs" id="tPeople"></div>
@@ -215,6 +218,8 @@ button.link{min-height:0;padding:0 4px;border:0;background:none;color:var(--or);
       <div class="row"><button id="btnRevAt">Revisi bagian di detik ini</button></div>
     </div>
     <div class="card rev" id="revCard" hidden>
+      <div class="fixbox"><label for="fixNote"><b>Tulis apa yang harus diperbaiki</b></label><textarea id="fixNote" rows="3" placeholder="Contoh: woosh di 0:12 hapus, pop di 0:20 berulang ganti, musiknya terlalu keras"></textarea><div class="row"><button class="primary" id="btnFix">Perbaiki sesuai catatanku</button></div><p class="muted" id="fixInfo"></p></div>
+      <details class="typo" id="audBox"><summary>Daftar efek suara</summary><div id="audList"></div></details>
       <details class="typo" id="typoBox" hidden><summary>Ada typo di teks? Perbaiki di sini</summary><div id="typoList"></div></details>
       <h3>Mau revisi?</h3>
       <p class="muted" style="margin:0 0 6px">1. Pilih bagian yang mau diubah</p>
@@ -293,7 +298,7 @@ function idle() {
   ctx.font = font(v ? 44 : 38, 'fig', 700); ctx.fillText('Videomu nanti tampil di sini', W / 2, v ? H * .64 + 90 : H * .78 + 70);
 }
 function font(px, fam = 'fig', w = 900) {
-  if (fam === 'fig') return `${w} ${px}px Figtree, Avenir, "Arial Black", sans-serif`;
+  if (fam === 'fig') return `${w} ${px}px Avenir, "Avenir Next", "Nunito Sans", Figtree, "Arial Black", sans-serif`;
   if (fam === 'cav') return `700 ${px}px Caveat, "Comic Sans MS", cursive`;
   if (fam === 'abr') return `${px}px "Abril Fatface", Georgia, serif`;
   return `${px}px "Special Elite", "Courier New", monospace`;
@@ -395,7 +400,7 @@ async function loadImage(file) {
     const c = document.createElement('canvas'); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); bmp.close && bmp.close();
     const s = document.createElement('canvas'); s.width = c.width; s.height = c.height; const g = s.getContext('2d'); g.filter = 'sepia(.7) contrast(1.08) brightness(1.03)'; g.drawImage(c, 0, 0);
     const t = document.createElement('canvas'); const ts = 200 / Math.max(c.width, c.height); t.width = Math.round(c.width * ts); t.height = Math.round(c.height * ts); t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
-    return { id: uid++, name: file.name, img: c, sepia: s, thumbUrl: t.toDataURL('image/jpeg', .75) };
+    return { id: uid++, name: file.name, img: c, sepia: s, src: '', thumbUrl: t.toDataURL('image/jpeg', .75) };
   } catch (e) { return null; }
 }
 function thumbs(el, list, onRemove) {
@@ -414,7 +419,9 @@ function footTip() {
 const changed = () => { footTip(); if (S.plan) replan(); };
 setupDrop('dVo', 'fVo', loadVo);
 setupDrop('dClip', 'fClip', async files => { status('Video dokumentasimu lagi dibuka...'); let bad = 0; for (const f of files) { const c = await loadVideo(f); if (c) S.clips.push(c); else bad++; } thumbs($('tClip'), S.clips, changed); status(bad ? `${bad} video belum bisa dibuka di browser ini. Yang lain sudah masuk.` : `${S.clips.length} video sudah masuk. Keren!`, bad > 0); changed(); });
-setupDrop('dPhoto', 'fPhoto', async files => { for (const f of files) { const p = await loadImage(f); if (p) S.photos.push(p); } thumbs($('tPhoto'), S.photos, changed); changed(); });
+setupDrop('dPhoto', 'fPhoto', async files => { for (const f of files) { const p = await loadImage(f); if (p) S.photos.push(p); } thumbs($('tPhoto'), S.photos, () => { renderSrc(); changed(); }); renderSrc(); changed(); });
+function renderSrc() { $('srcList').hidden = !S.photos.length; $('srcRows').innerHTML = S.photos.map(p => `<div class="sr"><img src="${p.thumbUrl}" alt=""><input type="text" data-id="${p.id}" value="${esc(p.src)}" placeholder="Sumber, misal: KITLV / Leiden University" aria-label="Sumber ${esc(p.name)}"></div>`).join(''); }
+$('srcRows').addEventListener('input', e => { const p = S.photos.find(p => p.id === +e.target.dataset.id); if (!p) return; p.src = e.target.value.trim(); if (S.plan && !playing) still(curT); });
 setupDrop('dPeople', 'fPeople', async files => { for (const f of files) { const p = await loadImage(f); if (p) S.people.push(p); } thumbs($('tPeople'), S.people, changed); changed(); });
 $('script').addEventListener('input', () => { if (S.timed) { const L = $('script').value.split('\n').map(x => x.trim()).filter(Boolean); if (L.length === S.timed.length) { S.timed.forEach((x, k) => { x.text = L[k]; }); return; } } S.timed = null; });
 $('gkey').value = store.get('bgg_gkey');
@@ -511,13 +518,31 @@ function assignLook(plan) {
   plan.scenes.forEach((sc, i) => { sc.tr = i === 0 ? 'none' : tb(); sc.deco = sc.kind === 'cta' || R() > DECOP[S.style] ? 'none' : db(); sc.lay = sc.kind === 'kata' ? lb() : 'split'; sc.pair = sc.kind === 'kata' ? cb() : (R() * PAIRS.length) | 0; sc.cam = 'auto'; sc.lbl = (R() * 4) | 0; });
 }
 function assignFx(plan) {
-  const R = rng(S.seed * 31 + 5); const man = SFX.man; const pool = shuffle(man.filter(m => m.c === 'w' || m.c === 'paper'), R); const pops = shuffle(man.filter(m => m.c === 'pop'), R); const used = new Set(); let pj = 0, syn = 1;
+  /* BGG rule: no sound file may play twice in one video. Each pick removes the file from the pool; when a pool runs out the moment stays silent. */
+  const R = rng(S.seed * 31 + 5); const man = SFX.man; const used = new Set();
+  const pick = (cats, pref) => { const L = shuffle(man.filter(m => cats.includes(m.c) && !used.has(m.f)), R); const m = (pref && L.find(pref)) || L[0]; if (m) used.add(m.f); return m ? m.f : null; };
+  plan.typeFx = $('title').value.trim() ? pick(['type']) || pick(['click']) : null;
+  plan.ctaFx = plan.scenes.some(sc => sc.kind === 'cta') ? pick(['hit']) : null;
   plan.scenes.forEach((sc, i) => {
     sc.sfx = null; sc.pop = null;
-    if (i > 0 && sc.tr !== 'cut') { const paper = TRN[sc.tr] && TRN[sc.tr].p; const m = (paper && pool.find(m => !used.has(m.f) && m.c === 'paper')) || pool.find(m => !used.has(m.f) && m.c === 'w'); if (m) { used.add(m.f); sc.sfx = m.f; } else sc.sfx = 'syn' + (syn++); }
-    if (['arsip', 'kata', 'angka', 'potret'].includes(sc.kind) || (sc.deco && sc.deco !== 'none')) { const m = pops[pj++]; sc.pop = m ? m.f : 'syn' + (syn++); }
+    if (i > 0 && sc.tr !== 'cut') { const paper = TRN[sc.tr] && TRN[sc.tr].p; sc.sfx = pick(paper ? ['paper', 'w'] : ['w', 'paper'], paper ? m => m.c === 'paper' : m => m.c === 'w'); }
+    if (['arsip', 'kata', 'angka', 'potret'].includes(sc.kind) || (sc.deco && sc.deco !== 'none')) sc.pop = pick(['pop', 'click']);
   });
 }
+function fxList(plan) { /* every sound in the video, in time order, for the audio revision list */
+  const L = []; const add = (t, f, what, ref) => f && L.push({ t, f, what, ref, n: (sfxMeta(f) || {}).n || f });
+  if (plan.typeFx) add(S.style === 'arsip' ? 0 : .2, plan.typeFx, 'Ketikan judul', { k: 'typeFx' });
+  plan.scenes.forEach((sc, i) => { if (i > 0) add(sc.s + trPeak(sc), sc.sfx, 'Transisi', { i, k: 'sfx' }); add(sc.s + .27, sc.pop, 'Pop', { i, k: 'pop' }); if (sc.kind === 'cta') add(sc.s + .2, plan.ctaFx, 'Penutup', { k: 'ctaFx' }); });
+  return L.sort((a, b) => a.t - b.t);
+}
+function fxGet(r) { return r.i != null ? S.plan.scenes[r.i][r.k] : S.plan[r.k]; }
+function fxSet(r, f) { if (r.i != null) S.plan.scenes[r.i][r.k] = f; else S.plan[r.k] = f; }
+function fxUsed() { return new Set(fxList(S.plan).map(x => x.f)); }
+function fxCat(r) { return r.k === 'sfx' ? ['w', 'paper'] : r.k === 'pop' ? ['pop', 'click'] : r.k === 'typeFx' ? ['type', 'click'] : ['hit']; }
+function fxSwap(r, f) { /* give this slot file f; if f is used elsewhere, that slot gets this slot's old file so nothing doubles */
+  const old = fxGet(r); const other = fxList(S.plan).find(x => x.f === f && !(x.ref.i === r.i && x.ref.k === r.k)); if (other) fxSet(other.ref, old); fxSet(r, f);
+}
+function fxFresh(r) { const u = fxUsed(); const L = SFX.man.filter(m => fxCat(r).includes(m.c) && !u.has(m.f)); return L.length ? L[(Math.random() * L.length) | 0].f : null; }
 const syl = w => Math.max(1, (w.toLowerCase().match(/[aiueoy]+/g) || []).length) + (/\d/.test(w) ? w.replace(/\D/g, '').length : 0);
 function wordTimes(c, A) {
   const words = c.text.split(/\s+/).filter(Boolean); if (!words.length) return [];
@@ -644,6 +669,8 @@ function assignMedia(plan) {
     if (sc.kind === 'arsip' && sc.d > 2.4) { const p2 = S.photos.find(p => !usedP.has(p.id)); if (p2 && S.photos.length - usedP.size > 1) { usedP.add(p2.id); sc.photo2 = p2; } }
     if (sc.kind === 'potret') sc.photo = S.people[0] || S.photos[0] || null;
   }
+  /* BGG 2026-12-25: real footage is always on screen. Photo/text scenes get a leftover piece of footage underneath (never reused), the photo sits on top as an insert card. */
+  for (const sc of plan.scenes) { if (!sc.clip && ['arsip', 'foto', 'angka', 'kata', 'potret'].includes(sc.kind) && !(sc.kind === 'potret' && sc.v === 3)) { const t = takeClip(sc.d); if (t) { sc.clip = t.clip; sc.off = t.off; sc.under = true; } } }
 }
 
 /* ---------- scene renderers ---------- */
@@ -651,6 +678,22 @@ const pulse = T => 1 + .035 * (.5 - .5 * Math.cos(2 * Math.PI * T / 3));
 const vertical = () => H > W;
 function srcOf(sc) { if (sc.clip) { const v = pool.ready(sc); return v || sc.clip.thumb; } return null; }
 function bgPaper(color, seed) { ctx.drawImage(paper(W, H, color, seed), 0, 0); }
+function underFoot(sc, t, T, dim = .18) { /* real footage as the base layer; false when this scene has none */
+  const src = srcOf(sc); if (!src || sc.kind === 'footage') return false; const [cz, cp] = camOf(sc, t, T); cover(src, 0, 0, W, H, cz, cp);
+  if (S.style === 'arsip') { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgba(214,170,110,.35)'; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+  if (dim) { ctx.fillStyle = `rgba(20,16,12,${dim})`; ctx.fillRect(0, 0, W, H); } return true;
+}
+function insertCard(sc, img, t, T, label) { /* extra photo/footage as a tilted card over the real footage, upper-middle of the frame */
+  const [iw, ih] = dim(img); const top = SAFE.y0 + 20, avail = capTop() - top - 30; let w = vertical() ? W * .7 : W * .42; let h = w * ih / iw; if (h * 1.2 > avail) { h = avail / 1.2; w = h * iw / ih; } w = Math.min(w, SAFE.x1 - SAFE.x0 - 40);
+  const cy = top + avail / 2; const a = eBack(t / .4); const q = Math.floor(T * 12) / 12;
+  ctx.save(); ctx.translate(W / 2 + Math.sin(q * .8) * 5, cy + Math.cos(q * .7) * 5); ctx.scale(lerp(.6, 1, a), lerp(.6, 1, a)); sticker(img, 0, 0, w, h, sc.rot * .6, { polaroid: true, label: label || '' }); ctx.restore();
+}
+function drawCredit(sc, t) { /* "Sumber: ..." for the photo shown in this scene */
+  const L = [sc.photo, sc.photo2].filter(p => p && p.src).map(p => p.src); if (!L.length || !['arsip', 'foto', 'angka', 'potret'].includes(sc.kind)) return;
+  const txt = 'Sumber: ' + [...new Set(L)].join(', '); const a = clamp((t - .2) / .3); if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.font = font(vertical() ? 26 : 22, 'fig', 700); const tw = Math.min(ctx.measureText(txt).width, SAFE.x1 - SAFE.x0 - 40); const x = SAFE.x1 - 10, y = capTop() - 18;
+  ctx.fillStyle = 'rgba(0,0,0,.5)'; roundRect(x - tw - 24, y - 22, tw + 24, 40, 12); ctx.fill(); ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x - 12, y, tw); ctx.restore();
+}
 const R_ = {
   footage(sc, t, T) {
     const src = srcOf(sc); const [cz, cp] = camOf(sc, t, T); if (src) cover(src, 0, 0, W, H, cz, cp); else bgPaper(PEACH, sc.seed);
@@ -658,16 +701,17 @@ const R_ = {
     if (S.style === 'fakta' && sc.kw && !(sc.s === 0 && $('title').value.trim())) { const a = eBack((t - .1) / .3); if (a > 0) { ctx.save(); ctx.translate(W / 2, SAFE.y0 + 90); ctx.rotate(-.03); ctx.scale(a, a); ctx.font = font(vertical() ? 88 : 80); const w = ctx.measureText(sc.kw.toUpperCase()).width + 60; ctx.fillStyle = YEL; ctx.fillRect(-w / 2, -60, w, 120); ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(sc.kw.toUpperCase(), 0, 6); ctx.restore(); } }
     if ((S.style === 'zine' || S.style === 'satu') && sc.kw && sc.v % 2 === 1 && sc.text) { const a = eBack((t - .25) / .35); if (a > 0) { ctx.save(); ctx.translate(SAFE.x0 + 30, SAFE.y0 + 40); ctx.rotate(-.05); ctx.scale(a, a); ctx.font = font(76, 'cav'); const w = ctx.measureText(sc.kw).width + 56; const [lb, lf] = [[WHITE, INK], [OR, '#fff'], [YEL, INK], [INK, '#fff']][sc.lbl || 0]; panel(0, -54, w, 108, lb, sc.seed, 'lr', false); ctx.fillStyle = lf; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(sc.kw, 28, 4); ctx.restore(); } }
   },
-  foto(sc, t, T) { const p = sc.photo; if (!p) return R_.kata(sc, t, T); const img = S.style === 'arsip' ? p.sepia : p.img; blurBg(img, .3); const [cz, cp] = camOf(sc, t, T, true); fill(img, cz, cp); },
+  foto(sc, t, T) { const p = sc.photo; if (!p) return R_.kata(sc, t, T); const img = S.style === 'arsip' ? p.sepia : p.img; if (underFoot(sc, t, T, .12)) return insertCard(sc, img, t, T); blurBg(img, .3); const [cz, cp] = camOf(sc, t, T, true); fill(img, cz, cp); },
   arsip(sc, t, T) {
     const p = sc.photo; if (!p) return R_.kata(sc, t, T);
+    if (S.style === 'arsip' && sc.under && underFoot(sc, t, T, .1)) { insertCard(sc, p.sepia, t, T, (sc.text.match(/\b(1[5-9]\d\d|20\d\d)\b/) || [])[0] || 'dulu'); if (sc.kw) ransom(sc.kw, W / 2, SAFE.y0 + 60, SAFE.x1 - SAFE.x0 - 40, vertical() ? 80 : 72, clamp((t - .15) / .7), sc.seed); return; }
     if (S.style === 'arsip') {
       ctx.fillStyle = CREAM; ctx.fillRect(0, 0, W, H); fill(p.sepia, 1.08 + .08 * t / sc.d, lerp(-.6, .6, t / sc.d)); frameEdges(CREAM, sc.seed);
       if (sc.kw) { const y = vertical() ? SAFE.y0 + 110 : SAFE.y0 + 90; ransom(sc.kw, W / 2, y, SAFE.x1 - SAFE.x0 - 40, vertical() ? 92 : 84, clamp((t - .15) / .7), sc.seed); }
       return;
     }
-    if (S.style === 'fakta') { ctx.fillStyle = [INK, BLUE, OR, MAROON][sc.v]; ctx.fillRect(0, 0, W, H); ctx.drawImage(paper(W, H, ctx.fillStyle, sc.seed), 0, 0); }
-    else { bgPaper(OR, sc.seed); dots(); }
+    if (S.style === 'fakta' && !sc.under) { ctx.fillStyle = [INK, BLUE, OR, MAROON][sc.v]; ctx.fillRect(0, 0, W, H); ctx.drawImage(paper(W, H, ctx.fillStyle, sc.seed), 0, 0); }
+    else if (!underFoot(sc, t, T, .15)) { bgPaper(OR, sc.seed); dots(); }
     const [iw, ih] = dim(p.sepia); const top = SAFE.y0 + (S.style === 'fakta' ? 150 : 30), avail = capTop() - top; const cx = W / 2;
     let w = vertical() ? W * .74 : W * .4; let h = w * Math.min(1.25, Math.max(.7, ih / iw)); if (h * 1.25 > avail) { h = avail / 1.25; w = Math.min(w, Math.max(h * iw / ih, h * .8)); } const cy = top + (avail - h * 1.25) / 2 + h / 2 + 10;
     const a = eBack(t / .4); const year = (sc.text.match(/\b(1[5-9]\d\d|20\d\d)\b/) || [])[0];
@@ -678,7 +722,7 @@ const R_ = {
   kata(sc, t, T) {
     const words = (sc.text || sc.kw || '').split(/\s+/).filter(Boolean);
     if (S.style === 'fakta') {
-      const col = [OR, INK, BLUE, YEL][sc.v]; bgPaper(col, sc.seed); const fg = col === YEL ? INK : '#fff';
+      const col = [OR, INK, BLUE, YEL][sc.v]; if (underFoot(sc, t, T, 0)) { ctx.save(); ctx.globalAlpha = .66; bgPaper(col, sc.seed); ctx.restore(); } else bgPaper(col, sc.seed); const fg = col === YEL ? INK : '#fff';
       const n = Math.max(1, Math.min(words.length, Math.floor(clamp((t + .05) / (sc.d * .85)) * words.length) + 1)); const shown = words.slice(0, n).join(' ');
       const { px, lines } = fit(words.join(' ').toUpperCase(), 'fig', SAFE.x1 - SAFE.x0 - 40, vertical() ? 150 : 130, 56, 6); ctx.font = font(px);
       const lh = px * 1.02; let y = (SAFE.y0 + SAFE.y1) / 2 - (lines.length - 1) * lh / 2; let shownCount = 0; const kwU = (sc.kw || '').toUpperCase();
@@ -686,7 +730,7 @@ const R_ = {
       for (const L of lines) { const ws = L.split(' '); let x = W / 2 - ctx.measureText(L).width / 2; for (const w of ws) { shownCount++; if (shownCount > n) return; const ww = ctx.measureText(w + ' ').width; const isNew = shownCount === n; const k = isNew ? eBack(((t + .05) - (n - 1) / words.length * sc.d * .85) / .16) : 1; ctx.save(); ctx.translate(x + ww / 2, y); ctx.scale(k, k); ctx.textAlign = 'center'; ctx.fillStyle = w.replace(/[^\p{L}\p{N}]/gu, '') === kwU.replace(/[^\p{L}\p{N}]/gu, '') ? (col === OR ? YEL : OR) : fg; ctx.fillText(w, 0, 0); ctx.restore(); x += ww; } y += lh; }
       return;
     }
-    if (S.style === 'arsip') { bgPaper(CREAM, sc.seed); ransom(sc.kw || words.slice(0, 3).join(' '), W / 2, (SAFE.y0 + SAFE.y1) / 2 - 60, SAFE.x1 - SAFE.x0 - 40, vertical() ? 110 : 96, clamp(t / .8), sc.seed); return; }
+    if (S.style === 'arsip') { if (underFoot(sc, t, T, 0)) { ctx.save(); ctx.globalAlpha = .72; bgPaper(CREAM, sc.seed); ctx.restore(); } else bgPaper(CREAM, sc.seed); ransom(sc.kw || words.slice(0, 3).join(' '), W / 2, (SAFE.y0 + SAFE.y1) / 2 - 60, SAFE.x1 - SAFE.x0 - 40, vertical() ? 110 : 96, clamp(t / .8), sc.seed); return; }
     const src = srcOf(sc); if (src) blurBg(src, .2); else bgPaper(PEACH, sc.seed);
     const k = eOut(t / .35); const [c1, c2] = PAIRS[sc.pair || 0]; const lay = sc.lay || 'split'; const cyT = (SAFE.y0 + SAFE.y1) / 2 - 40;
     if (lay === 'topbot') { const ph = H * .6; panel(-40, lerp(-ph, -20, k), W + 80, ph, c1, sc.seed, 'b'); panel(-40, lerp(H, H - ph + 20, k), W + 80, ph, c2, sc.seed + 1, 't'); }
@@ -699,7 +743,7 @@ const R_ = {
   },
   angka(sc, t, T) {
     const col = [INK, OR, BLUE, MAROON][sc.v]; bgPaper(col, sc.seed);
-    if (sc.photo) { cover(sc.photo.sepia, 0, 0, W, H, 1.05 + .05 * t / sc.d); ctx.fillStyle = 'rgba(20,18,16,.62)'; ctx.fillRect(0, 0, W, H); }
+    if (underFoot(sc, t, T, .55)) {} else if (sc.photo) { cover(sc.photo.sepia, 0, 0, W, H, 1.05 + .05 * t / sc.d); ctx.fillStyle = 'rgba(20,18,16,.62)'; ctx.fillRect(0, 0, W, H); }
     const m = (sc.text.match(RE_NUM) || [sc.kw])[0] || ''; const numStr = (m.match(/\d+([.,]\d+)?/) || [''])[0]; const unit = m.replace(numStr, '').trim(); const isYear = /^(1[5-9]\d\d|20\d\d)$/.test(numStr);
     let shown = numStr; const k = clamp(t / .8);
     if (numStr && !isYear) { const val = parseFloat(numStr.replace(',', '.')); const dec = (numStr.split(/[.,]/)[1] || '').length; shown = (val * eOut(k)).toFixed(dec).replace('.', numStr.includes(',') ? ',' : '.'); }
@@ -714,10 +758,10 @@ const R_ = {
     const p = sc.photo; if (!p) return R_.kata(sc, t, T); const img = p.img; const [iw, ih] = dim(img); const q = Math.floor(T * 12) / 12;
     const mid = (SAFE.y0 + capTop()) / 2;
     if (sc.v === 1 && sc.clip) { const src = srcOf(sc); cover(src, 0, 0, W, H, pulse(T)); const a = eBack((t - .15) / .35); if (a > 0) { const w = vertical() ? W * .42 : W * .22, h = w * Math.min(1.4, ih / iw); ctx.save(); ctx.translate(SAFE.x0 + w * .62, SAFE.y1 - h * .7 - 160 + Math.sin(q * 9) * 8); ctx.scale(a, a); sticker(img, 0, 0, w, h, -.08 + Math.sin(q * 7) * .03, { tape: false }); ctx.restore(); } return; }
-    if (sc.v === 2) { bgPaper(PEACH, sc.seed); dots(INK); const n = 3; for (let k = 0; k < n; k++) { const a = eBack((t - k * .22) / .3); if (a <= 0) continue; const w = vertical() ? W * .38 : W * .2, h = w * 1.12; const x = vertical() ? [W * .3, W * .7, W * .5][k] : [W * .3, W * .7, W * .5][k]; const y = vertical() ? [mid - 250, mid - 90, mid + 170][k] : [mid - 130, mid - 110, mid + 90][k]; ctx.save(); ctx.translate(x, y + Math.sin(q * 6 + k) * 6); ctx.scale(a, a); sticker(img, 0, 0, w, h, [-.1, .08, -.03][k], { z: [1, 1.6, 2.2][k], py: [0, -.6, -.75][k], tape: k !== 1 }); ctx.restore(); } return; }
+    if (sc.v === 2) { if (!underFoot(sc, t, T, .1)) { bgPaper(PEACH, sc.seed); dots(INK); } const n = 3; for (let k = 0; k < n; k++) { const a = eBack((t - k * .22) / .3); if (a <= 0) continue; const w = vertical() ? W * .38 : W * .2, h = w * 1.12; const x = vertical() ? [W * .3, W * .7, W * .5][k] : [W * .3, W * .7, W * .5][k]; const y = vertical() ? [mid - 250, mid - 90, mid + 170][k] : [mid - 130, mid - 110, mid + 90][k]; ctx.save(); ctx.translate(x, y + Math.sin(q * 6 + k) * 6); ctx.scale(a, a); sticker(img, 0, 0, w, h, [-.1, .08, -.03][k], { z: [1, 1.6, 2.2][k], py: [0, -.6, -.75][k], tape: k !== 1 }); ctx.restore(); } return; }
     if (sc.v === 3) { bgPaper(OR, sc.seed); const ph = capTop() - SAFE.y0 - 20, pw = ph / 1.9; const a = eOut(t / .35); ctx.save(); ctx.translate(W / 2, lerp(H + ph / 2, SAFE.y0 + 10 + ph / 2, a)); ctx.rotate(.04); ctx.fillStyle = INK; roundRect(-pw / 2 - 18, -ph / 2 - 18, pw + 36, ph + 36, 60); ctx.fill(); ctx.save(); roundRect(-pw / 2, -ph / 2, pw, ph, 44); ctx.clip(); ctx.fillStyle = '#fff'; ctx.fillRect(-pw / 2, -ph / 2, pw, ph); cover(img, -pw / 2, -ph / 2 + 120, pw, pw * 1.2); ctx.fillStyle = INK; ctx.font = font(36, 'fig', 700); ctx.textAlign = 'left'; ctx.fillText('bandunggoodguide', -pw / 2 + 30, -ph / 2 + 80); ctx.restore(); ctx.restore();
       for (let k = 0; k < 2; k++) { const b = eBack((t - .45 - k * .35) / .3); if (b <= 0) continue; const nw = vertical() ? W * .78 : W * .4; ctx.save(); ctx.translate(W / 2, (vertical() ? SAFE.y0 + 70 : SAFE.y0 + 60) + k * 140); ctx.scale(b, b); ctx.fillStyle = 'rgba(255,255,255,.96)'; ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 20; roundRect(-nw / 2, -55, nw, 110, 28); ctx.fill(); ctx.shadowColor = 'transparent'; ctx.fillStyle = OR; roundRect(-nw / 2 + 20, -35, 70, 70, 16); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = font(30); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('BGG', -nw / 2 + 55, 2); ctx.fillStyle = INK; ctx.textAlign = 'left'; ctx.font = font(32, 'fig', 700); ctx.fillText(k ? '+12 peserta baru' : (sc.kw || 'Catatan Good Guide'), -nw / 2 + 110, 2, nw - 130); ctx.restore(); } return; }
-    bgPaper([OR, BLUE, MAROON][Math.floor(sc.seed % 3)], sc.seed); dots();
+    if (!underFoot(sc, t, T, .1)) { bgPaper([OR, BLUE, MAROON][Math.floor(sc.seed % 3)], sc.seed); dots(); }
     const sq = t < .35 ? 1 + Math.sin(t / .35 * Math.PI) * .12 : 1; const a = eBack(t / .35); let w = vertical() ? W * .7 : W * .34, h = w * ih / iw; const hm = capTop() - SAFE.y0 - 150; if (h > hm) { h = hm; w = Math.max(h * iw / ih, h * .6); }
     ctx.save(); ctx.translate(W / 2, SAFE.y0 + 30 + h / 2 + Math.sin(q * 8) * 10); ctx.scale(a / sq, a * sq); sticker(img, 0, 0, w, h, Math.sin(q * 5) * .04 + sc.rot * .5, { tape: true }); ctx.restore();
     if (sc.kw) { const b = eBack((t - .35) / .3); if (b > 0) { ctx.save(); ctx.translate(W / 2, SAFE.y0 + 30 + h + 75); ctx.rotate(-.04); ctx.scale(b, b); ctx.font = font(vertical() ? 90 : 76, 'cav'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; outlined(sc.kw, 0, 0, '#fff', INK, 8); ctx.restore(); } }
@@ -828,7 +872,7 @@ function drawFrame(T) {
   const plan = S.plan; T = clamp(T, 0, plan.dur - .001); const i = sceneIdx(T), sc = plan.scenes[i], t = T - sc.s; const M = TRN[sc.tr];
   if (i > 0 && M && M.k === 'mix' && t < M.D) { paintScene(plan.scenes[i - 1], T); snap(bufA); paintScene(sc, T); snap(bufB); mixTr(sc.tr, t / M.D, sc); }
   else paintScene(sc, T);
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; transition(T); drawCaption(T, sc); if (i === 0) drawTitle(T);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; transition(T); drawCredit(sc, T - sc.s); drawCaption(T, sc); if (i === 0) drawTitle(T);
 }
 
 /* ---------- video pool ---------- */
@@ -875,7 +919,7 @@ async function bgmBuffer() { await MUS.ready; const t = curTrack(); return t ? a
 async function buildMix(plan) {
   await SFX.ready;
   const sr = 44100, oc = new OfflineAudioContext(2, Math.ceil(plan.dur * sr), sr); const comp = oc.createDynamicsCompressor(); comp.threshold.value = -12; comp.ratio.value = 3; comp.connect(oc.destination);
-  const vo = oc.createBufferSource(); vo.buffer = S.voBuf; const vg = oc.createGain(); vg.gain.value = Math.min(4, .92 / S.an.peak); vo.connect(vg).connect(comp); vo.start(0); vo.stop(plan.dur);
+  const vo = oc.createBufferSource(); vo.buffer = S.voBuf; const vg = oc.createGain(); vg.gain.value = Math.min(4, .92 / S.an.peak) * (plan.voGain || 1); vo.connect(vg).connect(comp); vo.start(0); vo.stop(plan.dur);
   const mu = S.music; const own = mu.mode === 'own' && S.bgmBuf;
   if (mu.mode !== 'none') {
     const bus = oc.createGain(); bus.connect(comp); const base = (own ? .5 : .55) * mu.vol; const A = S.an;
@@ -884,24 +928,18 @@ async function buildMix(plan) {
     const s = oc.createBufferSource(); if (own) { s.buffer = S.bgmBuf; s.connect(bus); s.start(0, Math.min(mu.off, Math.max(0, S.bgmBuf.duration - 1))); } else { const mb = await bgmBuffer(); if (mb) { s.buffer = mb; s.loop = mb.duration < plan.dur; s.connect(bus); s.start(0); } }
   }
   const fx = oc.createGain(); fx.gain.value = .5; fx.connect(comp);
-  const clicks = SFX.man.filter(m => m.c === 'click').map(m => m.f); const hits = SFX.man.filter(m => m.c === 'hit'); const hit = hits.length ? hits[S.seed % hits.length] : null;
-  const files = new Set(clicks); if (hit) files.add(hit.f); plan.scenes.forEach(sc => [sc.sfx, sc.pop].forEach(f => { if (f && !String(f).startsWith('syn')) files.add(f); }));
+  const files = new Set(fxList(plan).map(x => x.f));
   const B = new Map(await Promise.all([...files].map(async f => [f, await sfxBuf(f)])));
   const play = (f, t, g = 1, rate = 1, pan = 0) => { const b = f && B.get(f); if (!b) return false; const s = oc.createBufferSource(); s.buffer = b; s.playbackRate.value = rate; const gn = oc.createGain(); gn.gain.value = g; const p = oc.createStereoPanner(); p.pan.value = pan; s.connect(gn).connect(p).connect(fx); if (t < 0) s.start(0, -t * rate); else s.start(t); return true; };
-  const num = (f, i) => +String(f || '').replace(/\D/g, '') || i;
-  plan.scenes.forEach((sc, i) => {
-    if (i > 0 && sc.sfx) { const at = sc.s + trPeak(sc); const m = sfxMeta(sc.sfx); if (!(m && play(sc.sfx, at - m.p, .9, 1, i % 2 ? .2 : -.2))) whoosh(oc, fx, at, num(sc.sfx, i)); }
-    if (sc.pop) { const at = sc.s + .27; if (!play(sc.pop, at, .7, 1, 0)) pop(oc, fx, at, .8 + (num(sc.pop, i) % 7) * .12); }
-    if (sc.kind === 'cta') { if (!play(hit && hit.f, sc.s + .2, .55)) pop(oc, fx, sc.s + .25, 1.3); osc(oc, fx, 'sine', 1320, sc.s + .55, .2, .005, .8); osc(oc, fx, 'sine', 1980, sc.s + .55, .1, .005, .6); }
-  });
-  const title = $('title').value.trim(); if (title) for (let k = 0; k < Math.min(title.length, 30); k++) { const t = (S.style === 'arsip' ? 0 : .2) + k * (S.style === 'arsip' ? 1.1 : 1.0) / title.length; if (!play(clicks[k % (clicks.length || 1)], t, .5, .92 + ((k * 7) % 5) * .05)) click(oc, fx, t); }
+  const G = plan.fxGain || {}; const gOf = (f, d) => d * (G[f] != null ? G[f] : 1);
+  fxList(plan).forEach(x => { const m = sfxMeta(x.f) || { p: 0 }; const k = x.ref.k; play(x.f, x.t - (k === 'sfx' ? m.p : 0), gOf(x.f, k === 'sfx' ? .9 : k === 'pop' ? .7 : k === 'typeFx' ? .55 : .6), 1, k === 'sfx' ? ((x.ref.i || 0) % 2 ? .2 : -.2) : 0); });
   return await oc.startRendering();
 }
 
 /* ---------- storyboard UI ---------- */
 function renderBoard() {
   const plan = S.plan; $('boardCard').hidden = false;
-  const media = sc => sc.clip ? sc.clip.thumbUrl : sc.photo ? sc.photo.thumbUrl : '';
+  const media = sc => scThumb(sc);
   $('board').innerHTML = plan.scenes.map((sc, i) => {
     const m = media(sc); const mopts = ['<option value="">Pilihkan otomatis</option>', ...S.clips.map(c => `<option value="c${c.id}" ${sc.clip === c ? 'selected' : ''}>Video: ${esc(c.name)}</option>`), ...S.photos.map(p => `<option value="p${p.id}" ${sc.photo === p ? 'selected' : ''}>Foto: ${esc(p.name)}</option>`), ...S.people.map(p => `<option value="p${p.id}" ${sc.photo === p ? 'selected' : ''}>Orang: ${esc(p.name)}</option>`)].join('');
     return `<div class="scene" data-i="${i}">${m ? `<img src="${m}" alt="">` : `<div class="sw">${esc(KINDS[sc.kind])}</div>`}<div><div class="hd"><span class="tm">${fmt(sc.s)}–${fmt(sc.e)}</span><span>${esc(KINDS[sc.kind])}</span></div><div class="tx">${esc(sc.text || (sc.kind === 'cta' ? 'Penutup: ' + P.cta : '(tanpa tulisan)'))}</div>
@@ -920,10 +958,10 @@ $('board').addEventListener('click', e => { const b = e.target.closest('button[d
 /* ---------- plan / preview / render ---------- */
 let mixFor = '';
 let mixP = null, mixPKey = '';
-async function ensureMix() { const key = JSON.stringify([S.style, S.seed, S.music, (curTrack() || {}).f, S.bgmBuf ? S.bgmBuf.length : 0, S.plan.dur, S.plan.scenes.map(s => [s.s, s.e, s.kind, s.tr, s.sfx, s.pop]), $('title').value]); if (S.mix && mixFor === key) return; if (!(mixP && mixPKey === key)) { status('Lagi meracik musiknya...'); mixPKey = key; const t0 = performance.now(); mixP = buildMix(S.plan).then(m => { if (mixPKey === key) { S.mix = m; mixFor = key; } window.__mixMs = performance.now() - t0; if ($('status').textContent.startsWith('Lagi meracik')) status(''); return m; }); } await mixP; }
-async function fontsReady() { try { await Promise.all(['900 80px Figtree', '700 80px Figtree', '700 80px Caveat', '80px "Abril Fatface"', '80px "Special Elite"'].map(f => document.fonts.load(f))); } catch (e) {} }
+async function ensureMix() { const key = JSON.stringify([S.style, S.seed, S.music, (curTrack() || {}).f, S.bgmBuf ? S.bgmBuf.length : 0, S.plan.dur, S.plan.scenes.map(s => [s.s, s.e, s.kind, s.tr, s.sfx, s.pop]), S.plan.typeFx, S.plan.ctaFx, S.plan.fxGain, S.plan.voGain, $('title').value]); if (S.mix && mixFor === key) return; if (!(mixP && mixPKey === key)) { status('Lagi meracik musiknya...'); mixPKey = key; const t0 = performance.now(); mixP = buildMix(S.plan).then(m => { if (mixPKey === key) { S.mix = m; mixFor = key; } window.__mixMs = performance.now() - t0; if ($('status').textContent.startsWith('Lagi meracik')) status(''); return m; }); } await mixP; }
+async function fontsReady() { try { await Promise.all(['900 80px "Nunito Sans"', '700 80px "Nunito Sans"', '900 80px Figtree', '700 80px Caveat', '80px "Abril Fatface"', '80px "Special Elite"'].map(f => document.fonts.load(f))); } catch (e) {} }
 async function replan() {
-  if (!S.voBuf) return; stop(); stopHear(); if (S.trP) { status('Sebentar, Gemini masih menulis teksnya...'); await S.trP; } await fontsReady(); await SFX.ready; await MUS.ready; S.plan = makePlan(); renderTypo(); renderBoard();
+  if (!S.voBuf) return; stop(); stopHear(); if (S.trP) { status('Sebentar, Gemini masih menulis teksnya...'); await S.trP; } await fontsReady(); await SFX.ready; await MUS.ready; S.plan = makePlan(); renderTypo(); renderAud(); renderBoard();
   $('btnPlay').disabled = false; $('seek').disabled = false; $('btnRender').disabled = false; $('planInfo').textContent = `${S.plan.scenes.length} adegan · ${fmt(S.plan.dur)}` + (S.plan.short ? ` · ${S.plan.short} bagian pakai foto/tulisan karena videonya kurang. Tambah video biar lebih hidup.` : '');
   revSel = -1; revWhat = ''; revOrig = null; renderRev(); setT(Math.min(1.2, S.plan.dur / 2)); await still(curT); ensureMix().then(() => { if (!playing && !S.busy) status(''); });
 }
@@ -1017,13 +1055,13 @@ $('typoList').addEventListener('change', e => { if (e.target.tagName === 'INPUT'
 
 /* ---------- revisi ---------- */
 let revSel = -1, revWhat = '', revPick = null, revOrig = null; const revLog = [];
-const WHAT = [['media', 'Ganti video / foto'], ['time', 'Atur waktu & potongan klip'], ['text', 'Ubah tulisan di layar'], ['sync', 'Subtitle telat / kecepetan'], ['kw', 'Ubah tulisan besar'], ['kind', 'Ganti gaya adegan'], ['lay', 'Tata letak & warna tulisan'], ['tr', 'Ganti transisi'], ['deco', 'Ganti hiasan'], ['sfx', 'Ganti efek suara'], ['cam', 'Gerak kamera'], ['music', 'Musik'], ['merge', 'Gabung dengan bagian sebelumnya']];
-const scThumb = sc => sc.clip ? sc.clip.thumbUrl : sc.photo ? sc.photo.thumbUrl : '';
+const WHAT = [['media', 'Ganti video / foto'], ['time', 'Atur waktu & potongan klip'], ['text', 'Ubah tulisan di layar'], ['sync', 'Subtitle telat / kecepetan'], ['kw', 'Ubah tulisan besar'], ['kind', 'Ganti gaya adegan'], ['lay', 'Tata letak & warna tulisan'], ['tr', 'Ganti transisi'], ['deco', 'Ganti hiasan'], ['sfx', 'Ganti efek suara'], ['cam', 'Gerak kamera'], ['music', 'Musik'], ['src', 'Tulisan sumber foto'], ['merge', 'Gabung dengan bagian sebelumnya']];
+const scThumb = sc => sc.photo && (sc.under || !sc.clip) ? sc.photo.thumbUrl : sc.clip ? sc.clip.thumbUrl : sc.photo ? sc.photo.thumbUrl : '';
 const fmtD = s => { const d = Math.round(Math.max(0, s) * 10); return fmt(Math.floor(d / 10)) + '.' + (d % 10); };
 function capsOf(sc) { return S.plan.caps.filter(c => c.text && c.e > sc.s + .05 && c.s < sc.e - .05); }
 function markStrip() { if (!S.plan) return; const i = sceneIdx(Math.min(curT, S.plan.dur - .01)); $('revStrip').querySelectorAll('button').forEach((b, k) => b.classList.toggle('now', k === i)); }
-const snapAll = () => ({ trk: S.music.track, sc: S.plan.scenes.map(s => ({ s: s.s, e: s.e, d: s.d, off: s.off, tr: s.tr, deco: s.deco, sfx: s.sfx, cam: s.cam, lay: s.lay, pair: s.pair })), caps: S.plan.caps.map(c => [c.s, c.e]), music: { ...S.music } });
-function restoreAll(o) { o.sc.forEach((v, i) => { if (S.plan.scenes[i]) Object.assign(S.plan.scenes[i], v); }); o.caps.forEach(([s, e], i) => { if (S.plan.caps[i]) { S.plan.caps[i].s = s; S.plan.caps[i].e = e; } }); S.music = { ...o.music }; prepCaps(S.plan); musicUI(); }
+const snapAll = () => ({ trk: S.music.track, fx: { typeFx: S.plan.typeFx, ctaFx: S.plan.ctaFx, fxGain: { ...(S.plan.fxGain || {}) }, voGain: S.plan.voGain }, sc: S.plan.scenes.map(s => ({ s: s.s, e: s.e, d: s.d, off: s.off, tr: s.tr, deco: s.deco, sfx: s.sfx, pop: s.pop, cam: s.cam, lay: s.lay, pair: s.pair })), caps: S.plan.caps.map(c => [c.s, c.e]), music: { ...S.music } });
+function restoreAll(o) { if (o.fx) Object.assign(S.plan, o.fx); o.sc.forEach((v, i) => { if (S.plan.scenes[i]) Object.assign(S.plan.scenes[i], v); }); o.caps.forEach(([s, e], i) => { if (S.plan.caps[i]) { S.plan.caps[i].s = s; S.plan.caps[i].e = e; } }); S.music = { ...o.music }; prepCaps(S.plan); musicUI(); }
 const slider = (id, lab, min, max, v) => `<label class="sl">${lab} <b id="${id}V">${fmtD(v)}</b><input type="range" id="${id}" min="${min.toFixed(2)}" max="${Math.max(min, max).toFixed(2)}" step="0.1" value="${v.toFixed(2)}"></label>`;
 const btns = (attr, obj, cur) => `<div class="what">${Object.entries(obj).map(([k, v]) => `<button data-${attr}="${k}" class="${cur === k ? 'on' : ''}">${esc(v)}</button>`).join('')}</div>`;
 let peekTok = 0;
@@ -1037,7 +1075,7 @@ function renderRev() {
   $('revStrip').innerHTML = S.plan.scenes.map((sc, i) => { const m = scThumb(sc); return `<button data-i="${i}" class="${i === revSel ? 'on' : ''}" aria-label="Bagian ${fmt(sc.s)}">${m ? `<img src="${m}" alt="">` : `<span class="sw">${esc(KINDS[sc.kind])}</span>`}${fmt(sc.s)}</button>`; }).join('');
   $('revBox').hidden = revSel < 0; if (revSel < 0) return; const i = revSel, sc = S.plan.scenes[i], pv = S.plan.scenes[i - 1], nx = S.plan.scenes[i + 1];
   $('revAt').textContent = `(bagian ${fmt(sc.s)}–${fmt(sc.e)})`;
-  const avail = k => { if (k === 'text' || k === 'sync') return capsOf(sc).length > 0; if (k === 'tr' || k === 'sfx' || k === 'merge') return i > 0; if (k === 'cam') return ['footage', 'foto'].includes(sc.kind); if (k === 'lay') return sc.kind === 'kata' && S.style !== 'fakta' && S.style !== 'arsip'; if (k === 'deco') return sc.kind !== 'cta'; return true; };
+  const avail = k => { if (k === 'text' || k === 'sync') return capsOf(sc).length > 0; if (k === 'tr' || k === 'sfx' || k === 'merge') return i > 0; if (k === 'cam') return ['footage', 'foto'].includes(sc.kind); if (k === 'lay') return sc.kind === 'kata' && S.style !== 'fakta' && S.style !== 'arsip'; if (k === 'deco') return sc.kind !== 'cta'; if (k === 'src') return !!(sc.photo || sc.photo2); return true; };
   $('revWhat').innerHTML = WHAT.filter(([k]) => avail(k)).map(([k, v]) => `<button data-w="${k}" class="${k === revWhat ? 'on' : ''}">${v}</button>`).join('');
   const P_ = $('revPanel'); if (!revWhat) { P_.innerHTML = ''; return; }
   let h = '';
@@ -1059,15 +1097,17 @@ function renderRev() {
   else if (revWhat === 'deco') h = btns('d', DECO, sc.deco || 'none');
   else if (revWhat === 'cam') h = btns('c', CAMS, sc.cam || 'auto');
   else if (revWhat === 'sfx') {
-    const list = SFX.man.filter(m => m.c === 'w' || m.c === 'paper'); const usedAt = f => { const o = S.plan.scenes.find(o => o !== sc && o.sfx === f); return o ? fmt(o.s) : ''; };
+    const list = SFX.man.filter(m => m.c === 'w' || m.c === 'paper'); const usedAt = f => { const o = fxList(S.plan).find(x => x.f === f && !(x.ref.i === i && x.ref.k === 'sfx')); return o ? fmt(o.t) : ''; };
     h = list.length ? `<p class="muted" style="margin:4px 0">Ketuk untuk dengar dan pilih. Yang sudah dipakai di bagian lain akan ditukar, jadi tetap tidak ada suara yang sama.</p><div class="what fx">${list.map(m => { const u = usedAt(m.f); return `<button data-x="${m.f}" class="${sc.sfx === m.f ? 'on' : ''}">▶ ${esc(m.n.toLowerCase())}${u ? ` <small>(${u})</small>` : ''}</button>`; }).join('')}<button data-x="none" class="${!sc.sfx ? 'on' : ''}">Tanpa suara</button></div>` : '<p class="muted">Efek suara belum termuat. Coba muat ulang halaman, ya.</p>';
   } else if (revWhat === 'music') h = `<div class="what"><button data-act="newsong">Ganti lagu lain</button><button data-act="auto" class="${S.music.mode === 'auto' ? 'on' : ''}">Musik otomatis</button>${S.bgmBuf ? `<button data-act="own" class="${S.music.mode === 'own' ? 'on' : ''}">Musikku</button>` : ''}<button data-act="none" class="${S.music.mode === 'none' ? 'on' : ''}">Tanpa musik</button></div><label class="sl">Volume musik<input type="range" id="rvVol" min="0" max="1.6" step="0.05" value="${S.music.vol}"></label><p class="muted" style="margin:4px 0">Mau pakai lagu sendiri? Upload di bagian "Musik" di atas.</p>`;
+  else if (revWhat === 'src') h = [sc.photo, sc.photo2].filter(Boolean).map(p => `<div class="sr" style="display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center;margin:4px 0"><img src="${p.thumbUrl}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:6px"><input type="text" class="rvSrc" data-id="${p.id}" value="${esc(p.src || '')}" placeholder="Sumber, misal: KITLV / screenshot IG @..."></div>`).join('') + '<p class="muted" style="margin:4px 0">Tulisan sumber muncul kecil di pojok foto.</p>';
   else if (revWhat === 'merge') h = `<p class="muted" style="margin:4px 0">Bagian ini akan digabung ke bagian sebelumnya (${fmt(pv.s)}), jadi gambarnya ikut yang sebelumnya.</p>`;
   P_.innerHTML = h + '<div class="row"><button class="primary" id="btnRevApply">Terapkan</button><button id="btnRevCancel">Batal</button></div>';
 }
 function pickScene(i) { if (revOrig) restoreAll(revOrig); revOrig = null; stop(); revSel = i; revWhat = ''; revPick = null; renderRev(); const sc = S.plan.scenes[i]; setT(sc.s + Math.min(.6, sc.d / 2)); still(curT); }
 $('revStrip').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pickScene(+b.dataset.i); });
 $('revWhat').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (revOrig) restoreAll(revOrig); revWhat = b.dataset.w; revPick = null; revOrig = snapAll(); renderRev(); const sc = S.plan.scenes[revSel]; if (revWhat === 'tr' || revWhat === 'sfx') { setT(sc.s); still(sc.s); } });
+const P_src = () => [...document.querySelectorAll('#revPanel .rvSrc')];
 const peekScene = (sc, pre = .1) => peekVisual(Math.max(0, sc.s - pre), Math.min(sc.e, sc.s + 1.6));
 $('revPanel').addEventListener('input', e => {
   const id = e.target.id, v = +e.target.value, sc = S.plan.scenes[revSel]; if (!sc) return;
@@ -1085,7 +1125,7 @@ $('revPanel').addEventListener('click', e => {
   if (ds.c) { sc.cam = ds.c; renderRev(); peekScene(sc); return; }
   if (ds.l) { sc.lay = ds.l; renderRev(); peekScene(sc); return; }
   if (ds.p) { sc.pair = +ds.p; renderRev(); peekScene(sc); return; }
-  if (ds.x) { if (ds.x === 'none') sc.sfx = null; else { const o = S.plan.scenes.find(o => o !== sc && o.sfx === ds.x); if (o) o.sfx = sc.sfx; sc.sfx = ds.x; hearFx(ds.x); } renderRev(); return; }
+  if (ds.x) { if (ds.x === 'none') sc.sfx = null; else { fxSwap({ i, k: 'sfx' }, ds.x); hearFx(ds.x); } renderRev(); return; }
   if (ds.sh) { const d = +ds.sh; const caps = revOrig ? S.plan.caps.filter((c, k) => c.text && revOrig.caps[k][1] > sc.s + .05 && revOrig.caps[k][0] < sc.e - .05) : capsOf(sc); caps.forEach(c => { c.s = Math.max(0, c.s + d); c.e = Math.max(c.s + .3, c.e + d); }); prepCaps(S.plan); const tot = caps.length && revOrig ? caps[0].s - revOrig.caps[S.plan.caps.indexOf(caps[0])][0] : 0; $('shInfo').textContent = `Digeser ${tot > 0 ? '+' : ''}${tot.toFixed(1).replace('.', ',')} detik. Cek di preview.`; peekVisual(Math.max(0, sc.s - .2), Math.min(sc.e + .3, S.plan.dur)); return; }
   if (ds.act) { if (ds.act === 'newsong') nextTrack(); else S.music.mode = ds.act; musicUI(); renderRev(); if (S.music.mode !== 'none') hear(); else stopHear(); return; }
   if (b.id === 'btnRevCancel') { if (revOrig) restoreAll(revOrig); revOrig = null; revSel = -1; revWhat = ''; revPick = null; renderRev(); renderBoard(); still(curT); return; }
@@ -1094,16 +1134,122 @@ $('revPanel').addEventListener('click', e => {
   if (revWhat === 'kind' && revPick && revPick !== sc.kind) { const old = sc.kind; sc.kind = revPick; if ((sc.kind === 'footage') && !sc.clip && S.clips.length) { const c = S.clips[0]; sc.clip = c; sc.off = freeOff(c, sc.d, S.plan.scenes, sc); } if (['arsip', 'foto', 'angka', 'potret'].includes(sc.kind) && !sc.photo) sc.photo = (sc.kind === 'potret' ? S.people[0] : null) || S.photos[0] || null; note = `gaya ${KINDS[old]} → ${KINDS[sc.kind]}`; }
   if (revWhat === 'kw') { const v = $('revKw').value.trim(); if (v !== (sc.kw || '')) { sc.kw = v; note = 'tulisan besar'; } }
   if (revWhat === 'text') { const caps = capsOf(sc); const lines = $('revText').value.split('\n').map(x => x.trim()); if (caps.map(c => c.text).join('\n') !== lines.join('\n')) { caps.forEach((c, k) => { c.text = k < lines.length ? (k === caps.length - 1 ? lines.slice(k).join(' ') : lines[k]) : ''; const j = S.plan.caps.indexOf(c); if (S.timed && S.timed[j]) S.timed[j].text = c.text; }); prepCaps(S.plan); renderTypo(); note = 'tulisan di layar'; } }
+  if (revWhat === 'src') { let ch = false; P_src().forEach(el => { const p = [...S.photos, ...S.people].find(p => p.id === +el.dataset.id); if (p && p.src !== el.value.trim()) { p.src = el.value.trim(); ch = true; } }); if (ch) { note = 'tulisan sumber foto'; renderSrc(); } }
   if (revWhat === 'merge' && i > 0) { const pv = S.plan.scenes[i - 1]; pv.e = sc.e; pv.d = pv.e - pv.s; if (pv.clip) pv.off = clamp(pv.off, 0, Math.max(0, pv.clip.dur - pv.d - .05)); S.plan.scenes.splice(i, 1); note = 'digabung ke bagian sebelumnya'; revSel = i - 1; }
   const live = { time: 'waktu & potongan klip', sync: 'subtitle digeser', tr: `transisi "${(TRN[sc.tr] || {}).n || ''}"`, deco: `hiasan "${DECO[sc.deco || 'none']}"`, sfx: 'efek suara', cam: `kamera "${CAMS[sc.cam || 'auto']}"`, lay: 'tata letak tulisan', music: 'musik' };
   if (live[revWhat] && revOrig && JSON.stringify(snapAll()) !== JSON.stringify(revOrig)) note = live[revWhat];
   if (!note) { status('Belum ada yang diubah. Pilih dulu gantinya, ya.'); return; }
   revOrig = null; revLog.push(`${fmt(sc.s)}: ${note}`); $('revList').innerHTML = revLog.map(x => `<li>Revisi ${esc(x)}</li>`).join(''); S.mix = null;
-  const keep = revSel; revWhat = ''; revPick = null; renderBoard(); renderRev(); pickScene(keep);
+  const keep = revSel; revWhat = ''; revPick = null; renderBoard(); renderRev(); pickScene(keep); renderAud();
   $('revRedo').hidden = !S.blob; status(`Revisi bagian ${fmt(sc.s)} sudah dipasang. Cek di preview, ya.`); ensureMix().catch(() => {});
 });
 $('btnRevAt').onclick = () => { if (!S.plan) return; $('outVid').pause(); pickScene(sceneIdx(Math.min($('outVid').currentTime || 0, S.plan.dur - .01))); $('revCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 $('btnRevRedo').onclick = () => { $('revRedo').hidden = true; $('btnRender').click(); };
+/* ---------- catatan perbaikan + daftar suara ---------- */
+const FXK = { sfx: 'Transisi', pop: 'Pop', typeFx: 'Ketikan judul', ctaFx: 'Penutup' };
+function renderAud() {
+  if (!S.plan) return; const L = fxList(S.plan); const G = S.plan.fxGain || {};
+  $('audList').innerHTML = L.length ? L.map((x, j) => `<div class="au" data-j="${j}"><button data-a="at" aria-label="Putar dari ${fmt(x.t)}">${fmtD(x.t)}</button><span><b>${esc(x.what)}</b> ${esc(x.n.toLowerCase())}${G[x.f] != null && G[x.f] !== 1 ? ` <small>(${G[x.f] < 1 ? 'dipelankan' : 'dikeraskan'})</small>` : ''}</span><button data-a="hear" aria-label="Dengar">▶</button><button data-a="swap" aria-label="Ganti suara">Ganti</button><button data-a="del" aria-label="Hapus suara">Hapus</button></div>`).join('') : '<p class="muted">Belum ada efek suara di video ini.</p>';
+}
+function audLog(msg) { revLog.push(msg); $('revList').innerHTML = revLog.map(x => `<li>Revisi ${esc(x)}</li>`).join(''); S.mix = null; $('revRedo').hidden = !S.blob; renderAud(); ensureMix().catch(() => {}); }
+$('audList').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const x = fxList(S.plan)[+b.closest('.au').dataset.j]; if (!x) return; const a = b.dataset.a;
+  if (a === 'at') { play(Math.max(0, x.t - .8)); return; }
+  if (a === 'hear') { hearFx(x.f); return; }
+  if (a === 'swap') { const f = fxFresh(x.ref); if (!f) return status('Semua suara jenis ini sudah dipakai di video ini. Hapus saja, atau tambah suara baru di folder Drive BGG.', true); fxSet(x.ref, f); hearFx(f); audLog(`${fmt(x.t)}: suara ${x.what.toLowerCase()} diganti`); }
+  if (a === 'del') { fxSet(x.ref, null); audLog(`${fmt(x.t)}: suara ${x.what.toLowerCase()} dihapus`); }
+});
+/* the note box: Gemini turns the note into edits; without Gemini a simple reader handles common notes */
+const FIXOPS = 'fx_remove{at,kind} fx_replace{at,kind} fx_volume{at,kind,factor} music{action:"next"|"none"|"auto"|"calmer"|"energetic"} music_volume{factor} vo_volume{factor} sub_shift{at,by} typo{from,to} transition{at,action:"change"|"cut"}';
+function parseTime(s) { let m = s.match(/(\d{1,2})[:.](\d{2})(?!\d)/); if (m && /:/.test(m[0])) return +m[1] * 60 + +m[2]; m = s.match(/(?:detik|dtk|menit)\s*(?:ke\s*)?-?\s*(\d+(?:[.,]\d+)?)/i) || s.match(/(\d+(?:[.,]\d+)?)\s*(?:dtk|detik|s)\b/i); if (m) return +m[1].replace(',', '.'); m = s.match(/(\d{1,2})[:.](\d{2})/); return m ? +m[1] * 60 + +m[2] : null; }
+function localOps(note) {
+  const ops = []; const parts = note.split(/[\n;]+|\.\s+|,\s*(?:lalu|terus|dan|trus)?\s*|\s+(?:lalu|terus|trus|dan juga)\s+/i).map(x => x.trim()).filter(Boolean); let lastAt = null;
+  for (const p of parts) {
+    const t = p.toLowerCase(); const at0 = parseTime(t); const at = at0 != null ? at0 : null; if (at != null) lastAt = at;
+    const ty = p.match(/["“']([^"”']+)["”']\s*(?:jadi|menjadi|harusnya|seharusnya|->|→|ganti)\s*["“']([^"”']+)["”']/i) || p.match(/typo\s+(\S+)\s*(?:jadi|harusnya|->|→)\s*(\S+)/i);
+    if (ty) { ops.push({ op: 'typo', from: ty[1], to: ty[2] }); continue; }
+    const down = /terlalu\s*(keras|kenceng|kencang|besar|rame|ramai|nyaring)|kecil(in|kan)?|pelan(in|kan)?|turun(in|kan)?|kurangi|berisik|ganggu|ketutup/.test(t);
+    const up = !down && /(keras|kenceng|kencang|besar)(in|kan)|naik(in|kan)|kurang (kerasa|kedengeran|kedengaran|jelas)|gak kedengeran|ga kedengeran|tidak terdengar/.test(t);
+    const fac = down ? .5 : up ? 1.6 : null;
+    if (/musik|lagu|bgm|backsound/.test(t)) {
+      if (/hapus|tanpa|hilang|matikan|gak usah|ga usah|tidak usah|jangan/.test(t)) ops.push({ op: 'music', action: 'none' });
+      else if (fac) ops.push({ op: 'music_volume', factor: fac });
+      else if (/santai|kalem|tenang|pelan|slow/.test(t)) ops.push({ op: 'music', action: 'calmer' });
+      else if (/semangat|energik|rame|ramai|cepat|upbeat|ceria/.test(t)) ops.push({ op: 'music', action: 'energetic' });
+      else ops.push({ op: 'music', action: 'next' });
+      continue;
+    }
+    if (/suaraku|suara aku|suara saya|voice ?over|\bvo\b|narasi|suara orang|suara ngomong/.test(t) && fac) { ops.push({ op: 'vo_volume', factor: fac }); continue; }
+    if (/subtitle|teks|tulisan|caption/.test(t) && /telat|lambat|kelamaan|ketinggalan|delay|cepat|kecepetan|duluan|mendahului/.test(t)) { ops.push({ op: 'sub_shift', at, by: /telat|lambat|kelamaan|ketinggalan|delay/.test(t) ? -.3 : .3 }); continue; }
+    if (/transisi/.test(t) && !/suara|sound|efek|woosh|whoosh|swoosh/.test(t)) { ops.push({ op: 'transition', at: at != null ? at : lastAt, action: /potong|cut|langsung|tanpa/.test(t) ? 'cut' : 'change' }); continue; }
+    const kind = /woosh|whoosh|swoosh|wush|transisi/.test(t) ? 'transisi' : /\bpop\b|hiasan|plop|bunyi muncul/.test(t) ? 'pop' : /ketik|typing|keyboard|judul/.test(t) ? 'judul' : /penutup|akhir|ending|cta/.test(t) ? 'penutup' : /efek|sfx|sound|suara|bunyi/.test(t) ? 'semua' : null;
+    if (!kind) continue;
+    const where = at != null ? at : (/(itu|tadi|sana|situ)/.test(t) ? lastAt : null);
+    if (/hapus|hilang|buang|tanpa|matikan|gak usah|ga usah|tidak usah|jangan ada|ilangin/.test(t)) ops.push({ op: 'fx_remove', at: where, kind });
+    else if (fac) ops.push({ op: 'fx_volume', at: where, kind, factor: fac });
+    else ops.push({ op: 'fx_replace', at: where, kind });
+  }
+  return ops;
+}
+async function geminiOps(note, key) {
+  const L = fxList(S.plan).map(x => ({ t: +x.t.toFixed(1), jenis: x.what, nama: x.n }));
+  const caps = S.plan.caps.filter(c => c.text).map(c => ({ t: +c.s.toFixed(1), teks: c.text }));
+  const prompt = `Kamu asisten editor video BGG. Ini catatan revisi dari editor (bahasa Indonesia santai): """${note}"""\nDurasi video ${S.plan.dur.toFixed(1)} detik. Efek suara di video (waktu detik, jenis, nama): ${JSON.stringify(L)}\nSubtitle: ${JSON.stringify(caps)}\nLagu sekarang: ${(curTrack() || {}).n || 'tanpa musik'} (mode ${S.music.mode}).\nUbah catatan itu jadi daftar perintah. Jenis perintah: ${FIXOPS}. kind salah satu: "transisi","pop","judul","penutup","semua". at = detik (angka) atau null kalau tidak disebut. factor: 0.5 untuk lebih pelan, 1.6 untuk lebih keras. by: detik geser subtitle (negatif = muncul lebih cepat, untuk subtitle yang telat). Kalau editor bilang suaranya berulang/sama/kurang cocok, pakai fx_replace. Balas HANYA JSON array perintah, contoh [{"op":"fx_remove","at":12.5,"kind":"pop"}].`;
+  const body = JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0 } });
+  for (const m of ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash']) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+    if (r.ok) { const d = await r.json(); let txt = d.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '[]'; txt = txt.replace(/^```(json)?|```$/g, '').trim(); const a = JSON.parse(txt); return Array.isArray(a) ? a : (a.ops || []); }
+    if (r.status === 400 || r.status === 403) break;
+  }
+  throw new Error('gemini');
+}
+function fxTargets(o) {
+  const want = { transisi: ['sfx'], pop: ['pop'], judul: ['typeFx'], penutup: ['ctaFx'], semua: ['sfx', 'pop', 'typeFx', 'ctaFx'] }[o.kind || 'semua'] || ['sfx', 'pop', 'typeFx', 'ctaFx'];
+  let L = fxList(S.plan).filter(x => want.includes(x.ref.k)); const at = o.at != null && isFinite(+o.at) ? +o.at : null;
+  if (at != null) { L.sort((a, b) => Math.abs(a.t - at) - Math.abs(b.t - at)); L = L.filter(x => Math.abs(x.t - at) <= 2.5).slice(0, 1); if (!L.length) { L = fxList(S.plan).sort((a, b) => Math.abs(a.t - at) - Math.abs(b.t - at)).filter(x => Math.abs(x.t - at) <= 1.5).slice(0, 1); } }
+  return L;
+}
+function applyOps(ops) {
+  const done = []; S.plan.fxGain = S.plan.fxGain || {};
+  for (const o of ops || []) {
+    const at = o.at != null && isFinite(+o.at) ? +o.at : null; const w = at != null ? `${fmt(at)}: ` : '';
+    if (o.op === 'fx_remove' || o.op === 'fx_replace' || o.op === 'fx_volume') {
+      const L = fxTargets(o); if (!L.length) { done.push(`${w}tidak ketemu efek suara di situ`); continue; }
+      for (const x of L) {
+        if (o.op === 'fx_remove') { fxSet(x.ref, null); done.push(`${fmt(x.t)}: suara ${x.what.toLowerCase()} dihapus`); }
+        else if (o.op === 'fx_replace') { const f = fxFresh(x.ref); if (f) { fxSet(x.ref, f); done.push(`${fmt(x.t)}: suara ${x.what.toLowerCase()} diganti`); } else { fxSet(x.ref, null); done.push(`${fmt(x.t)}: suara ${x.what.toLowerCase()} dihapus (stok suara baru habis)`); } }
+        else { const fc = clamp(+o.factor || .5, .1, 3); S.plan.fxGain[x.f] = clamp((S.plan.fxGain[x.f] || 1) * fc, .1, 3); }
+      }
+      if (o.op === 'fx_volume') done.push(`${L.length > 1 ? 'efek suara' : fmt(L[0].t) + ': suara ' + L[0].what.toLowerCase()} ${+o.factor < 1 ? 'dipelankan' : 'dikeraskan'}`);
+    } else if (o.op === 'music') {
+      const a = o.action; if (a === 'none') { S.music.mode = 'none'; done.push('musik dimatikan'); }
+      else if (a === 'auto') { S.music.mode = 'auto'; S.music.track = ''; done.push('musik otomatis'); }
+      else if (a === 'calmer' || a === 'energetic') { const st = a === 'calmer' ? ['satu', 'arsip'] : ['fakta', 'zine']; const cur = (curTrack() || {}).f; const L = MUS.man.filter(m => st.includes(m.s) && m.f !== cur && m.d >= S.plan.dur); const L2 = L.length ? L : MUS.man.filter(m => st.includes(m.s) && m.f !== cur); if (L2.length) { const t = L2[(Math.random() * L2.length) | 0]; S.music.track = t.f; S.music.mode = 'auto'; done.push(`lagu diganti ke "${t.n}"`); } }
+      else { nextTrack(); done.push(`lagu diganti ke "${(curTrack() || {}).n || ''}"`); }
+      musicUI();
+    } else if (o.op === 'music_volume') { S.music.vol = clamp(S.music.vol * (+o.factor || .6), 0, 1.6); $('mVol').value = S.music.vol; done.push(`musik ${+o.factor < 1 ? 'dipelankan' : 'dikeraskan'}`); }
+    else if (o.op === 'vo_volume') { S.plan.voGain = clamp((S.plan.voGain || 1) * (+o.factor || 1.3), .3, 2.5); done.push(`suara voice over ${+o.factor < 1 ? 'dipelankan' : 'dikeraskan'}`); }
+    else if (o.op === 'sub_shift') { const by = clamp(+o.by || 0, -2, 2); if (!by) continue; const caps = S.plan.caps.filter(c => c.text && (at == null || (c.e > at - 3 && c.s < at + 3))); caps.forEach(c => { c.s = Math.max(0, c.s + by); c.e = Math.max(c.s + .3, c.e + by); }); prepCaps(S.plan); done.push(`${w}subtitle ${by < 0 ? 'dimajukan' : 'dimundurkan'} ${Math.abs(by).toFixed(1).replace('.', ',')} dtk`); }
+    else if (o.op === 'typo' && o.from) { let n = 0; S.plan.caps.forEach((c, k) => { if (c.text && c.text.includes(o.from)) { c.text = c.text.split(o.from).join(o.to || ''); if (S.timed && S.timed[k]) S.timed[k].text = c.text; c.wt = wordTimes(c, S.an); n++; } }); if (n) { renderTypo(); done.push(`typo "${o.from}" jadi "${o.to}"`); } else done.push(`kata "${o.from}" tidak ketemu di teks`); }
+    else if (o.op === 'transition' && at != null) { const i = clamp(sceneIdx(Math.min(at + .3, S.plan.dur - .01)), 1, S.plan.scenes.length - 1); const sc = S.plan.scenes[i]; if (o.action === 'cut') sc.tr = 'cut'; else { const L = TRPOOL[S.style].filter(k => k !== sc.tr && k !== (S.plan.scenes[i - 1] || {}).tr); sc.tr = L[(Math.random() * L.length) | 0] || sc.tr; } done.push(`${fmt(sc.s)}: transisi ${o.action === 'cut' ? 'jadi potong langsung' : 'diganti'}`); }
+  }
+  return done;
+}
+let fixUndo = null;
+$('btnFix').onclick = async () => {
+  const note = $('fixNote').value.trim(); if (!S.plan) return status('Susun videonya dulu, ya.', true); if (!note) return status('Tulis dulu apa yang mau diperbaiki, ya.', true);
+  stop(); const btn = $('btnFix'); btn.disabled = true; $('fixInfo').textContent = 'Sebentar, catatanmu lagi dibaca...';
+  fixUndo = { snap: snapAll(), caps: S.plan.caps.map(c => c.text), timed: S.timed ? S.timed.map(x => x.text) : null };
+  let ops = null; const key = gKey();
+  if (key) { try { ops = await geminiOps(note, key); } catch (e) { ops = null; } }
+  if (!ops || !ops.length) ops = localOps(note);
+  const done = applyOps(ops); btn.disabled = false;
+  if (!done.length) { $('fixInfo').innerHTML = 'Catatannya belum aku pahami. Coba sebut bagiannya dan detiknya, misal: <i>"woosh di 0:12 hapus"</i> atau <i>"musiknya terlalu keras"</i>.'; return; }
+  done.forEach(d => revLog.push(d)); $('revList').innerHTML = revLog.map(x => `<li>Revisi ${esc(x)}</li>`).join(''); S.mix = null; $('revRedo').hidden = !S.blob;
+  $('fixInfo').innerHTML = `Sudah aku kerjakan: ${done.map(esc).join(', ')}. <button id="btnFixUndo" class="ghost">Batalkan</button>`; $('fixNote').value = '';
+  renderAud(); renderBoard(); renderRev(); ensureMix().catch(() => {}); still(curT);
+};
+$('fixInfo').addEventListener('click', e => { if (e.target.id !== 'btnFixUndo' || !fixUndo) return; restoreAll(fixUndo.snap); fixUndo.caps.forEach((t, k) => { if (S.plan.caps[k]) { S.plan.caps[k].text = t; S.plan.caps[k].wt = t ? wordTimes(S.plan.caps[k], S.an) : []; } if (fixUndo.timed && S.timed && S.timed[k]) S.timed[k].text = fixUndo.timed[k]; }); fixUndo = null; renderTypo(); renderAud(); S.mix = null; revLog.push('catatan terakhir dibatalkan'); $('revList').innerHTML = revLog.map(x => `<li>Revisi ${esc(x)}</li>`).join(''); $('fixInfo').textContent = 'Sudah dibatalkan.'; ensureMix().catch(() => {}); still(curT); });
 /* ---------- musik ---------- */
 function musicUI() {
   document.querySelectorAll('#mMode button').forEach(b => b.classList.toggle('on', b.dataset.m === S.music.mode));

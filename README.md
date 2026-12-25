@@ -14,4 +14,6 @@ Alat untuk tim Bandung Good Guide: upload voice over, footage, dan foto lama, pi
 `music/` berisi 29 lagu dari FreePD (freepd.com, lisensi CC0 / public domain: bebas dipakai, termasuk komersial, tanpa wajib kredit), dikelompokkan per gaya. Daftar di `music/music.json`.
 
 ## Efek suara
-`sfx/` berisi efek suara pendek (woosh transisi, kertas, pop, klik, hit) dari koleksi BGG, terdaftar di `sfx/sfx.json`. Dalam satu video tidak ada efek transisi yang dipakai dua kali.
+`sfx/` berisi efek suara pendek (woosh transisi, kertas, pop/UI, ketikan, klik, hit) dari folder Drive SFX BGG, terdaftar di `sfx/sfx.json`. Dalam satu video tidak ada satu pun file suara yang dipakai dua kali; kalau stoknya habis, momen itu dibiarkan tanpa suara. Tambah suara baru di folder Drive, lalu minta Claude memperbarui `sfx/`.
+
+Font tulisan: Avenir kalau terpasang di komputer (Mac), selain itu Nunito Sans Black (pengganti gratis yang paling mirip logo BGG).
