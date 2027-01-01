@@ -110,6 +110,7 @@ summary{cursor:pointer;font-weight:700}
 .note{background:light-dark(#FFF0E5,#3A2214);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
 .err{color:#C62828;font-weight:700}
 .typo{margin:0 0 14px;border:2px solid var(--or);border-radius:12px;padding:8px 12px}
+#potBox{margin:10px 0 0}#potList{display:grid;gap:6px;margin-top:8px}.pt{display:grid;grid-template-columns:1fr auto;gap:6px}.pt button{text-align:left;font-weight:600;min-height:44px}.pt button[data-b]{min-width:74px;text-align:center}.pt.x span{text-decoration:line-through;opacity:.6}#potInfo.awas{color:#b3261e}
 .typo summary{color:var(--or)}
 #typoList{max-height:320px;overflow:auto;margin-top:6px}
 .fixbox{margin:0 0 12px}.fixbox textarea{width:100%;margin-top:6px}.au{display:grid;grid-template-columns:52px minmax(0,1fr) 38px auto auto;gap:6px;align-items:center;margin:4px 0;font-size:13px}.au button{min-height:34px;padding:0 8px;font-size:13px}.au small{color:var(--or)}button.ghost{min-height:28px;padding:0 10px;font-size:13px}
@@ -151,14 +152,27 @@ button.link{min-height:0;padding:0 4px;border:0;background:none;color:var(--or);
   <section>
     <div class="card">
       <h2><b>1</b> Upload di sini</h2>
+      <label for="nsPick">Script</label>
+      <select id="nsPick"><option value="">Tanpa script (isi sendiri)</option></select>
+      <div class="gem"><button class="link" id="nsSync">Ambil versi terbaru dari dokumen</button><span class="muted" id="nsInfo" role="status"></span></div>
+      <details id="nsBox" hidden><summary>Lihat script, visual, dan caption</summary>
+        <p class="muted" id="nsVis"></p>
+        <label for="script">Teks untuk subtitle (boleh diubah)</label>
+        <textarea id="script" rows="12"></textarea>
+        <label for="nsCap">Caption</label>
+        <textarea id="nsCap" rows="7" readonly></textarea>
+        <button class="link" id="nsCopy">Salin caption</button>
+        <p class="muted" id="nsSrc"></p>
+      </details>
       <label class="drop" id="dVo"><span class="ic">♪</span><span>Rekaman suara<span class="muted" id="voInfo"></span></span><input type="file" id="fVo" accept="audio/*,video/*"></label>
 
       <label for="title">Judul videonya</label>
       <input type="text" id="title" placeholder="Misal: Braga Walk">
 
       <div class="gem"><span class="muted" id="trInfo"></span><button class="link" id="btnTr" hidden>Coba lagi</button></div>
+      <p class="muted" id="potInfo" role="status" hidden></p>
+      <details class="typo" id="potBox" hidden><summary>Edit rekaman suara</summary><p class="muted">Klik teksnya untuk mendengar. Yang dicoret tidak masuk video.</p><div id="potList"></div></details>
       <div id="keyRow" hidden><input type="password" id="gkey" placeholder="Tempel kode Gemini supaya teksnya ditulis otomatis" autocomplete="off" aria-label="Kode Gemini"></div>
-      <textarea id="script" hidden aria-hidden="true"></textarea>
 
       <label class="drop" id="dClip"><span class="ic">▶</span><span>Video dokumentasi</span><input type="file" id="fClip" accept="video/*" multiple></label>
       <div class="thumbs" id="tClip"></div>
@@ -173,9 +187,9 @@ button.link{min-height:0;padding:0 4px;border:0;background:none;color:var(--or);
 
       <div class="music">
         <div class="mh"><span class="ic">♫</span><strong>Musik</strong></div>
-        <div class="seg" id="mMode" role="group" aria-label="Pilihan musik"><button data-m="auto" class="on">Otomatis</button><button data-m="own">Musikku</button><button data-m="none">Tanpa musik</button></div>
+        <div class="seg" id="mMode" role="group" aria-label="Pilihan musik"><button data-m="own">Lagu dari editor</button><button data-m="none" class="on">Tanpa musik</button></div>
         <div id="mOwn" hidden>
-          <label class="drop" id="dBgm"><span class="ic">＋</span><span>Pilih lagu (mp3, m4a, wav, atau video)</span><input type="file" id="fBgm" accept="audio/*,video/*,.mp3,.m4a,.wav,.aac,.ogg"></label>
+          <label class="drop" id="dBgm"><span class="ic">＋</span><span>Masukkan lagu rekomendasi editor (mp3, m4a, wav, atau video)</span><input type="file" id="fBgm" accept="audio/*,video/*,.mp3,.m4a,.wav,.aac,.ogg"></label>
           <div id="bgmRow" hidden><div class="row"><span id="bgmInfo" class="muted"></span><button id="btnBgmDel" aria-label="Hapus musik">Hapus</button></div><label class="sl">Lagu mulai dari menit <b id="bgmOffV">0:00</b><input type="range" id="bgmOff" min="0" max="0" step="0.5" value="0"></label></div>
         </div>
         <div id="mCtl"><div id="mAuto"><select id="mTrack" aria-label="Pilih lagu"></select></div><div class="row"><button id="btnMusicHear">▶ Dengar</button><button id="btnMusicNew">↻ Ganti lagu</button></div><label class="sl">Volume musik<input type="range" id="mVol" min="0" max="1.6" step="0.05" value="1"></label></div>
@@ -187,7 +201,7 @@ button.link{min-height:0;padding:0 4px;border:0;background:none;color:var(--or);
       <div class="opts" id="styles"></div>
     </div>
 
-    <div class="card">
+    <div class="card" hidden>
       <h2><b>3</b> Mau diupload ke mana?</h2>
       <div class="opts" id="plats"></div>
     </div>
@@ -236,6 +250,7 @@ button.link{min-height:0;padding:0 4px;border:0;background:none;color:var(--or);
 </main>
 <footer><span>Catatan Good Guide</span>Dibuat untuk para Good Guide. Makasih udah jadi bagian dari Bandung Good Guide.</footer>
 
+<script src="potong.js"></script>
 <script>
 {
 'use strict';
@@ -259,7 +274,7 @@ const who = { name: '', sapa: 'Kang' };
 const callName = () => who.name ? (who.sapa ? who.sapa + ' ' : '') + who.name : '';
 const panggil = () => callName() || 'kamu';
 
-const S = { music: { mode: 'auto', seed: 1, off: 0, vol: 1 }, keyEdit: false, vo: null, voBuf: null, an: null, clips: [], photos: [], people: [], bgmBuf: null, timed: null, style: 'zine', plat: 'ig', plan: null, mix: null, seed: 1, busy: false, blob: null };
+const S = { music: { mode: 'none', seed: 1, off: 0, vol: 1 }, keyEdit: false, vo: null, voBuf: null, an: null, clips: [], photos: [], people: [], bgmBuf: null, timed: null, style: 'zine', plat: 'ig', plan: null, mix: null, seed: 1, busy: false, blob: null };
 let uid = 1;
 
 /* ---------- small utils ---------- */
@@ -382,7 +397,13 @@ async function decode(file) { return await AC().decodeAudioData(await file.array
 
 async function loadVo(files) {
   const f = files[0]; status('Sebentar, rekaman suaramu lagi kami dengarkan...');
-  try { S.voBuf = await decode(f); S.vo = f; S.an = analyze(S.voBuf); S.timed = null; $('voInfo').textContent = `${f.name} · ${fmt(S.voBuf.duration)}`; $('btnPlan').disabled = false; $('planInfo').textContent = ''; $('trInfo').textContent = ''; footTip(); status(`Suaranya sudah masuk, ${panggil()}. Makasih!`); S.timed = null; $('script').value = ''; S.trP = transcribe(); }
+  try {
+    const buf = await decode(f), ke = ++voKe, n = buf.length, x = new Float32Array(n); for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n; i++) x[i] += d[i] / buf.numberOfChannels; }
+    const bersih = AC().createBuffer(1, n, buf.sampleRate); bersih.getChannelData(0).set(x);
+    S.vo = f; S.asli = { buf, bersih, an: analyze(buf) }; S.pot = null; S.timed = null; tanpaJeda(); gambarPot(); potInfo('');
+    const cut = S.asli.an.dur - S.voBuf.duration; $('voInfo').textContent = `${f.name} · ${fmt(S.voBuf.duration)}`; $('btnPlan').disabled = false; $('planInfo').textContent = ''; $('trInfo').textContent = ''; footTip();
+    status(`Suaranya sudah masuk, ${panggil()}. Makasih!` + (cut > .5 ? ` Jeda kosong ${cut.toFixed(1)} detik sudah dipotong.` : '')); $('script').value = S.naskah ? S.naskah.teks : ''; S.trP = transcribe();
+  }
   catch (e) { status('Rekaman suaranya belum bisa dibuka. Coba kirim file rekaman yang lain, ya.', true); }
 }
 function loadVideo(file) {
@@ -437,7 +458,7 @@ function analyze(buf) {
   runs(false, 5, true); runs(true, 3, false);
   let a = v.indexOf(true), b = v.lastIndexOf(true); if (a < 0) { a = 0; b = F - 1; }
   const pauses = []; let i = a; while (i < b) { if (!v[i]) { let j = i; while (j < b && !v[j]) j++; if (j - i >= 8) pauses.push({ s: i / fps, e: j / fps }); i = j; } else i++; }
-  return { fps, v, F, pauses, s0: a / fps, s1: (b + 1) / fps, dur: buf.duration, peak: peak || 1 };
+  return { fps, v, F, db, pauses, s0: a / fps, s1: (b + 1) / fps, dur: buf.duration, peak: peak || 1 };
 }
 function chunkScript(txt) {
   const out = [];
@@ -467,7 +488,7 @@ function phrasesNoScript(A, minD, maxD) {
 }
 
 /* ---------- planning ---------- */
-const STOP = new Set('yang dan di ke dari ini itu untuk dengan ada adalah kita kami kamu aku saya jadi juga tapi atau buat kalau karena sama lagi udah sudah bisa akan pada dalam nya sih kan dong deh ya nah gitu gini banget lebih paling masih mau tuh aja kok pun para oleh sebagai bahwa sangat semua satu tidak gak nggak enggak hanya cuma terus lalu kemudian setelah sebelum waktu saat ketika the of and'.split(' '));
+const STOP = new Set('yang dan di ke dari ini itu untuk dengan ada adalah kita kami kamu aku saya jadi juga tapi atau buat kalau karena sama lagi udah sudah bisa akan pada dalam nya sih kan dong deh ya nah gitu gini banget lebih paling masih mau tuh aja kok pun para oleh sebagai bahwa sangat semua satu tidak gak nggak enggak hanya cuma terus lalu kemudian setelah sebelum waktu saat ketika the of and pas good guide guide-ku guideku guidenya guide-nya walking tour bilang nyeletuk nanya kata katanya eh terus tahun'.split(' '));
 const RE_CTA = /(link di bio|link bio|daftar|pay as you wish|ikut(an)? (tur|tour|walk)|gabung|join|follow|komen|klik|dm (kami|kita)|sampai ketemu|see you)/i;
 const RE_PAST = /(dulu|dahulu|zaman|jaman|tempo doeloe|kolonial|belanda|hindia|tahun \d|abad|\b1[5-9]\d\d\b|sejarah|pernah|awalnya|berdiri|dibangun|didirikan|asal ?usul|era\b)/i;
 const RE_NOW = /(sekarang|kini|hari ini|weekend|minggu ini|zaman now|nongkrong|kekinian)/i;
@@ -543,14 +564,20 @@ function fxSwap(r, f) { /* give this slot file f; if f is used elsewhere, that s
   const old = fxGet(r); const other = fxList(S.plan).find(x => x.f === f && !(x.ref.i === r.i && x.ref.k === r.k)); if (other) fxSet(other.ref, old); fxSet(r, f);
 }
 function fxFresh(r) { const u = fxUsed(); const L = SFX.man.filter(m => fxCat(r).includes(m.c) && !u.has(m.f)); return L.length ? L[(Math.random() * L.length) | 0].f : null; }
-const syl = w => Math.max(1, (w.toLowerCase().match(/[aiueoy]+/g) || []).length) + (/\d/.test(w) ? w.replace(/\D/g, '').length : 0);
+const syl = w => /^\(.*\)[.,!?:;]*$/.test(w) ? .2 : Math.max(1, (w.toLowerCase().match(/[aiueoy]+/g) || []).length) + (/\d/.test(w) ? w.replace(/\D/g, '').length : 0);
 function wordTimes(c, A) {
   const words = c.text.split(/\s+/).filter(Boolean); if (!words.length) return [];
   const f0 = Math.max(0, Math.floor(c.s * A.fps)), f1 = Math.min(A.F, Math.ceil(c.e * A.fps)); const vf = []; for (let f = f0; f < f1; f++) if (A.v[f]) vf.push(f);
   const wt = words.map(w => syl(w) + .5); const tot = wt.reduce((a, b) => a + b, 0); let acc = 0;
   return words.map((w, k) => { const r = acc / tot; acc += wt[k]; if (vf.length < 4) return c.s + r * (c.e - c.s) * .9; return vf[Math.min(vf.length - 1, Math.floor(r * vf.length))] / A.fps - .05; });
 }
-function prepCaps(plan) { const C = plan.caps; C.forEach((c, k) => { c.wt = c.text ? wordTimes(c, S.an) : []; const nx = C.slice(k + 1).find(x => x.text); c.until = nx ? Math.min(Math.max(nx.s - .02, c.s + .2), c.e + .5) : c.e + .45; }); }
+function prepCaps(plan) {
+  const C = plan.caps; C.forEach((c, k) => { c.wt = c.text ? wordTimes(c, S.an) : []; const nx = C.slice(k + 1).find(x => x.text); c.until = nx ? Math.max(c.s + .2, Math.min(nx.s - .02, c.e + 1.2)) : c.e + .45; });
+  /* BGG 2027-01-01: subtitle must never vanish while someone is talking. Any voiced moment with no subtitle keeps the last one on screen. */
+  const T = C.filter(c => c.text), A = S.an; if (!T.length) return; let holes = 0;
+  for (let f = 0; f < A.F; f++) { if (!A.v[f]) continue; const t = f / A.fps; if (T.some(c => t >= c.s - .05 && t < c.until)) continue; const pv = T.filter(c => c.s <= t).pop(); if (pv && t - pv.until < 3) { pv.until = t + .12; holes++; } else { const nx = T.find(c => c.s > t); if (nx && nx.s - t < 1.5) { nx.s = t; nx.wt = wordTimes(nx, A); holes++; } } }
+  plan.capHoles = holes;
+}
 function snapSegs(segs, A) {
   segs = segs.map(x => ({ text: x.text, s: clamp(x.s, 0, A.dur), e: clamp(Math.max(x.e, x.s + .3), 0, A.dur) }));
   const g0 = segs[0].s, g1 = segs[segs.length - 1].e; const k = g1 - g0 > 1 ? (A.s1 - A.s0) / (g1 - g0) : 0; const ok = k > .75 && k < 1.33 && segs.every((x, i) => !i || x.s >= segs[i - 1].s - .3);
@@ -638,6 +665,13 @@ function makePlan() {
     if (i === 0 && hasClip) k = 'footage';
     sc.kind = k; sinceIns = (k === 'footage' || k === 'foto') ? sinceIns + 1 : 0;
   });
+  if (hasPhoto && hasClip) {
+    const want = new Set(); S.photos.forEach(p => { let bi = -1, bs = 0; scenes.forEach((sc, i) => { if (!i || sc.kind === 'cta' || want.has(i)) return; const s = photoScore(p, sc.text); if (s > bs) { bs = s; bi = i; } }); if (bi > 0) { want.add(bi); scenes[bi].wantP = p.id; } });
+    want.forEach(i => { if (!['arsip', 'foto', 'angka'].includes(scenes[i].kind)) scenes[i].kind = S.style === 'arsip' ? 'arsip' : 'foto'; });
+    let need = S.photos.length - scenes.filter(sc => ['arsip', 'foto', 'angka'].includes(sc.kind)).length;
+    const cand = scenes.map((sc, i) => [sc, i]).filter(([sc, i]) => i > 0 && sc.kind === 'footage' && sc.text && sc.d >= 1.2 && !['arsip', 'foto'].includes((scenes[i - 1] || {}).kind) && !['arsip', 'foto'].includes((scenes[i + 1] || {}).kind)).sort((a, b) => b[0].d - a[0].d);
+    for (const [sc] of cand) { if (need <= 0) break; sc.kind = S.style === 'arsip' ? 'arsip' : 'foto'; need--; }
+  }
   const plan = { dur, voEnd, caps, scenes };
   assignMedia(plan); assignLook(plan); assignFx(plan); prepCaps(plan);
   return plan;
@@ -647,6 +681,9 @@ function freeOff(clip, d, scenes, self) {
   let t = Math.min(.5, clip.dur * .1); for (const [a, b] of occ) { if (a - t >= d) return t; t = Math.max(t, b); }
   return clip.dur - t - .05 >= d ? t : Math.max(0, Math.min(t, clip.dur - d - .05));
 }
+const NOISEW = new Set('screenshot screen shot img image foto photo whatsapp wa ig instagram dan yang untuk jpeg jpg png webp heic copy salinan'.split(' '));
+function photoWords(p) { if (!p._w) { const raw = ((p.name || '').replace(/\.[a-z0-9]+$/i, '') + ' ' + (p.src || '')).toLowerCase(); p._w = [...new Set(raw.split(/[^\p{L}\p{N}]+/u).filter(w => (w.length >= 4 && !/^\d+$/.test(w) && !NOISEW.has(w)) || /^(1[5-9]|20)\d\d$/.test(w)))]; } return p._w; }
+function photoScore(p, text) { const T = (text || '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean); let n = 0; for (const w of photoWords(p)) if (T.some(t => t === w || (w.length >= 5 && t.length >= 5 && t.slice(0, 5) === w.slice(0, 5)))) n++; return n; }
 function assignMedia(plan) {
   const cur = new Map(S.clips.map(c => [c.id, Math.min(.5, c.dur * .1)])); const usedP = new Set(); let last = null;
   const takeClip = d => {
@@ -654,19 +691,20 @@ function assignMedia(plan) {
     if (!best && last && last.dur - cur.get(last.id) - .05 >= d) best = last; if (!best) return null;
     const off = cur.get(best.id); cur.set(best.id, off + d + .3); last = best; return { clip: best, off };
   };
-  const takePhoto = () => { const p = S.photos.find(p => !usedP.has(p.id)); if (p) usedP.add(p.id); return p || null; };
+  const resv = new Set(plan.scenes.map(s => s.wantP).filter(Boolean));
+  const takePhoto = sc => { const L = S.photos.filter(p => !usedP.has(p.id)); let p = (sc && sc.wantP && L.find(q => q.id === sc.wantP)) || L.find(q => !resv.has(q.id)) || L[0] || null; if (p) usedP.add(p.id); return p; };
   for (const sc of plan.scenes) {
     sc.clip = null; sc.photo = null; sc.photo2 = null; sc.off = 0;
     if (sc.kind === 'cta') { const t = takeClip(sc.d); if (t) { sc.clip = t.clip; sc.off = t.off; } continue; }
     if (sc.kind === 'footage' || (sc.kind === 'potret' && sc.v === 1)) {
       const t = takeClip(sc.d); if (t) { sc.clip = t.clip; sc.off = t.off; }
-      else if (sc.kind === 'footage') { plan.short = (plan.short || 0) + 1; const p = takePhoto(); if (p) { sc.kind = 'foto'; sc.photo = p; } else sc.kind = 'kata'; }
+      else if (sc.kind === 'footage') { plan.short = (plan.short || 0) + 1; const p = takePhoto(sc); if (p) { sc.kind = 'foto'; sc.photo = p; } else sc.kind = 'kata'; }
     }
     if (['arsip', 'foto', 'angka'].includes(sc.kind) && !sc.photo) {
-      const p = takePhoto(); if (p) sc.photo = p;
+      const p = takePhoto(sc); if (p) sc.photo = p;
       else if (sc.kind !== 'angka') { const t = takeClip(sc.d); if (t) { sc.kind = 'footage'; sc.clip = t.clip; sc.off = t.off; } else sc.kind = 'kata'; }
     }
-    if (sc.kind === 'arsip' && sc.d > 2.4) { const p2 = S.photos.find(p => !usedP.has(p.id)); if (p2 && S.photos.length - usedP.size > 1) { usedP.add(p2.id); sc.photo2 = p2; } }
+    if (sc.kind === 'arsip' && sc.d > 2.4) { const p2 = S.photos.find(p => !usedP.has(p.id) && !resv.has(p.id)); if (p2 && S.photos.length - usedP.size > 1) { usedP.add(p2.id); sc.photo2 = p2; } }
     if (sc.kind === 'potret') sc.photo = S.people[0] || S.photos[0] || null;
   }
   /* BGG 2026-12-25: real footage is always on screen. Photo/text scenes get a leftover piece of footage underneath (never reused), the photo sits on top as an insert card. */
@@ -788,7 +826,7 @@ function bigWord(txt, t, y) { const a = eBack((t - .3) / .3); if (a <= 0) return
 
 /* ---------- captions + title ---------- */
 function drawCaption(T, sc) {
-  if (!S.plan || sc.kind === 'cta' || (S.style === 'fakta' && sc.kind === 'kata')) return;
+  if (!S.plan || (S.style === 'fakta' && sc.kind === 'kata' && !sc.under)) return;
   const c = S.plan.caps.find(c => c.text && T >= c.s - .05 && T < (c.until ?? c.e + .3)); if (!c) return;
   const words = c.text.split(/\s+/).filter(Boolean); let at = c.wt; if (!at || at.length !== words.length) { const tot = words.reduce((a, w) => a + w.length + 1, 0); let acc = 0; at = words.map(w => { const r = c.s + acc / tot * (c.e - c.s) * .85; acc += w.length + 1; return r; }); }
   const small = S.style === 'fakta'; const fam = S.style === 'arsip' ? 'typ' : 'fig';
@@ -921,7 +959,7 @@ async function buildMix(plan) {
   const sr = 44100, oc = new OfflineAudioContext(2, Math.ceil(plan.dur * sr), sr); const comp = oc.createDynamicsCompressor(); comp.threshold.value = -12; comp.ratio.value = 3; comp.connect(oc.destination);
   const vo = oc.createBufferSource(); vo.buffer = S.voBuf; const vg = oc.createGain(); vg.gain.value = Math.min(4, .92 / S.an.peak) * (plan.voGain || 1); vo.connect(vg).connect(comp); vo.start(0); vo.stop(plan.dur);
   const mu = S.music; const own = mu.mode === 'own' && S.bgmBuf;
-  if (mu.mode !== 'none') {
+  if (own) { /* BGG 2027-01-01: no generic music from the tool, only the editor's pick */
     const bus = oc.createGain(); bus.connect(comp); const base = (own ? .5 : .55) * mu.vol; const A = S.an;
     bus.gain.setValueAtTime(base, 0); for (let f = 0; f < A.F; f += 5) { let on = 0; for (let k = f; k < f + 5 && k < A.F; k++) on += A.v[k] ? 1 : 0; bus.gain.setTargetAtTime(base * (on >= 2 ? .38 : 1), f / A.fps, .09); }
     bus.gain.setTargetAtTime(base * 1.1, plan.voEnd, .2); bus.gain.setTargetAtTime(0, plan.dur - .6, .2);
@@ -933,7 +971,16 @@ async function buildMix(plan) {
   const play = (f, t, g = 1, rate = 1, pan = 0) => { const b = f && B.get(f); if (!b) return false; const s = oc.createBufferSource(); s.buffer = b; s.playbackRate.value = rate; const gn = oc.createGain(); gn.gain.value = g; const p = oc.createStereoPanner(); p.pan.value = pan; s.connect(gn).connect(p).connect(fx); if (t < 0) s.start(0, -t * rate); else s.start(t); return true; };
   const G = plan.fxGain || {}; const gOf = (f, d) => d * (G[f] != null ? G[f] : 1);
   fxList(plan).forEach(x => { const m = sfxMeta(x.f) || { p: 0 }; const k = x.ref.k; play(x.f, x.t - (k === 'sfx' ? m.p : 0), gOf(x.f, k === 'sfx' ? .9 : k === 'pop' ? .7 : k === 'typeFx' ? .55 : .6), 1, k === 'sfx' ? ((x.ref.i || 0) % 2 ? .2 : -.2) : 0); });
-  return await oc.startRendering();
+  const out = await oc.startRendering();
+  /* BGG 2027-01-01: the voice must never go missing. Check the mix where the VO is voiced; if it is near-silent, rebuild with VO only. */
+  if (!plan.voOnly && voiceGone(out, S.an)) { plan.voOnly = true; const o2 = new OfflineAudioContext(2, Math.ceil(plan.dur * sr), sr); const v2 = o2.createBufferSource(); v2.buffer = S.voBuf; const g2 = o2.createGain(); g2.gain.value = Math.min(4, .92 / S.an.peak); v2.connect(g2).connect(o2.destination); v2.start(0); return await o2.startRendering(); }
+  return out;
+}
+/* true when more than 1.5 s of speech is (almost) silent in buffer b */
+function voiceGone(b, A, t0 = 0) {
+  const d = b.getChannelData(0), sr = b.sampleRate, hop = Math.round(sr / A.fps); let miss = 0, run = 0;
+  for (let f = 0; f < A.F; f++) { if (!A.v[f]) continue; const i0 = Math.round((f / A.fps + t0) * sr); if (i0 + hop > d.length) { miss += 1; continue; } let s = 0; for (let i = i0; i < i0 + hop; i++) s += d[i] * d[i]; const db = 10 * Math.log10(s / hop + 1e-12); if (db < -55) { run++; if (run > 3) miss++; } else run = 0; }
+  return miss / A.fps > 1.5;
 }
 
 /* ---------- storyboard UI ---------- */
@@ -1001,7 +1048,8 @@ document.addEventListener('keydown', e => { if (e.code === 'Space' && S.plan && 
 
 function pickMime() { for (const m of ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.4d0028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']) if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m; return ''; }
 $('btnRender').onclick = async () => {
-  if (S.busy) return; if (!window.MediaRecorder) return status('Browser ini belum bisa membuat video. Buka halaman ini di Chrome laptop, ya.', true);
+  if (S.busy) return; if (S.trP) { status('Sebentar, subtitle-nya masih ditulis...'); await S.trP; if (S.plan) await replan(); }
+  if (S.plan && !S.plan.caps.some(c => c.text)) return status('Subtitle-nya belum ada. Pilih script di atas, atau tempel kode Gemini, lalu klik "Susun videonya" lagi.', true); if (!window.MediaRecorder) return status('Browser ini belum bisa membuat video. Buka halaman ini di Chrome laptop, ya.', true);
   stop(); S.busy = true; $('btnRender').disabled = true; $('btnPlay').disabled = true; $('seek').disabled = true; $('out').hidden = true;
   try {
     const ac = AC(); if (ac.state === 'suspended') await ac.resume(); const dest = ac.createMediaStreamDestination(); const vs = cv.captureStream(30);
@@ -1011,12 +1059,17 @@ $('btnRender').onclick = async () => {
     const stopped = new Promise(r => rec.onstop = r);
     await ensureMix(); status(`Videonya mulai dirakit, ${panggil()}. Halaman ini jangan ditutup dulu, ya.`);
     drawFrame(0); rec.start(1000);
+    ac.onstatechange = () => { if (ac.state !== 'running' && S.busy) ac.resume().catch(() => {}); };
     const ok = await run(0, T => { $('bar').style.width = (T / S.plan.dur * 100) + '%'; status(`Lagi dirakit... ${fmt(T)} dari ${fmt(S.plan.dur)}. Halaman ini jangan ditutup dulu, ya.`); }, dest);
     playing = null; drawFrame(S.plan.dur - .01); await new Promise(r => setTimeout(r, 300)); rec.stop(); await stopped; vs.getTracks().forEach(t => t.stop());
     if (!ok) { status('Pembuatan video dihentikan.'); return; }
     const ext = mime.includes('mp4') ? 'mp4' : 'webm'; S.blob = new Blob(chunks, { type: mime.split(';')[0] });
+    let cek = null; try { const ab = await AC().decodeAudioData(await S.blob.arrayBuffer()); cek = ab.duration < S.plan.dur - 1.5 || voiceGone(ab, S.an) ? 'bad' : 'ok'; } catch (e) { cek = null; }
+    window.__audioCheck = cek;
+    if (cek === 'bad') { if (!S.retried) { S.retried = true; status('Suaranya sempat hilang di hasil video. Aku buat ulang otomatis, tunggu sebentar ya...', true); S.busy = false; S.mix = null; mixFor = ''; return $('btnRender').onclick(); } S.retried = false; status('Suara di videonya masih ada yang hilang. Tutup tab lain yang berat, jangan pindah tab selama dirakit, lalu klik "Jadikan video" lagi.', true); return; }
+    S.retried = false;
     const slug = ($('title').value.trim() || 'video').replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_|_$/g, '').slice(0, 40);
-    S.fname = `BGG_${slug}_${STYLES[S.style].name.replace(/\s+/g, '')}_${P.name.replace(/\s+/g, '')}.${ext}`;
+    S.fname = `BGG_${slug}_${STYLES[S.style].name.replace(/\s+/g, '')}.${ext}`;
     if ($('outVid').src) URL.revokeObjectURL($('outVid').src); $('outVid').src = URL.createObjectURL(S.blob); $('out').hidden = false;
     $('dlInfo').textContent = `${S.fname} · ${(S.blob.size / 1e6).toFixed(1)} MB` + (ext === 'webm' ? ' · Kalau nanti susah diupload, buat ulang lewat Chrome di laptop, ya.' : '');
     $('doneTitle').textContent = callName() ? `Yeay, videonya jadi, ${callName()}!` : 'Yeay, videonya jadi!';
@@ -1099,7 +1152,7 @@ function renderRev() {
   else if (revWhat === 'sfx') {
     const list = SFX.man.filter(m => m.c === 'w' || m.c === 'paper'); const usedAt = f => { const o = fxList(S.plan).find(x => x.f === f && !(x.ref.i === i && x.ref.k === 'sfx')); return o ? fmt(o.t) : ''; };
     h = list.length ? `<p class="muted" style="margin:4px 0">Ketuk untuk dengar dan pilih. Yang sudah dipakai di bagian lain akan ditukar, jadi tetap tidak ada suara yang sama.</p><div class="what fx">${list.map(m => { const u = usedAt(m.f); return `<button data-x="${m.f}" class="${sc.sfx === m.f ? 'on' : ''}">▶ ${esc(m.n.toLowerCase())}${u ? ` <small>(${u})</small>` : ''}</button>`; }).join('')}<button data-x="none" class="${!sc.sfx ? 'on' : ''}">Tanpa suara</button></div>` : '<p class="muted">Efek suara belum termuat. Coba muat ulang halaman, ya.</p>';
-  } else if (revWhat === 'music') h = `<div class="what"><button data-act="newsong">Ganti lagu lain</button><button data-act="auto" class="${S.music.mode === 'auto' ? 'on' : ''}">Musik otomatis</button>${S.bgmBuf ? `<button data-act="own" class="${S.music.mode === 'own' ? 'on' : ''}">Musikku</button>` : ''}<button data-act="none" class="${S.music.mode === 'none' ? 'on' : ''}">Tanpa musik</button></div><label class="sl">Volume musik<input type="range" id="rvVol" min="0" max="1.6" step="0.05" value="${S.music.vol}"></label><p class="muted" style="margin:4px 0">Mau pakai lagu sendiri? Upload di bagian "Musik" di atas.</p>`;
+  } else if (revWhat === 'music') h = `<div class="what">${S.bgmBuf ? `<button data-act="own" class="${S.music.mode === 'own' ? 'on' : ''}">Lagu dari editor</button>` : '<p class="muted" style="margin:4px 0">Musiknya dari lagu rekomendasi editor. Masukkan lagunya di bagian Musik di atas.</p>'}<button data-act="none" class="${S.music.mode === 'none' ? 'on' : ''}">Tanpa musik</button></div><label class="sl">Volume musik<input type="range" id="rvVol" min="0" max="1.6" step="0.05" value="${S.music.vol}"></label><p class="muted" style="margin:4px 0">Mau pakai lagu sendiri? Upload di bagian "Musik" di atas.</p>`;
   else if (revWhat === 'src') h = [sc.photo, sc.photo2].filter(Boolean).map(p => `<div class="sr" style="display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center;margin:4px 0"><img src="${p.thumbUrl}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:6px"><input type="text" class="rvSrc" data-id="${p.id}" value="${esc(p.src || '')}" placeholder="Sumber, misal: KITLV / screenshot IG @..."></div>`).join('') + '<p class="muted" style="margin:4px 0">Tulisan sumber muncul kecil di pojok foto.</p>';
   else if (revWhat === 'merge') h = `<p class="muted" style="margin:4px 0">Bagian ini akan digabung ke bagian sebelumnya (${fmt(pv.s)}), jadi gambarnya ikut yang sebelumnya.</p>`;
   P_.innerHTML = h + '<div class="row"><button class="primary" id="btnRevApply">Terapkan</button><button id="btnRevCancel">Batal</button></div>';
@@ -1127,7 +1180,7 @@ $('revPanel').addEventListener('click', e => {
   if (ds.p) { sc.pair = +ds.p; renderRev(); peekScene(sc); return; }
   if (ds.x) { if (ds.x === 'none') sc.sfx = null; else { fxSwap({ i, k: 'sfx' }, ds.x); hearFx(ds.x); } renderRev(); return; }
   if (ds.sh) { const d = +ds.sh; const caps = revOrig ? S.plan.caps.filter((c, k) => c.text && revOrig.caps[k][1] > sc.s + .05 && revOrig.caps[k][0] < sc.e - .05) : capsOf(sc); caps.forEach(c => { c.s = Math.max(0, c.s + d); c.e = Math.max(c.s + .3, c.e + d); }); prepCaps(S.plan); const tot = caps.length && revOrig ? caps[0].s - revOrig.caps[S.plan.caps.indexOf(caps[0])][0] : 0; $('shInfo').textContent = `Digeser ${tot > 0 ? '+' : ''}${tot.toFixed(1).replace('.', ',')} detik. Cek di preview.`; peekVisual(Math.max(0, sc.s - .2), Math.min(sc.e + .3, S.plan.dur)); return; }
-  if (ds.act) { if (ds.act === 'newsong') nextTrack(); else S.music.mode = ds.act; musicUI(); renderRev(); if (S.music.mode !== 'none') hear(); else stopHear(); return; }
+  if (ds.act) { S.music.mode = ds.act === 'own' && S.bgmBuf ? 'own' : 'none'; musicUI(); renderRev(); if (S.music.mode !== 'none') hear(); else stopHear(); return; }
   if (b.id === 'btnRevCancel') { if (revOrig) restoreAll(revOrig); revOrig = null; revSel = -1; revWhat = ''; revPick = null; renderRev(); renderBoard(); still(curT); return; }
   if (b.id !== 'btnRevApply') return; let note = '';
   if (revWhat === 'media' && revPick) { if (revPick[0] === 'c') { const c = S.clips.find(c => 'c' + c.id === revPick); sc.clip = c; sc.photo = null; sc.off = freeOff(c, sc.d, S.plan.scenes, sc); if (!['footage', 'kata', 'cta', 'potret'].includes(sc.kind)) sc.kind = 'footage'; } else { const p = [...S.photos, ...S.people].find(p => 'p' + p.id === revPick); sc.photo = p; if (sc.kind === 'footage' || sc.kind === 'kata') { sc.kind = 'foto'; sc.clip = null; } } note = 'ganti gambar'; }
@@ -1223,9 +1276,8 @@ function applyOps(ops) {
       if (o.op === 'fx_volume') done.push(`${L.length > 1 ? 'efek suara' : fmt(L[0].t) + ': suara ' + L[0].what.toLowerCase()} ${+o.factor < 1 ? 'dipelankan' : 'dikeraskan'}`);
     } else if (o.op === 'music') {
       const a = o.action; if (a === 'none') { S.music.mode = 'none'; done.push('musik dimatikan'); }
-      else if (a === 'auto') { S.music.mode = 'auto'; S.music.track = ''; done.push('musik otomatis'); }
-      else if (a === 'calmer' || a === 'energetic') { const st = a === 'calmer' ? ['satu', 'arsip'] : ['fakta', 'zine']; const cur = (curTrack() || {}).f; const L = MUS.man.filter(m => st.includes(m.s) && m.f !== cur && m.d >= S.plan.dur); const L2 = L.length ? L : MUS.man.filter(m => st.includes(m.s) && m.f !== cur); if (L2.length) { const t = L2[(Math.random() * L2.length) | 0]; S.music.track = t.f; S.music.mode = 'auto'; done.push(`lagu diganti ke "${t.n}"`); } }
-      else { nextTrack(); done.push(`lagu diganti ke "${(curTrack() || {}).n || ''}"`); }
+      else if (S.bgmBuf) { S.music.mode = 'own'; done.push('musik memakai lagu dari editor'); }
+      else done.push('musik belum diganti: masukkan dulu lagu rekomendasi editor di bagian Musik');
       musicUI();
     } else if (o.op === 'music_volume') { S.music.vol = clamp(S.music.vol * (+o.factor || .6), 0, 1.6); $('mVol').value = S.music.vol; done.push(`musik ${+o.factor < 1 ? 'dipelankan' : 'dikeraskan'}`); }
     else if (o.op === 'vo_volume') { S.plan.voGain = clamp((S.plan.voGain || 1) * (+o.factor || 1.3), .3, 2.5); done.push(`suara voice over ${+o.factor < 1 ? 'dipelankan' : 'dikeraskan'}`); }
@@ -1273,7 +1325,7 @@ $('btnMusicHear').onclick = () => hearSrc ? stopHear() : hear();
 $('mVol').addEventListener('input', e => { S.music.vol = +e.target.value; });
 $('bgmOff').addEventListener('input', e => { S.music.off = +e.target.value; $('bgmOffV').textContent = fmt(S.music.off); });
 $('bgmOff').addEventListener('change', () => { if (S.music.mode === 'own') hear(); });
-$('btnBgmDel').onclick = () => { S.bgmBuf = null; S.music.off = 0; if (S.music.mode === 'own') S.music.mode = 'auto'; stopHear(); musicUI(); };
+$('btnBgmDel').onclick = () => { S.bgmBuf = null; S.music.off = 0; if (S.music.mode === 'own') S.music.mode = 'none'; stopHear(); musicUI(); };
 setupDrop('dBgm', 'fBgm', async files => {
   status('Musiknya lagi dibuka...');
   try { S.bgmBuf = await decode(files[0]); S.music.mode = 'own'; S.music.off = 0; $('bgmInfo').textContent = `${files[0].name} · ${fmt(S.bgmBuf.duration)}`; musicUI(); status('Musiknya sudah masuk! Klik "Dengar" untuk cek.'); }
@@ -1284,35 +1336,191 @@ setupDrop('dBgm', 'fBgm', async files => {
 const gKey = () => ($('gkey').value.trim() || store.get('bgg_gkey'));
 function keyUI() { const k = store.get('bgg_gkey'); $('keyRow').hidden = !!k && !S.keyEdit; }
 $('gkey').addEventListener('change', () => { const v = $('gkey').value.trim(); if (v) { store.set('bgg_gkey', v); S.keyEdit = false; keyUI(); if (S.vo && !S.timed) S.trP = transcribe(); } });
-async function transcribe() {
-  if (!S.vo || !S.an) return status('Masukkan rekaman suaramu dulu, ya.', true);
-  const key = gKey(); if (!key) { $('keyRow').hidden = false; $('trInfo').textContent = 'Biar teksnya muncul otomatis, tempel kode Gemini dari admin BGG.'; return; }
-  store.set('bgg_gkey', key); keyUI();
-  if (S.vo.size > 18e6) return status('Rekamannya kebesaran untuk ditulis otomatis. Ketik manual dulu, ya.', true);
-  $('btnTr').hidden = true; $('trInfo').textContent = 'Gemini lagi menulis teks dari rekamanmu...';
-  try {
-    const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(S.vo); });
-    const prompt = `Ini rekaman voice over berbahasa Indonesia (boleh campur Sunda/Inggris), panjangnya ${S.voBuf.duration.toFixed(1)} detik. Tulis transkrip PERSIS kata per kata seperti diucapkan, ejaan baku untuk nama tempat (contoh: Braga, Gedung Sate, Asia Afrika). Pecah menjadi frasa pendek 2-7 kata yang mengikuti jeda napas pembicara. Untuk setiap frasa beri waktu mulai dan selesai dalam detik (dua angka desimal) tepat saat kata pertama mulai diucapkan dan kata terakhir selesai. Balas HANYA JSON array: [{"start":0.00,"end":0.00,"text":"..."}].`;
-    const body = JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: S.vo.type || 'audio/mpeg', data: b64 } }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0 } });
-    let data = null, lastErr = '';
-    for (const m of ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash']) {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
-      if (r.ok) { data = await r.json(); break; } lastErr = r.status; if (r.status === 400 || r.status === 403) break;
-    }
-    if (!data) throw new Error(String(lastErr));
-    let txt = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '[]'; txt = txt.replace(/^```(json)?|```$/g, '').trim();
-    const segs = JSON.parse(txt).map(x => ({ s: +x.start, e: +x.end, text: String(x.text || '').trim() })).filter(x => x.text && isFinite(x.s) && isFinite(x.e)).sort((a, b) => a.s - b.s);
-    if (!segs.length) throw new Error('kosong');
-    S.timed = snapSegs(segs, S.an); $('script').value = S.timed.map(x => x.text).join('\n');
-    $('trInfo').textContent = `✓ Teksnya sudah ditulis Gemini (${S.timed.length} baris). Typo bisa diperbaiki setelah videonya tersusun.`; status('Teksnya sudah ditulis Gemini.'); S.trP = null; changed();
-  } catch (e) {
-    const bad = /^(400|403)$/.test(e.message); $('trInfo').textContent = bad ? 'Kode Gemini-nya belum cocok.' : '';
-    if (bad) { S.keyEdit = true; keyUI(); }
-    $('btnTr').hidden = bad; status(bad ? 'Kode Gemini-nya belum bisa dipakai. Cek lagi kodenya, ya.' : 'Teksnya belum berhasil ditulis otomatis. Klik "Coba lagi", ya.', true);
-  }
-  S.trP = null;
+/* ---------- rekaman: jeda kosong dipotong, ucapan yang diulang dibuang (versi terakhir yang dipakai) ---------- */
+const puncakBuf = b => { let m = .01; for (const v of b.getChannelData(0)) if (Math.abs(v) > m) m = Math.abs(v); return m; };
+function wav64(buf, s, e) {
+  const sr = 16000, k = buf.sampleRate / sr, n = Math.floor((e - s) * sr), d0 = buf.getChannelData(0), d1 = buf.numberOfChannels > 1 ? buf.getChannelData(1) : null, o = new DataView(new ArrayBuffer(44 + n * 2)), g = Math.min(8, .9 / puncakBuf(buf));
+  const T = (p, t) => [...t].forEach((c, i) => o.setUint8(p + i, c.charCodeAt(0))); T(0, 'RIFF'); o.setUint32(4, 36 + n * 2, true); T(8, 'WAVEfmt '); o.setUint32(16, 16, true); o.setUint16(20, 1, true); o.setUint16(22, 1, true); o.setUint32(24, sr, true); o.setUint32(28, sr * 2, true); o.setUint16(32, 2, true); o.setUint16(34, 16, true); T(36, 'data'); o.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) { const a = Math.floor((s * sr + i) * k), z = Math.min(buf.length, Math.max(a + 1, Math.floor((s * sr + i + 1) * k))); let v = 0; for (let x = a; x < z; x++) v += d1 ? (d0[x] + d1[x]) / 2 : d0[x]; o.setInt16(44 + i * 2, clamp(v / Math.max(1, z - a) * g, -1, 1) * 32767, true); }
+  const u = new Uint8Array(o.buffer); let t = ''; for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(t);
 }
+const potInfo = (t, err) => { $('potInfo').hidden = !t; $('potInfo').textContent = t || ''; $('potInfo').classList.toggle('awas', !!err); };
+/* Gemini menulis semua yang diucapkan, termasuk yang salah dan diulang */
+async function dengar(data, key, teliti) {
+  const teks = `Ini rekaman voice over Good Guide dari Bandung Good Guide, bahasa Indonesia santai, kadang campur Sunda atau Inggris. Tulis dalam bahasa yang diucapkan, jangan diterjemahkan. Dia kadang salah, berhenti di tengah kata, lalu mengulang.\nTulis SEMUA ucapan PERSIS seperti terdengar, dari awal sampai akhir. Yang salah, terpotong, atau diulang tetap ditulis sebanyak diucapkan. Jangan merapikan dan jangan melengkapi: kata yang terpotong ditulis sampai bunyi terakhirnya lalu "...". Tahun dan angka ditulis dengan angka (1928). Nama tempat pakai ejaan baku (Braga, Gedung Sate, Asia Afrika).\nSatu objek untuk tiap kata, dengan tanda bacanya. "mulai" = detik saat kata itu mulai diucapkan.\nBalas HANYA JSON array: [{"mulai":0.0,"teks":"kata"}]`;
+  const body = JSON.stringify({ contents: [{ parts: [{ inlineData: { mimeType: 'audio/wav', data } }, { text: teks }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0 } }); let akhir = 0;
+  const ringan = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest'], kuat = ['gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3-flash-preview', 'gemini-flash-latest'];
+  /* kalau satu model gagal atau lebih dari 15 detik, model berikutnya ikut dicoba; jawaban pertama yang dipakai */
+  const model = teliti ? [...kuat, ...ringan] : [...ringan, ...kuat], semua = new AbortController();
+  const satu = async m => {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: 'POST', signal: semua.signal, headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body }); if (!r.ok) throw r.status;
+    const t = (await r.json()).candidates[0].content.parts.filter(p => !p.thought).map(p => p.text || '').join('');
+    /* kadang JSON-nya cacat di satu tempat: ambil saja semua objek yang utuh */
+    let x; try { x = JSON.parse(t.replace(/^\s*```(json)?|```\s*$/g, '')); } catch (e) { x = (t.match(/\{[^{}]*\}/g) || []).flatMap(o => { try { return [JSON.parse(o)]; } catch (e) { return []; } }); }
+    const L = (Array.isArray(x) ? x : []).map(f => ({ mulai: parseFloat(f.mulai), teks: String(f.teks || '').replace(/\s+/g, ' ').trim() })).filter(f => f.teks); if (!L.length) throw 'kosong'; return L;
+  };
+  return new Promise((ok, gagal) => {
+    let i = 0, aktif = 0, jam = 0, beres = false; const selesai = (f, x) => { if (beres) return; beres = true; clearTimeout(jam); clearTimeout(batas); f(x); semua.abort(); }, batas = setTimeout(() => selesai(gagal, new Error('lama')), 70000);
+    const lanjut = () => { clearTimeout(jam); if (beres) return; if (i >= model.length) { if (!aktif) selesai(gagal, new Error(String(akhir))); return; } aktif++; jam = setTimeout(lanjut, 15000); satu(model[i++]).then(L => selesai(ok, L), e => { aktif--; akhir = typeof e === 'number' ? e : 'jaringan'; if ([400, 401, 403].includes(akhir)) selesai(gagal, new Error(String(akhir))); else lanjut(); }); };
+    lanjut();
+  });
+}
+/* hasil potongan selalu didengarkan sekali lagi. Yang masih berulang langsung dibuang juga, lalu dicek lagi */
+async function periksaLagi(key, ke, naskah, terakhir, putaran = 0) {
+  const ragu = 'Ucapan yang diulang sudah dibuang, tapi ada bagian yang kurang yakin. Buka "Edit rekaman suara" dan dengarkan dulu, ya.';
+  try {
+    const buf = S.voBuf, runs = S.runs, teks = S.pot.filter(p => !p.buang).map(p => p.teks).join(' '), info = $('potInfo').textContent; potInfo('Sebentar, hasilnya didengarkan sekali lagi...');
+    const L = await dengar(wav64(buf, 0, buf.duration), key, terakhir), seg = POTONG.bagi(S.an, S.an.db); if (ke !== voKe || buf !== S.voBuf) return;
+    const c = POTONG.ratakan(L, seg), H = c ? POTONG.cariUlangan(c.seg, naskahTeks(naskah)) : [], sama = POTONG.mirip(teks, L.map(x => x.teks).join(' '));
+    if (sama < .75 || !c || c.kosong > .12 || S.potKosong > .12) { if (terakhir) potInfo(ragu, true); return false; }
+    const keseleo = (g, k) => g.teks.split(' ').filter(Boolean).some((w, i) => H[k][i] && /^(salah|lepat|ulang|ulangi|diulang)$/.test(POTONG.norma(w)));
+    if (H.some(x => x.filter(Boolean).length > 1) || (c && c.seg.some(keseleo))) {
+      if (putaran > 1) { potInfo(ragu, true); return false; }
+      const asal = t => { const r = runs.find(r => t < (r.o + r.j - r.i) / buf.sampleRate) || runs[runs.length - 1]; return r.a + Math.max(0, t - r.o / buf.sampleRate); };
+      c.seg.forEach((g, k) => { const w = g.teks.split(' ').filter(Boolean); if (!w.length || !H[k].some(Boolean)) return; const t = wordTimes({ s: g.s, e: g.e, text: g.teks }, S.an); for (let i = 0; i < w.length;) { let j = i; while (j < w.length && H[k][j] === H[k][i]) j++; if (H[k][i]) buangRentang(asal(i ? t[i] : g.s), asal(j < w.length ? t[j] : g.e)); i = j; } });
+      rakit(); return await periksaLagi(key, ke, naskah, terakhir, putaran + 1);
+    }
+    potInfo(info); return true;
+  } catch (e) { if (ke === voKe) { rakit(); if (terakhir || S.pot.some(p => p.buang && p.teks)) potInfo('Yang diulang sudah dibuang, tapi hasilnya belum sempat dicek dua kali karena server Gemini penuh. Dengarkan dulu, ya.', true); } }
+}
+/* buang ucapan di antara dua waktu rekaman asli. Potongan yang hanya kena sebagian dipecah di antara dua kata */
+function buangRentang(a, b) {
+  const an = S.asli.an, P = []; for (const p of S.pot) {
+    const kena = Math.min(b, p.e) - Math.max(a, p.s); if (p.buang || kena <= .08) { P.push(p); continue; } const w = p.teks.split(' ').filter(Boolean); if (kena > (p.e - p.s) * .8 || w.length < 2) { P.push({ ...p, buang: kena > (p.e - p.s) * .5 }); continue; }
+    const t = wordTimes({ s: p.s, e: p.e, text: p.teks }, an), x = w.map((_, i) => { const m = (t[i] + (t[i + 1] ?? p.e)) / 2; return m >= a && m <= b; }); let i = 0, s = p.s; while (i < w.length) { let j = i; while (j < w.length && x[j] === x[i]) j++; const e = j < w.length ? t[j] : p.e; P.push({ s, e, teks: w.slice(i, j).join(' '), buang: x[i] }); s = e; i = j; }
+  }
+  if (P.some(p => !p.buang && p.teks)) S.pot = P;
+}
+const naskahTeks = n => n ? (n.teks || '') : '';
+let voKe = 0;
+async function transcribe(teliti) {
+  teliti = teliti === true;
+  if (!S.vo || !S.asli) return status('Masukkan rekaman suaramu dulu, ya.', true);
+  const key = gKey();
+  if (!key) { S.trP = null; if (S.naskah) { $('trInfo').textContent = `✓ Subtitle memakai script ${S.naskah.id}. Jeda kosong sudah dipotong. Dengan kode Gemini, ucapan yang diulang juga ikut dibuang.`; changed(); return; } $('keyRow').hidden = false; $('trInfo').textContent = 'Subtitle belum bisa dibuat. Pilih script di atas, atau tempel kode Gemini dari admin BGG.'; return; }
+  store.set('bgg_gkey', key); keyUI(); const ke = voKe, { buf, an } = S.asli, naskah = S.naskah, seg = POTONG.bagi(an, an.db);
+  if (an.s1 - an.s0 > 240) { S.trP = null; return potInfo('Rekamannya lebih dari 4 menit. Potong dulu, ya.', true); }
+  $('btnTr').hidden = true; $('trInfo').textContent = ''; potInfo('Lagi mendengarkan rekamanmu, menulis subtitle, dan mencari yang diulang...');
+  try {
+    const L = await dengar(wav64(buf, 0, an.dur), key, teliti); if (ke !== voKe || naskah !== S.naskah) return;
+    const cocok = POTONG.ratakan(L, seg); if (!cocok) throw new Error('kosong'); S.potKosong = cocok.kosong; seg.forEach((g, i) => Object.assign(g, cocok.seg[i], naskah ? { teks: POTONG.ejaan(cocok.seg[i].teks, naskahTeks(naskah)) } : {}));
+    if (!seg.some(g => g.teks)) throw new Error('kosong');
+    const H = POTONG.cariUlangan(seg, naskahTeks(naskah)); S.pot = [];
+    seg.forEach((g, k) => { /* satu potongan bisa sebagian dibuang, dipotong di titik paling pelan di antara dua kata */
+      const w = g.teks.split(' ').filter(Boolean); if (!w.length) return S.pot.push({ s: g.s, e: g.e, teks: '', buang: false });
+      const t = wordTimes({ s: g.s, e: g.e, text: g.teks }, an); let a = 0, s = g.s;
+      for (let i = 1; i <= w.length; i++) if (i === w.length || H[k][i] !== H[k][a]) { let e = g.e; if (i < w.length) { let m = Infinity; for (let f = Math.round((t[i] - .12) * an.fps); f <= (t[i] + .14) * an.fps; f++) if (an.db[f] < m) { m = an.db[f]; e = f / an.fps; } } S.pot.push({ s, e, teks: w.slice(a, i).join(' '), buang: H[k][a] }); a = i; s = e; }
+    });
+    /* bunyi tanpa teks (napas, atau kata yang tidak tertangkap) hanya dibuang kalau menempel pada bagian yang dibuang */
+    S.pot.forEach((p, i) => { if (!p.teks) { const a = S.pot.slice(0, i).reverse().find(x => x.teks), b = S.pot.slice(i + 1).find(x => x.teks); p.buang = !!((a && a.buang) || (b && b.buang)); } });
+    rakit(); status('');
+    const beres = await periksaLagi(key, ke, naskah, teliti); if (beres === false && !teliti && ke === voKe) return await transcribe(true);
+    if (ke === voKe) changed();
+  } catch (e) {
+    if (ke !== voKe) return; if (teliti && S.pot) { potInfo('Ucapan yang diulang sudah dibuang, tapi ada bagian yang kurang yakin. Buka "Edit rekaman suara" dan dengarkan dulu, ya.', true); return changed(); }
+    const bad = /^(400|401|403)$/.test(e.message); if (bad) { S.keyEdit = true; keyUI(); $('keyRow').hidden = false; }
+    potInfo((bad ? 'Kode Gemini-nya belum bisa dipakai, jadi rekaman ini belum dicek ulangannya.' : 'Rekaman ini belum dicek ulangannya, server Gemini lagi penuh. Tunggu sebentar, lalu klik "Coba lagi".') + (naskah ? ` Sementara, subtitle memakai script ${naskah.id}.` : ' Subtitle belum ada, jadi videonya belum bisa dibuat.'), true); $('btnTr').hidden = bad; if (naskah) changed();
+  } finally { if (ke === voKe) S.trP = null; }
+}
+const JEDA = .34;
+function rapatkan(runs, an) { /* runs: [{a,b}] waktu rekaman asli */
+  return runs.flatMap(r => { const L = []; let a = r.a; for (const p of an.pauses) { if (p.e - p.s <= JEDA + .1 || p.s <= a || p.e >= r.b) continue; L.push({ a, b: p.s + JEDA * .55 }); a = p.e - JEDA * .45; } L.push({ a, b: r.b }); return L; });
+}
+/* sambung bagian yang dipakai dari rekaman yang sudah dijernihkan */
+function jahit(runs) {
+  const src = S.asli.bersih.getChannelData(0), sr = S.asli.bersih.sampleRate; let n = 0; runs = runs.filter(r => r.b - r.a > .03);
+  runs.forEach(r => { r.i = Math.max(0, Math.round(r.a * sr)); r.j = Math.min(src.length, Math.round(r.b * sr)); r.o = n; n += r.j - r.i; });
+  const out = AC().createBuffer(1, Math.max(1, n), sr), d = out.getChannelData(0), F = Math.round(.012 * sr); for (const r of runs) { const L = r.j - r.i; d.set(src.subarray(r.i, r.j), r.o); for (let k = 0; k < F && k < L; k++) { d[r.o + k] *= k / F; d[r.o + L - 1 - k] *= k / F; } }
+  S.voBuf = out; S.an = analyze(out); S.runs = runs; S.mix = null; mixFor = ''; return t => { let r = runs[0]; for (const x of runs) if (x.a <= t + .001) r = x; return r.o / sr + clamp(t, r.a, r.b) - r.a; };
+}
+function tanpaJeda() { const an = S.asli.an; jahit(rapatkan([{ a: Math.max(0, an.s0 - .15), b: Math.min(an.dur, an.s1 + .3) }], an)); }
+
+/* susun suara baru dari potongan yang dipakai, lalu cocokkan waktunya dengan teks */
+function rakit() {
+  const { an } = S.asli, P = S.pot, ubah = new Map((S.timed || []).filter(x => x.text !== x.awal).map(x => [x.r + '|' + x.awal, x.text]));
+  const pakai = P.filter(p => !p.buang); let runs = [];
+  if (!pakai.length) { P.forEach(p => { p.buang = !p.teks; }); return rakit(); }
+  P.forEach((p, i) => { if (p.buang) return; const pr = P[i - 1], nx = P[i + 1], b = nx ? Math.min(p.e + .16, (p.e + nx.s) / 2) : Math.min(an.dur, p.e + .3); if (pr && !pr.buang) { runs[runs.length - 1].b = b; return; } runs.push({ a: pr ? Math.max(p.s - .08, (pr.e + p.s) / 2) : Math.max(0, p.s - .15), b }); });
+  const peta = jahit(rapatkan(runs, an)), out = S.voBuf, kata = []; for (const p of pakai) { if (!p.teks) continue; const w = p.teks.split(' '), t = wordTimes({ s: p.s, e: p.e, text: p.teks }, an); w.forEach((raw, i) => kata.push({ raw, r: i ? t[i] : p.s, s: peta(i ? t[i] : p.s), e: peta(i < w.length - 1 ? t[i + 1] - .02 : p.e + .1), ujung: i === w.length - 1 })); }
+  S.timed = []; const pasang = x => { x.awal = x.text; x.text = ubah.get(x.r + '|' + x.awal) ?? x.text; S.timed.push(x); };
+  let a = 0; for (let i = 1; i <= kata.length; i++) { const k = kata[i - 1]; let sisa = 0; while (i + sisa < kata.length && !kata[i + sisa - 1].ujung) sisa++; if (k.ujung || (i - a >= 6 && sisa >= 2) || (i - a >= 3 && sisa >= 2 && /[,.?!;:]["”']?$/.test(k.raw))) { pasang({ s: kata[a].s, e: k.e, text: kata.slice(a, i).map(x => x.raw).join(' '), r: kata[a].r }); a = i; } }
+  S.timed.forEach((x, i) => { x.e = Math.max(x.e, x.s + .3); const nx = S.timed[i + 1]; if (nx && x.e > nx.s) x.e = Math.max(x.s + .2, nx.s); });
+  $('script').value = S.timed.map(x => x.text).join('\n'); const dibuang = P.filter(p => p.buang && p.teks);
+  $('voInfo').textContent = `${S.vo.name} · ${fmt(out.duration)}`; $('trInfo').textContent = `✓ Subtitle sudah ditulis Gemini (${S.timed.length} baris).`;
+  potInfo(dibuang.length ? '✓ Jeda kosong dipotong. Ucapan yang salah dan diulang sudah dibuang, yang dipakai versi terakhir.' : '✓ Jeda kosong dipotong, dan tidak ada ucapan yang diulang.'); $('btnTr').hidden = true; gambarPot(); footTip();
+}
+function gambarPot() {
+  const P = S.pot || []; $('potBox').hidden = !P.length; if (!P.length) { $('potList').innerHTML = ''; return; }
+  $('potList').innerHTML = P.map((p, i) => p.teks ? `<div class="pt ${p.buang ? 'x' : ''}"><button data-d="${i}" aria-label="Dengar: ${esc(p.teks)}">▶ <span>${esc(p.teks)}</span></button><button data-b="${i}">${p.buang ? 'Pakai' : 'Buang'}</button></div>` : '').join('');
+}
+let denganPot = null;
+const diamPot = () => { if (denganPot) { try { denganPot.stop(); } catch (e) {} denganPot = null; } };
+$('potList').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || !S.pot) return;
+  if (b.dataset.d) { const p = S.pot[+b.dataset.d]; stop(); stopHear(); diamPot(); await AC().resume(); const n = AC().createBufferSource(); n.buffer = S.asli.bersih; n.connect(AC().destination); n.start(0, Math.max(0, p.s - .08), p.e - p.s + .25); denganPot = n; return; }
+  const p = S.pot[+b.dataset.b]; if (!p.buang && S.pot.filter(x => !x.buang && x.teks).length < 2) return status('Sisakan satu ucapan, ya.', true);
+  if (S.busy) return status('Tunggu videonya selesai dibuat dulu, ya.', true); p.buang = !p.buang; rakit(); if (S.plan) await replan();
+});
 $('btnTr').onclick = () => { S.trP = transcribe(); };
+
+/* ---------- script (dari dokumen script BGG) ---------- */
+const NASKAH_SRC = { g: '1f3Air_Sd8F2Wfv_K0WyYcaXo4UftbYRJHZ_B8rw5QMg', c: '9fPXgyeAd2z8RT23oqSFpg', n: ['027f58bf-d467', '35bf96f3-c5a4'] };
+function linesG(d) { d = d.content && d.content.tabs ? d.content : d; const out = []; for (const e of d.tabs[0].documentTab.body.content) if (e.paragraph) out.push(e.paragraph.elements.map(r => r.textRun && !r.textRun.suggestedInsertionIds ? r.textRun.content : '').join('').trim()); return out; }
+function linesC(xml) { const un = s => s.replace(/<ins\b[^>]*>[\s\S]*?<\/ins>/g, '').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&(#39|apos);/g, "'").replace(/&amp;/g, '&').trim(); return [...xml.matchAll(/<paragraph\b[^>]*>([\s\S]*?)<\/paragraph>/g)].map(m => un(m[1])); }
+function parseNaskah(lines) {
+  const out = []; let x = null, cap = false;
+  for (const s of lines) {
+    let m = s.match(/^\[(BB\d+)\s*\|[^\]]*\]\s*(.+)/); if (m) { x = { id: m[1], judul: m[2], hook: '', visual: '', sumber: '', b: [], caption: '' }; out.push(x); cap = false; continue; }
+    m = s.match(/^(BB\d+) · (.+?) · (Reel|Carousel)/); if (m) { x = { id: m[1], judul: '', tgl: m[2], carousel: m[3] === 'Carousel', hook: '', visual: '', sumber: '', b: [], caption: '' }; out.push(x); cap = false; continue; }
+    if (!x || !s) continue;
+    if ((m = s.match(/^HOOK LAYAR\s*:\s*(.*)/i))) { x.hook = m[1]; cap = false; }
+    else if ((m = s.match(/^VISUAL\s*:\s*(.*)/i))) { x.visual = m[1]; cap = false; }
+    else if ((m = s.match(/^SUMBER\s*:\s*(.*)/i))) { x.sumber = m[1]; cap = false; }
+    else if ((m = s.match(/^CAPTION\s*:?\s*(.*)/))) { x.caption = m[1]; cap = true; }
+    else if (/^(HOOK|ISI|CLOSING TRUTH)\s*:?$/.test(s)) cap = false;
+    else if (cap) x.caption += (x.caption ? '\n\n' : '') + s;
+    else if ((m = s.match(/^B\d\d\s*:?\s*(.*)/))) { if (m[1]) x.b.push(m[1]); }
+    else if (x.b.length) x.b[x.b.length - 1] += ' ' + s;
+  }
+  return out.filter(x => x.b.length);
+}
+let NASKAH = [];
+function nsList() {
+  const now = $('nsPick').value; const opt = x => `<option value="${esc(x.id)}">${esc(x.id)} · ${esc(x.hook || x.judul)}${x.tgl ? ' (' + esc(x.tgl) + ')' : ''}</option>`;
+  $('nsPick').innerHTML = '<option value="">Tanpa script (isi sendiri)</option>' + NASKAH.filter(x => !x.carousel).map(opt).join(''); /* BGG 2027-01-01: carousel jangan ditampilkan dulu */
+  $('nsPick').value = now;
+}
+function nsUse(id) {
+  const x = NASKAH.find(x => x.id === id); const old = S.naskah; $('nsBox').hidden = !x;
+  if (!x) { S.naskah = null; if (old) { if ($('title').value === old.hook) $('title').value = ''; if (!S.timed) $('script').value = ''; if (S.vo) S.trP = transcribe(); } return; }
+  S.naskah = { ...x, teks: x.b.join('\n') }; S.timed = null; $('title').value = x.hook; $('script').value = S.naskah.teks;
+  $('nsVis').textContent = x.visual ? 'Visual: ' + x.visual : ''; $('nsSrc').textContent = x.sumber ? 'Sumber: ' + x.sumber : ''; $('nsCap').value = x.caption;
+  $('nsInfo').textContent = '';
+  if (S.vo) S.trP = transcribe();
+}
+$('nsPick').addEventListener('change', e => nsUse(e.target.value));
+$('script').addEventListener('input', () => { if (S.naskah && !S.timed) S.naskah.teks = $('script').value; });
+$('script').addEventListener('change', () => { if (S.vo && S.plan && !S.timed) replan(); });
+$('nsCopy').onclick = async () => { try { await navigator.clipboard.writeText($('nsCap').value); } catch (e) { $('nsCap').select(); document.execCommand('copy'); } $('nsCopy').textContent = 'Caption tersalin'; setTimeout(() => { $('nsCopy').textContent = 'Salin caption'; }, 1800); };
+const nsText = r => [r && r.payload, ...((r && r.content) || (r && r.result && r.result.content) || []).map(c => c && c.text)].map(v => { if (typeof v !== 'string') return v; try { return JSON.parse(v); } catch (e) { return null; } }).filter(v => v && typeof v === 'object');
+$('nsSync').onclick = async () => {
+  const b = $('nsSync'); b.disabled = true; $('nsInfo').textContent = 'Mengambil script terbaru...'; const fresh = []; let gagal = 0;
+  try {
+    const mcp = window.claude ? await window.claude.use('mcp') : null; if (!mcp) throw new Error('none');
+    const jobs = [
+      async () => { const d = nsText(await mcp.callTool('Google Docs', 'read_doc', { documentId: NASKAH_SRC.g })).find(v => v.tabs || (v.content && v.content.tabs)); return parseNaskah(linesG(d)); },
+      ...NASKAH_SRC.n.map(id => async () => { const d = nsText(await mcp.callTool('Claude Docs', 'read', { ref: { object: 'node', id }, container: { kind: 'project', id: NASKAH_SRC.c }, payload: { kind: 'view' } })).find(v => v.data && v.data.xml); return parseNaskah(linesC(d.data.xml)); }),
+    ];
+    for (const j of jobs) { try { const r = await j(); if (!r.length) throw new Error('kosong'); fresh.push(...r); } catch (e) { gagal++; } }
+    if (!fresh.length) throw new Error('none');
+    const m = new Map(NASKAH.map(x => [x.id, x])); fresh.forEach(x => m.set(x.id, x)); NASKAH = [...m.values()].sort((a, b) => a.id.localeCompare(b.id)); store.set('bgg_naskah', JSON.stringify({ v: NASKAH_V, list: NASKAH })); nsList();
+    const id = $('nsPick').value; if (id && fresh.some(x => x.id === id)) nsUse(id);
+    $('nsInfo').textContent = `✓ ${fresh.length} script sudah versi terbaru.` + (gagal ? ' Sebagian dokumen belum terbuka, jadi sisanya memakai salinan.' : '');
+  } catch (e) { $('nsInfo').textContent = 'Belum bisa membuka dokumennya. Daftar ini memakai salinan terakhir.'; }
+  b.disabled = false;
+};
+const NASKAH_V = '2027-01-01';
+fetch('scripts.json').then(r => r.ok ? r.json() : []).catch(() => []).then(L => { NASKAH = Array.isArray(L) ? L : []; try { const c = JSON.parse(store.get('bgg_naskah') || 'null'); if (c && c.v === NASKAH_V && Array.isArray(c.list)) NASKAH = c.list; } catch (e) {} nsList(); });
 
 window.__bgg = { S, replan, drawFrame, makePlan, pool, still, SFX, TRN, DECO, buildMix, transcribe, snapSegs };
 keyUI(); musicUI();
