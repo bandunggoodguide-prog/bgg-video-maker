@@ -1537,7 +1537,7 @@ window.__bgg = { S, replan, drawFrame, makePlan, pool, still, SFX, TRN, DECO, bu
 /* ---------- simpan otomatis (BGG 2027-01-01): editan tidak hilang kalau halaman di-refresh ---------- */
 const DB = {
   p: null,
-  open() { if (!this.p) this.p = new Promise((ok, no) => { try { const r = indexedDB.open('bgg_video_maker', 1); r.onupgradeneeded = () => { r.result.createObjectStore('f'); r.result.createObjectStore('k'); }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } }); return this.p; },
+  open() { if (!this.p) this.p = new Promise((ok, no) => { try { const r = indexedDB.open(/\/uji\//.test(location.pathname) ? 'bgg_video_maker_uji' : 'bgg_video_maker', 1); r.onupgradeneeded = () => { r.result.createObjectStore('f'); r.result.createObjectStore('k'); }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } }); return this.p; },
   async run(st, mode, fn) { const d = await this.open(); return new Promise((ok, no) => { const t = d.transaction(st, mode), r = fn(t.objectStore(st)); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => no(t.error); }); },
   put(st, k, v) { return this.run(st, 'readwrite', s => s.put(v, k)); }, get(st, k) { return this.run(st, 'readonly', s => s.get(k)); },
   keys(st) { return this.run(st, 'readonly', s => s.getAllKeys()); }, del(st, k) { return this.run(st, 'readwrite', s => s.delete(k)); }, clear() { return Promise.all(['f', 'k'].map(st => this.run(st, 'readwrite', s => s.clear()))); },
@@ -1586,6 +1586,7 @@ async function restore() {
       S.vo = file; S.asli = { buf, bersih, an: analyze(buf) }; S.timed = st.timed; S.pot = st.pot;
       if (S.pot) rakit(); else tanpaJeda(); S.timed = st.timed; gambarPot(); $('script').value = S.timed ? S.timed.map(x => x.text).join('\n') : S.naskah ? S.naskah.teks : '';
       $('voInfo').textContent = `${file.name} · ${fmt(S.voBuf.duration)}`; $('btnPlan').disabled = false; footTip();
+      if (!st.timed && !st.pot) { SV.restoring = false; S.trP = transcribe(); } /* subtitle belum jadi waktu di-refresh: lanjut ditulis, yang lain tidak diulang */
     } }
     if (st.plan && S.voBuf) {
       await fontsReady(); await SFX.ready; S.plan = planFrom(st.plan); prepCaps(S.plan); renderTypo(); renderAud(); renderBoard();
