@@ -151,7 +151,7 @@ button.link{min-height:0;padding:0 4px;border:0;background:none;color:var(--or);
 <main class="wrap grid">
   <section>
     <div class="card">
-      <h2><b>1</b> Upload di sini</h2>
+      <h2><b>1</b> Upload di sini <button class="link" id="btnBaru" hidden style="float:right;font-size:14px">Mulai video baru</button></h2>
       <label for="nsPick">Script</label>
       <select id="nsPick"><option value="">Tanpa script (isi sendiri)</option></select>
       <div class="gem"><button class="link" id="nsSync">Ambil versi terbaru dari dokumen</button><span class="muted" id="nsInfo" role="status"></span></div>
@@ -412,7 +412,7 @@ function loadVideo(file) {
     let done = false; const fail = () => { if (!done) { done = true; res(null); } };
     v.onerror = fail; setTimeout(fail, 20000);
     v.onloadedmetadata = () => { v.currentTime = Math.min(1, v.duration / 3); };
-    v.onseeked = () => { if (done) return; done = true; const th = document.createElement('canvas'); const sc = 360 / Math.max(v.videoWidth, v.videoHeight); th.width = Math.round(v.videoWidth * sc); th.height = Math.round(v.videoHeight * sc); th.getContext('2d').drawImage(v, 0, 0, th.width, th.height); res({ id: uid++, name: file.name, url, dur: v.duration, w: v.videoWidth, h: v.videoHeight, thumb: th, thumbUrl: th.toDataURL('image/jpeg', .7) }); v.removeAttribute('src'); v.load(); };
+    v.onseeked = () => { if (done) return; done = true; const th = document.createElement('canvas'); const sc = 360 / Math.max(v.videoWidth, v.videoHeight); th.width = Math.round(v.videoWidth * sc); th.height = Math.round(v.videoHeight * sc); th.getContext('2d').drawImage(v, 0, 0, th.width, th.height); res({ id: uid++, name: file.name, file, url, dur: v.duration, w: v.videoWidth, h: v.videoHeight, thumb: th, thumbUrl: th.toDataURL('image/jpeg', .7) }); v.removeAttribute('src'); v.load(); };
   });
 }
 async function loadImage(file) {
@@ -421,7 +421,7 @@ async function loadImage(file) {
     const c = document.createElement('canvas'); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); bmp.close && bmp.close();
     const s = document.createElement('canvas'); s.width = c.width; s.height = c.height; const g = s.getContext('2d'); g.filter = 'sepia(.7) contrast(1.08) brightness(1.03)'; g.drawImage(c, 0, 0);
     const t = document.createElement('canvas'); const ts = 200 / Math.max(c.width, c.height); t.width = Math.round(c.width * ts); t.height = Math.round(c.height * ts); t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
-    return { id: uid++, name: file.name, img: c, sepia: s, src: '', thumbUrl: t.toDataURL('image/jpeg', .75) };
+    return { id: uid++, name: file.name, file, img: c, sepia: s, src: '', thumbUrl: t.toDataURL('image/jpeg', .75) };
   } catch (e) { return null; }
 }
 function thumbs(el, list, onRemove) {
@@ -1005,7 +1005,9 @@ $('board').addEventListener('click', e => { const b = e.target.closest('button[d
 /* ---------- plan / preview / render ---------- */
 let mixFor = '';
 let mixP = null, mixPKey = '';
-async function ensureMix() { const key = JSON.stringify([S.style, S.seed, S.music, (curTrack() || {}).f, S.bgmBuf ? S.bgmBuf.length : 0, S.plan.dur, S.plan.scenes.map(s => [s.s, s.e, s.kind, s.tr, s.sfx, s.pop]), S.plan.typeFx, S.plan.ctaFx, S.plan.fxGain, S.plan.voGain, $('title').value]); if (S.mix && mixFor === key) return; if (!(mixP && mixPKey === key)) { status('Lagi meracik musiknya...'); mixPKey = key; const t0 = performance.now(); mixP = buildMix(S.plan).then(m => { if (mixPKey === key) { S.mix = m; mixFor = key; } window.__mixMs = performance.now() - t0; if ($('status').textContent.startsWith('Lagi meracik')) status(''); return m; }); } await mixP; }
+const dropMix = () => { S.mix = null; mixFor = ''; mixP = null; mixPKey = ''; };
+const mixKey = () => JSON.stringify([S.style, S.seed, S.music, (curTrack() || {}).f, S.bgmBuf ? S.bgmBuf.length : 0, S.plan.dur, S.plan.scenes.map(s => [s.s, s.e, s.kind, s.tr, s.sfx, s.pop]), S.plan.typeFx, S.plan.ctaFx, S.plan.fxGain, S.plan.voGain, $('title').value, S.voBuf ? S.voBuf.length : 0]);
+async function ensureMix() { const key = mixKey(); if (S.mix && mixFor === key) return; if (!(mixP && mixPKey === key)) { status('Lagi meracik musiknya...'); mixPKey = key; const t0 = performance.now(); mixP = buildMix(S.plan).then(m => { if (mixPKey === key) { S.mix = m; mixFor = key; } window.__mixMs = performance.now() - t0; if ($('status').textContent.startsWith('Lagi meracik')) status(''); return m; }); } await mixP; }
 async function fontsReady() { try { await Promise.all(['900 80px "Nunito Sans"', '700 80px "Nunito Sans"', '900 80px Figtree', '700 80px Caveat', '80px "Abril Fatface"', '80px "Special Elite"'].map(f => document.fonts.load(f))); } catch (e) {} }
 async function replan() {
   if (!S.voBuf) return; stop(); stopHear(); if (S.trP) { status('Sebentar, Gemini masih menulis teksnya...'); await S.trP; } await fontsReady(); await SFX.ready; await MUS.ready; S.plan = makePlan(); renderTypo(); renderAud(); renderBoard();
@@ -1020,8 +1022,11 @@ let playing = null, curT = 0;
 function setT(T) { curT = T; if (!S.plan) return; const sk = $('seek'); sk.max = S.plan.dur.toFixed(2); sk.value = T; $('tm').textContent = `${fmt(T)} / ${fmt(S.plan.dur)}`; markStrip(); }
 function stop() { if (playing) { playing.cancel(); playing = null; } $('btnPlay').textContent = '▶'; $('btnPlay').setAttribute('aria-label', 'Putar'); }
 async function run(fromT, onFrame, dest, tok) {
-  await ensureMix(); if (tok && tok.c) return false; await pool.settle(fromT);
-  const ac = AC(); if (ac.state === 'suspended') await ac.resume(); if (tok && tok.c) return false;
+  /* BGG 2027-01-01: after a timing change the preview sometimes had no sound. Never start on a mix built for an older version of the edit. */
+  for (let k = 0; k < 4; k++) { await ensureMix(); if (tok && tok.c) return false; if (S.mix && mixFor === mixKey() && S.mix.duration >= S.plan.dur - .05) break; S.mix = null; mixFor = ''; mixP = null; mixPKey = ''; }
+  if (!S.mix) { status('Suaranya belum siap. Klik ▶ sekali lagi, ya.', true); return false; } await pool.settle(fromT);
+  const ac = AC(); if (ac.state !== 'running') await Promise.race([ac.resume(), new Promise(r => setTimeout(r, 1500))]); if (tok && tok.c) return false;
+  if (ac.state !== 'running' && !dest) status('Suaranya belum nyala. Ketuk layar videonya sekali lagi, ya.', true);
   const src = ac.createBufferSource(); src.buffer = S.mix; src.connect(dest || ac.destination);
   const t0 = ac.currentTime + .12; src.start(t0, fromT); let live = true; let raf = 0;
   return new Promise(res => {
@@ -1040,8 +1045,8 @@ async function play(from) {
   const done = await run(from, T => { setT(T); $('bar').style.width = (T / S.plan.dur * 100) + '%'; }, null, tok);
   if (done) { playing = null; stop(); setT(S.plan.dur); }
 }
-$('btnPlay').onclick = () => play();
-$('stage').onclick = () => { if (S.plan && !S.busy) play(); };
+$('btnPlay').onclick = () => { try { AC().resume(); } catch (e) {} play(); };
+$('stage').onclick = () => { try { AC().resume(); } catch (e) {} if (S.plan && !S.busy) play(); };
 let seekReq = 0;
 $('seek').addEventListener('input', async e => { const T = +e.target.value; setT(T); if (playing) { stop(); play(T); return; } const r = ++seekReq; await pool.settle(T); if (r === seekReq && !playing) drawFrame(T); });
 document.addEventListener('keydown', e => { if (e.code === 'Space' && S.plan && !S.busy && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); play(); } });
@@ -1066,7 +1071,7 @@ $('btnRender').onclick = async () => {
     const ext = mime.includes('mp4') ? 'mp4' : 'webm'; S.blob = new Blob(chunks, { type: mime.split(';')[0] });
     let cek = null; try { const ab = await AC().decodeAudioData(await S.blob.arrayBuffer()); cek = ab.duration < S.plan.dur - 1.5 || voiceGone(ab, S.an) ? 'bad' : 'ok'; } catch (e) { cek = null; }
     window.__audioCheck = cek;
-    if (cek === 'bad') { if (!S.retried) { S.retried = true; status('Suaranya sempat hilang di hasil video. Aku buat ulang otomatis, tunggu sebentar ya...', true); S.busy = false; S.mix = null; mixFor = ''; return $('btnRender').onclick(); } S.retried = false; status('Suara di videonya masih ada yang hilang. Tutup tab lain yang berat, jangan pindah tab selama dirakit, lalu klik "Jadikan video" lagi.', true); return; }
+    if (cek === 'bad') { if (!S.retried) { S.retried = true; status('Suaranya sempat hilang di hasil video. Aku buat ulang otomatis, tunggu sebentar ya...', true); S.busy = false; dropMix(); return $('btnRender').onclick(); } S.retried = false; status('Suara di videonya masih ada yang hilang. Tutup tab lain yang berat, jangan pindah tab selama dirakit, lalu klik "Jadikan video" lagi.', true); return; }
     S.retried = false;
     const slug = ($('title').value.trim() || 'video').replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_|_$/g, '').slice(0, 40);
     S.fname = `BGG_${slug}_${STYLES[S.style].name.replace(/\s+/g, '')}.${ext}`;
@@ -1118,9 +1123,11 @@ function restoreAll(o) { if (o.fx) Object.assign(S.plan, o.fx); o.sc.forEach((v,
 const slider = (id, lab, min, max, v) => `<label class="sl">${lab} <b id="${id}V">${fmtD(v)}</b><input type="range" id="${id}" min="${min.toFixed(2)}" max="${Math.max(min, max).toFixed(2)}" step="0.1" value="${v.toFixed(2)}"></label>`;
 const btns = (attr, obj, cur) => `<div class="what">${Object.entries(obj).map(([k, v]) => `<button data-${attr}="${k}" class="${cur === k ? 'on' : ''}">${esc(v)}</button>`).join('')}</div>`;
 let peekTok = 0;
-async function peekVisual(a, b) {
-  stop(); const tok = ++peekTok; a = clamp(a, 0, S.plan.dur - .01); b = clamp(b, a, S.plan.dur - .01); await pool.settle(a); if (tok !== peekTok) return; const t0 = performance.now();
-  const step = () => { if (tok !== peekTok || playing) return; const T = a + (performance.now() - t0) / 1000; if (T >= b) { pool.sync(b, false); drawFrame(b); setT(b); return; } pool.sync(T, true); drawFrame(T); setT(T); requestAnimationFrame(step); }; step();
+async function peekVisual(a, b) { /* BGG 2027-01-01: the preview after a revision plays WITH sound, same audio as the final video */
+  stop(); const tok = ++peekTok; a = clamp(a, 0, S.plan.dur - .01); b = clamp(b, a, S.plan.dur - .01);
+  const t = { c: false }; playing = { cancel() { t.c = true; } };
+  const done = await run(a, T => { setT(T); if (T >= b && playing) { const p = playing; playing = null; p.cancel(); } }, null, t);
+  if (tok !== peekTok || playing) return; stop(); const T = Math.min(b, curT); await pool.settle(T); if (tok === peekTok && !playing) drawFrame(T); return done;
 }
 function setBound(i, t) { const a = S.plan.scenes[i - 1], b = S.plan.scenes[i]; a.e = t; a.d = a.e - a.s; b.s = t; b.d = b.e - b.s; for (const sc of [a, b]) if (sc.clip) sc.off = clamp(sc.off, 0, Math.max(0, sc.clip.dur - sc.d - .05)); }
 function renderRev() {
@@ -1192,7 +1199,7 @@ $('revPanel').addEventListener('click', e => {
   const live = { time: 'waktu & potongan klip', sync: 'subtitle digeser', tr: `transisi "${(TRN[sc.tr] || {}).n || ''}"`, deco: `hiasan "${DECO[sc.deco || 'none']}"`, sfx: 'efek suara', cam: `kamera "${CAMS[sc.cam || 'auto']}"`, lay: 'tata letak tulisan', music: 'musik' };
   if (live[revWhat] && revOrig && JSON.stringify(snapAll()) !== JSON.stringify(revOrig)) note = live[revWhat];
   if (!note) { status('Belum ada yang diubah. Pilih dulu gantinya, ya.'); return; }
-  revOrig = null; revLog.push(`${fmt(sc.s)}: ${note}`); $('revList').innerHTML = revLog.map(x => `<li>Revisi ${esc(x)}</li>`).join(''); S.mix = null;
+  revOrig = null; revLog.push(`${fmt(sc.s)}: ${note}`); $('revList').innerHTML = revLog.map(x => `<li>Revisi ${esc(x)}</li>`).join(''); dropMix();
   const keep = revSel; revWhat = ''; revPick = null; renderBoard(); renderRev(); pickScene(keep); renderAud();
   $('revRedo').hidden = !S.blob; status(`Revisi bagian ${fmt(sc.s)} sudah dipasang. Cek di preview, ya.`); ensureMix().catch(() => {});
 });
@@ -1204,7 +1211,7 @@ function renderAud() {
   if (!S.plan) return; const L = fxList(S.plan); const G = S.plan.fxGain || {};
   $('audList').innerHTML = L.length ? L.map((x, j) => `<div class="au" data-j="${j}"><button data-a="at" aria-label="Putar dari ${fmt(x.t)}">${fmtD(x.t)}</button><span><b>${esc(x.what)}</b> ${esc(x.n.toLowerCase())}${G[x.f] != null && G[x.f] !== 1 ? ` <small>(${G[x.f] < 1 ? 'dipelankan' : 'dikeraskan'})</small>` : ''}</span><button data-a="hear" aria-label="Dengar">▶</button><button data-a="swap" aria-label="Ganti suara">Ganti</button><button data-a="del" aria-label="Hapus suara">Hapus</button></div>`).join('') : '<p class="muted">Belum ada efek suara di video ini.</p>';
 }
-function audLog(msg) { revLog.push(msg); $('revList').innerHTML = revLog.map(x => `<li>Revisi ${esc(x)}</li>`).join(''); S.mix = null; $('revRedo').hidden = !S.blob; renderAud(); ensureMix().catch(() => {}); }
+function audLog(msg) { revLog.push(msg); $('revList').innerHTML = revLog.map(x => `<li>Revisi ${esc(x)}</li>`).join(''); dropMix(); $('revRedo').hidden = !S.blob; renderAud(); ensureMix().catch(() => {}); }
 $('audList').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const x = fxList(S.plan)[+b.closest('.au').dataset.j]; if (!x) return; const a = b.dataset.a;
   if (a === 'at') { play(Math.max(0, x.t - .8)); return; }
@@ -1297,7 +1304,7 @@ $('btnFix').onclick = async () => {
   if (!ops || !ops.length) ops = localOps(note);
   const done = applyOps(ops); btn.disabled = false;
   if (!done.length) { $('fixInfo').innerHTML = 'Catatannya belum aku pahami. Coba sebut bagiannya dan detiknya, misal: <i>"woosh di 0:12 hapus"</i> atau <i>"musiknya terlalu keras"</i>.'; return; }
-  done.forEach(d => revLog.push(d)); $('revList').innerHTML = revLog.map(x => `<li>Revisi ${esc(x)}</li>`).join(''); S.mix = null; $('revRedo').hidden = !S.blob;
+  done.forEach(d => revLog.push(d)); $('revList').innerHTML = revLog.map(x => `<li>Revisi ${esc(x)}</li>`).join(''); dropMix(); $('revRedo').hidden = !S.blob;
   $('fixInfo').innerHTML = `Sudah aku kerjakan: ${done.map(esc).join(', ')}. <button id="btnFixUndo" class="ghost">Batalkan</button>`; $('fixNote').value = '';
   renderAud(); renderBoard(); renderRev(); ensureMix().catch(() => {}); still(curT);
 };
@@ -1325,10 +1332,10 @@ $('btnMusicHear').onclick = () => hearSrc ? stopHear() : hear();
 $('mVol').addEventListener('input', e => { S.music.vol = +e.target.value; });
 $('bgmOff').addEventListener('input', e => { S.music.off = +e.target.value; $('bgmOffV').textContent = fmt(S.music.off); });
 $('bgmOff').addEventListener('change', () => { if (S.music.mode === 'own') hear(); });
-$('btnBgmDel').onclick = () => { S.bgmBuf = null; S.music.off = 0; if (S.music.mode === 'own') S.music.mode = 'none'; stopHear(); musicUI(); };
+$('btnBgmDel').onclick = () => { S.bgmBuf = null; S.bgmFile = null; S.music.off = 0; if (S.music.mode === 'own') S.music.mode = 'none'; stopHear(); musicUI(); };
 setupDrop('dBgm', 'fBgm', async files => {
   status('Musiknya lagi dibuka...');
-  try { S.bgmBuf = await decode(files[0]); S.music.mode = 'own'; S.music.off = 0; $('bgmInfo').textContent = `${files[0].name} · ${fmt(S.bgmBuf.duration)}`; musicUI(); status('Musiknya sudah masuk! Klik "Dengar" untuk cek.'); }
+  try { S.bgmBuf = await decode(files[0]); S.bgmFile = files[0]; S.music.mode = 'own'; S.music.off = 0; $('bgmInfo').textContent = `${files[0].name} · ${fmt(S.bgmBuf.duration)}`; musicUI(); status('Musiknya sudah masuk! Klik "Dengar" untuk cek.'); }
   catch (e) { status('Musiknya belum bisa dibuka. Coba file mp3, m4a, atau video yang ada lagunya, ya.', true); }
 });
 
@@ -1520,9 +1527,76 @@ $('nsSync').onclick = async () => {
   b.disabled = false;
 };
 const NASKAH_V = '2027-01-01';
-fetch('scripts.json').then(r => r.ok ? r.json() : []).catch(() => []).then(L => { NASKAH = Array.isArray(L) ? L : []; try { const c = JSON.parse(store.get('bgg_naskah') || 'null'); if (c && c.v === NASKAH_V && Array.isArray(c.list)) NASKAH = c.list; } catch (e) {} nsList(); });
+const NS_READY = fetch('scripts.json').then(r => r.ok ? r.json() : []).catch(() => []).then(L => { NASKAH = Array.isArray(L) ? L : []; try { const c = JSON.parse(store.get('bgg_naskah') || 'null'); if (c && c.v === NASKAH_V && Array.isArray(c.list)) NASKAH = c.list; } catch (e) {} nsList(); });
 
 window.__bgg = { S, replan, drawFrame, makePlan, pool, still, SFX, TRN, DECO, buildMix, transcribe, snapSegs };
+/* ---------- simpan otomatis (BGG 2027-01-01): editan tidak hilang kalau halaman di-refresh ---------- */
+const DB = {
+  p: null,
+  open() { if (!this.p) this.p = new Promise((ok, no) => { try { const r = indexedDB.open('bgg_video_maker', 1); r.onupgradeneeded = () => { r.result.createObjectStore('f'); r.result.createObjectStore('k'); }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } }); return this.p; },
+  async run(st, mode, fn) { const d = await this.open(); return new Promise((ok, no) => { const t = d.transaction(st, mode), r = fn(t.objectStore(st)); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => no(t.error); }); },
+  put(st, k, v) { return this.run(st, 'readwrite', s => s.put(v, k)); }, get(st, k) { return this.run(st, 'readonly', s => s.get(k)); },
+  keys(st) { return this.run(st, 'readonly', s => s.getAllKeys()); }, del(st, k) { return this.run(st, 'readwrite', s => s.delete(k)); }, clear() { return Promise.all(['f', 'k'].map(st => this.run(st, 'readwrite', s => s.clear()))); },
+};
+const SV = { on: false, last: '', busy: false, warned: false, restoring: false };
+function planJSON() {
+  if (!S.plan) return null; const C = new Set(S.clips), P = new Set(S.photos), G = new Set(S.people);
+  return JSON.stringify(S.plan, (k, v) => { if (v && typeof v === 'object') { if (C.has(v)) return { $c: v.id }; if (P.has(v)) return { $p: v.id }; if (G.has(v)) return { $g: v.id }; if (v instanceof HTMLElement || v instanceof ImageBitmap || v instanceof AudioBuffer) return undefined; } return v; });
+}
+function planFrom(txt) {
+  const by = (L, id) => L.find(x => x.id === id) || null;
+  return JSON.parse(txt, (k, v) => v && typeof v === 'object' ? ('$c' in v ? by(S.clips, v.$c) : '$p' in v ? by(S.photos, v.$p) : '$g' in v ? by(S.people, v.$g) : v) : v);
+}
+function stateNow() {
+  return { v: 1, vo: S.vo ? S.vo.name : '', clips: S.clips.map(c => c.id), photos: S.photos.map(p => ({ id: p.id, src: p.src || '' })), people: S.people.map(p => p.id), bgm: S.bgmFile ? S.bgmFile.name : '',
+    naskah: S.naskah || null, title: $('title').value, style: S.style, seed: S.seed, music: S.music, pot: S.pot || null, timed: S.timed || null, plan: planJSON(), rev: revLog.slice(), t: curT };
+}
+async function autosave() {
+  if (!SV.on || SV.busy || SV.restoring || S.busy) return; SV.busy = true;
+  try {
+    const files = [['vo', S.vo], ['bgm', S.bgmFile], ...S.clips.map(c => ['c' + c.id, c.file]), ...S.photos.map(p => ['p' + p.id, p.file]), ...S.people.map(p => ['g' + p.id, p.file])].filter(x => x[1]);
+    for (const [k, f] of files) if (!f.__saved) { await DB.put('f', k, f); f.__saved = true; }
+    const st = JSON.stringify(stateNow()); if (st !== SV.last) { await DB.put('k', 'st', st); SV.last = st; const want = new Set(files.map(x => x[0])); for (const k of await DB.keys('f')) if (!want.has(k)) await DB.del('f', k); }
+    $('btnBaru').hidden = !(S.vo || S.clips.length || S.photos.length);
+  } catch (e) { if (!SV.warned) { SV.warned = true; status('Editan belum bisa disimpan otomatis di browser ini (videonya mungkin kebesaran). Jangan refresh halaman dulu, ya.', true); } }
+  SV.busy = false;
+}
+async function restore() {
+  let st = null; try { st = JSON.parse((await DB.get('k', 'st')) || 'null'); } catch (e) { return; }
+  SV.on = true; if (!st || !(st.vo || (st.clips && st.clips.length) || (st.photos && st.photos.length))) return;
+  SV.restoring = true; status('Sebentar, editanmu yang terakhir lagi dibuka lagi...');
+  try {
+    const f = k => DB.get('f', k), fix = (o, id, file) => { o.id = id; o.file = file; file.__saved = true; uid = Math.max(uid, id + 1); return o; };
+    for (const id of st.clips || []) { const file = await f('c' + id); if (!file) continue; const c = await loadVideo(file); if (c) S.clips.push(fix(c, id, file)); }
+    for (const x of st.photos || []) { const file = await f('p' + x.id); if (!file) continue; const p = await loadImage(file); if (p) { S.photos.push(fix(p, x.id, file)); p.src = x.src; } }
+    for (const id of st.people || []) { const file = await f('g' + id); if (!file) continue; const p = await loadImage(file); if (p) S.people.push(fix(p, id, file)); }
+    thumbs($('tClip'), S.clips, changed); thumbs($('tPhoto'), S.photos, () => { renderSrc(); changed(); }); renderSrc(); thumbs($('tPeople'), S.people, changed);
+    if (st.bgm) { const file = await f('bgm'); if (file) { try { S.bgmBuf = await decode(file); S.bgmFile = file; file.__saved = true; $('bgmInfo').textContent = `${file.name} · ${fmt(S.bgmBuf.duration)}`; } catch (e) {} } }
+    Object.assign(S.music, st.music || {}); if (S.music.mode === 'own' && !S.bgmBuf) S.music.mode = 'none'; musicUI();
+    $('title').value = st.title || ''; S.seed = st.seed || 1; if (st.style && STYLES[st.style]) { S.style = st.style; const r = document.querySelector(`#styles input[value="${st.style}"]`); if (r) r.checked = true; }
+    if (st.naskah) { S.naskah = st.naskah; $('nsBox').hidden = false; $('nsVis').textContent = st.naskah.visual ? 'Visual: ' + st.naskah.visual : ''; $('nsSrc').textContent = st.naskah.sumber ? 'Sumber: ' + st.naskah.sumber : ''; $('nsCap').value = st.naskah.caption || ''; NS_READY.then(() => { $('nsPick').value = st.naskah.id; }); }
+    revLog.length = 0; revLog.push(...(st.rev || [])); $('revList').innerHTML = revLog.map(x => `<li>Revisi ${esc(x)}</li>`).join('');
+    if (st.vo) { const file = await f('vo'); if (file) {
+      const buf = await decode(file), n = buf.length, x = new Float32Array(n); for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n; i++) x[i] += d[i] / buf.numberOfChannels; }
+      const bersih = AC().createBuffer(1, n, buf.sampleRate); bersih.getChannelData(0).set(x); ++voKe; file.__saved = true;
+      S.vo = file; S.asli = { buf, bersih, an: analyze(buf) }; S.timed = st.timed; S.pot = st.pot;
+      if (S.pot) rakit(); else tanpaJeda(); S.timed = st.timed; gambarPot(); $('script').value = S.timed ? S.timed.map(x => x.text).join('\n') : S.naskah ? S.naskah.teks : '';
+      $('voInfo').textContent = `${file.name} · ${fmt(S.voBuf.duration)}`; $('btnPlan').disabled = false; footTip();
+    } }
+    if (st.plan && S.voBuf) {
+      await fontsReady(); await SFX.ready; S.plan = planFrom(st.plan); prepCaps(S.plan); renderTypo(); renderAud(); renderBoard();
+      $('btnPlay').disabled = false; $('seek').disabled = false; $('btnRender').disabled = false; $('planInfo').textContent = `${S.plan.scenes.length} adegan · ${fmt(S.plan.dur)}`;
+      revSel = -1; revWhat = ''; revOrig = null; renderRev(); setT(clamp(st.t || 0, 0, S.plan.dur - .05)); await still(curT); ensureMix();
+    }
+    SV.last = JSON.stringify(stateNow()); $('btnBaru').hidden = false;
+    status(callName() ? `Editanmu yang terakhir sudah dibuka lagi, ${callName()}. Tinggal lanjut.` : 'Editanmu yang terakhir sudah dibuka lagi. Tinggal lanjut.');
+  } catch (e) { console.warn('pulihkan', e); status('Sebagian editan terakhir belum bisa dibuka lagi. Cek lagi file yang sudah masuk, ya.', true); }
+  SV.restoring = false;
+}
+let baruT = 0;
+$('btnBaru').onclick = async () => { const b = $('btnBaru'); if (Date.now() - baruT > 4000) { baruT = Date.now(); b.textContent = 'Yakin hapus semua? Klik lagi'; setTimeout(() => { b.textContent = 'Mulai video baru'; }, 4000); return; } SV.on = false; try { await DB.clear(); } catch (e) {} location.reload(); };
+setInterval(autosave, 2500); document.addEventListener('visibilitychange', () => { if (document.hidden) autosave(); });
+restore();
 keyUI(); musicUI();
 setCanvas(); fontsReady().then(idle);
 }
