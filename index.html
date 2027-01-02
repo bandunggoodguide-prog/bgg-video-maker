@@ -251,6 +251,7 @@ button.link{min-height:0;padding:0 4px;border:0;background:none;color:var(--or);
 <footer><span>Catatan Good Guide</span>Dibuat untuk para Good Guide. Makasih udah jadi bagian dari Bandung Good Guide.</footer>
 
 <script src="potong.js"></script>
+<script src="wadah.js" defer></script>
 <script>
 {
 'use strict';
@@ -1056,6 +1057,25 @@ $('seek').addEventListener('input', async e => { const T = +e.target.value; setT
 document.addEventListener('keydown', e => { if (e.code === 'Space' && S.plan && !S.busy && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); play(); } });
 
 function pickMime() { for (const m of ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.4d0028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']) if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m; return ''; }
+/* Perekam di browser menulis MP4 sepotong-sepotong, dan di awal filenya hanya tercatat durasi potongan pertama (sekitar 3 detik).
+   Galeri dan aplikasi upload percaya angka itu, jadi videonya terpotong. Karena itu wadahnya selalu ditulis ulang, lalu
+   angkanya dibaca lagi seperti cara galeri membacanya. File yang durasinya salah tidak pernah diserahkan. */
+async function catatanMp4(blob) { /* { potongan, durasi: [film, tiap jalur] } */
+  const ambil = async (a, n) => new DataView(await blob.slice(a, a + n).arrayBuffer()), nama = (d, i) => String.fromCharCode(d.getUint8(i), d.getUint8(i + 1), d.getUint8(i + 2), d.getUint8(i + 3)), h = { potongan: false, durasi: [] };
+  for (let a = 0; a + 8 <= blob.size;) {
+    const d = await ambil(a, 16); let n = d.getUint32(0); const t = nama(d, 4); if (n === 1) n = Number(d.getBigUint64(8)); if (n === 0) n = blob.size - a; if (n < 8) break;
+    if (t === 'moof') h.potongan = true;
+    if (t === 'moov') { const m = await ambil(a, n); let skala = 1; const masuk = (i, z) => { while (i + 8 <= z) { const k = m.getUint32(i), x = nama(m, i + 4), v = m.getUint8(i + 8); if (k < 8) break; if (x === 'mvhd') { skala = m.getUint32(i + (v ? 28 : 20)); h.durasi.push((v ? Number(m.getBigUint64(i + 32)) : m.getUint32(i + 24)) / skala); } else if (x === 'tkhd') h.durasi.push((v ? Number(m.getBigUint64(i + 36)) : m.getUint32(i + 28)) / skala); else if (x === 'trak') masuk(i + 8, i + k); i += k; } }; masuk(8, n); }
+    a += n;
+  }
+  return h;
+}
+const durasiPutar = blob => new Promise(ok => { const v = document.createElement('video'), u = URL.createObjectURL(blob), beres = d => { clearTimeout(j); v.removeAttribute('src'); URL.revokeObjectURL(u); ok(d); }, j = setTimeout(() => beres(0), 8000); v.preload = 'metadata'; v.onloadedmetadata = () => beres(v.duration); v.onerror = () => beres(0); v.src = u; });
+async function rapikanVideo(blob, seharusnya) {
+  const pas = d => isFinite(d) && Math.abs(d - seharusnya) < 1.5, rapi = await WADAH.rapikan(blob);
+  if (/mp4/.test(blob.type)) { const c = await catatanMp4(rapi); if (c.potongan || c.durasi.length < 3 || !c.durasi.every(pas)) throw new Error('durasi'); }
+  if (!pas(await durasiPutar(rapi))) throw new Error('durasi'); return rapi;
+}
 $('btnRender').onclick = async () => {
   if (S.busy) return; if (S.trP) { status('Sebentar, subtitle-nya masih ditulis...'); await S.trP; if (S.plan) await replan(); }
   if (S.plan && !S.plan.caps.some(c => c.text)) return status('Subtitle-nya belum ada. Pilih script di atas, atau tempel kode Gemini, lalu klik "Susun videonya" lagi.', true); if (!window.MediaRecorder) return status('Browser ini belum bisa membuat video. Buka halaman ini di Chrome laptop, ya.', true);
@@ -1067,12 +1087,12 @@ $('btnRender').onclick = async () => {
     rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
     const stopped = new Promise(r => rec.onstop = r);
     await ensureMix(); status(`Videonya mulai dirakit, ${panggil()}. Halaman ini jangan ditutup dulu, ya.`);
-    drawFrame(0); rec.start(1000);
+    await pool.settle(0); drawFrame(0); rec.start(1000);
     ac.onstatechange = () => { if (ac.state !== 'running' && S.busy) ac.resume().catch(() => {}); };
     const ok = await run(0, T => { $('bar').style.width = (T / S.plan.dur * 100) + '%'; status(`Lagi dirakit... ${fmt(T)} dari ${fmt(S.plan.dur)}. Halaman ini jangan ditutup dulu, ya.`); }, dest);
     playing = null; drawFrame(S.plan.dur - .01); await new Promise(r => setTimeout(r, 300)); rec.stop(); await stopped; vs.getTracks().forEach(t => t.stop());
     if (!ok) { status('Pembuatan video dihentikan.'); return; }
-    const ext = mime.includes('mp4') ? 'mp4' : 'webm'; S.blob = new Blob(chunks, { type: mime.split(';')[0] });
+    const ext = mime.includes('mp4') ? 'mp4' : 'webm'; status('Sebentar, videonya dirapikan dan dicek durasinya...'); S.blob = null; S.blob = await rapikanVideo(new Blob(chunks, { type: mime.split(';')[0] }), S.plan.dur); /* BGG 2027-01-02: file header must carry the full duration, or galleries/uploads cut it to ~3 s */
     let cek = null; try { const ab = await AC().decodeAudioData(await S.blob.arrayBuffer()); cek = ab.duration < S.plan.dur - 1.5 || voiceGone(ab, S.an) ? 'bad' : 'ok'; } catch (e) { cek = null; }
     window.__audioCheck = cek;
     if (cek === 'bad') { if (!S.retried) { S.retried = true; status('Suaranya sempat hilang di hasil video. Aku buat ulang otomatis, tunggu sebentar ya...', true); S.busy = false; dropMix(); return $('btnRender').onclick(); } S.retried = false; status('Suara di videonya masih ada yang hilang. Tutup tab lain yang berat, jangan pindah tab selama dirakit, lalu klik "Jadikan video" lagi.', true); return; }
@@ -1084,7 +1104,7 @@ $('btnRender').onclick = async () => {
     $('doneTitle').textContent = callName() ? `Yeay, videonya jadi, ${callName()}!` : 'Yeay, videonya jadi!';
     $('doneSub').textContent = 'Makasih udah menyumbang suara, video, dan kreativitasmu untuk BGG. Tinggal simpan, lalu upload.';
     $('bar').style.width = '100%'; status('Selesai! Tonton dulu, lalu simpan videonya.'); $('out').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  } catch (e) { status('Waduh, videonya gagal dibuat. Coba klik "Jadikan video" sekali lagi, ya.', true); }
+  } catch (e) { console.warn('video', e); status(e && e.message === 'durasi' ? 'Durasi videonya belum pas, jadi belum disimpan. Klik "Jadikan video" sekali lagi, dan jangan pindah tab selama dirakit, ya.' : 'Waduh, videonya gagal dibuat. Coba klik "Jadikan video" sekali lagi, ya.', true); }
   finally { S.busy = false; $('btnRender').disabled = false; $('btnPlay').disabled = false; $('seek').disabled = false; }
 };
 $('btnDl').onclick = async () => {
@@ -1533,7 +1553,7 @@ $('nsSync').onclick = async () => {
 const NASKAH_V = '2027-01-01';
 const NS_READY = fetch('scripts.json').then(r => r.ok ? r.json() : []).catch(() => []).then(L => { NASKAH = Array.isArray(L) ? L : []; try { const c = JSON.parse(store.get('bgg_naskah') || 'null'); if (c && c.v === NASKAH_V && Array.isArray(c.list)) NASKAH = c.list; } catch (e) {} nsList(); });
 
-window.__bgg = { S, replan, drawFrame, makePlan, pool, still, SFX, TRN, DECO, buildMix, transcribe, snapSegs };
+window.__bgg = { catatanMp4, rapikanVideo, S, replan, drawFrame, makePlan, pool, still, SFX, TRN, DECO, buildMix, transcribe, snapSegs };
 /* ---------- simpan otomatis (BGG 2027-01-01): editan tidak hilang kalau halaman di-refresh ---------- */
 const DB = {
   p: null,
